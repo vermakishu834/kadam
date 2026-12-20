@@ -96,6 +96,9 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `stage.shoe.ground` is where the sole stands, as a part of the screen height; match it to the CSS of the section. `stage.scrolled` moves the shoe away with a pinned section.
 - Tiers in `quality.js` (high, medium, low): guessed at the start, lowered by PerformanceMonitor. No WebGL or a crash: `supported` is false and the page must show a picture.
 - Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero).
+- `src/three/effects/Particles.jsx`: `Motes` (floating dust, moved by the vertex shader) and `LandingDust` (fires by itself whenever `stage.shoe.lift` returns to 0). Pages set `stage.dust`, `stage.travel` and `stage.glow`, and must reset them when they take over the stage.
+- `src/three/effects/Glow.jsx` is our bloom: normal render, then only the glow added on top. Do not use the usual EffectComposer: the canvas is see-through and its edges get pale fringes. Colours above 1 glow.
+- Film grain is the CSS class `grain`, not a shader.
 - Sky behind the hero: `src/components/effects/Sky.jsx` + `src/three/shaders/sky.frag.glsl`. Plain WebGL, one pixel per 16 x 12 block, enlarged by CSS. It is the second WebGL context, so no other canvas may be on screen with it.
 - Sky colours are in `Sky.jsx`; indigo text must keep 4.5:1 on all ten (lowest now 5.2).
 - GSAP cannot animate x or y with `calc()` and CSS variables: use functions that measure.
@@ -136,6 +139,7 @@ Data and server
 - [x] 0.8 /brand page and site footer. Phase 0 finished, cost ₹0
 - [x] 1.1 Hero: shared 3D stage, the shoe lands and climbs the stairs with scroll (`src/pages/home/Hero.jsx`)
 - [x] 1.2 Living sky: sun and warm air in stepped blocks, sunset with scroll, pointer heat
-- [ ] 1.3 Particles and post-processing  ← NEXT (1.4 is already done)
+- [x] 1.3 Floating dust, landing dust, glow, film grain
+- [ ] 1.5 Kinetic type in the hero  ← NEXT (1.4 was done in 0.7)
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

@@ -43,7 +43,7 @@ export default function Hero() {
       Object.assign(sky.current, { evening: 0, ...SUN[layout] });
       Object.assign(stage.shoe, START[layout], { rx: 0.05, ry: TURNS[0], rz: 0, lift: 0 });
       Object.assign(stage.light, { env: 0.8, key: 2.6, rim: 0, fill: 0.6 });
-      stage.scrolled = 0;
+      Object.assign(stage, { scrolled: 0, travel: 0, dust: 1, glow: 0.35 });
 
       ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom top', onToggle: (self) => showStage(self.isActive) });
       // The canvas is fixed, so once the section leaves, the shoe has to leave with it.
@@ -54,6 +54,7 @@ export default function Hero() {
         const sun = conditions.phone ? SUN.phone : SUN.wide;
         Object.assign(stage.shoe, conditions.phone ? START.phone : START.wide);
         Object.assign(sky.current, sun);
+        gsap.from(stage, { dust: 0, duration: 2, delay: 0.8 + enterDelay() });
         gsap.from(sky.current, { sunY: 1.3, duration: 1.6, delay: enterDelay() });
 
         gsap.from('.stair', { yPercent: 100, duration: 1.1, stagger: 0.1, delay: enterDelay() });
@@ -95,6 +96,7 @@ export default function Hero() {
           .to('.hero-title', { yPercent: -18, duration: 2.1 }, 0)
           .fromTo(sky.current, { evening: 0, sunY: sun.sunY }, { evening: 1, sunY: sun.sunY + SUNSET, duration: 2.1, immediateRender: false }, 0)
           .fromTo(stage.light, { env: 0.8, key: 2.6, rim: 0 }, { env: 0.55, key: 1.9, rim: 5, duration: 2.1, immediateRender: false }, 0)
+          .fromTo(stage, { travel: 0, glow: 0.35 }, { travel: 2, glow: 0.9, duration: 2.1, immediateRender: false }, 0)
           .to({}, { duration: 0.15 });
       });
     },
@@ -152,6 +154,9 @@ export default function Hero() {
           <div className="stair absolute h-[200svh] w-[100vw] bg-midnight" style={{ left: 'calc(var(--start) + var(--run) * 3)', top: 'calc(var(--top) - var(--rise) * 2)' }} />
           <div className="stair absolute h-[200svh] w-[100vw] bg-rice" style={{ left: 'calc(var(--start) - var(--run) - 100vw + 1px)', top: 'calc(var(--top) + var(--rise))' }} />
         </div>
+
+        {/* Paper-like film grain on the sky and the stairs. The shoe stays clean. */}
+        <div className="grain absolute inset-0" aria-hidden="true" />
 
         {!supported && <img src="/products/kesar.webp" width="900" height="518" alt="" className="absolute right-[6%] bottom-[35%] w-[44%] portrait:bottom-[43%] portrait:w-[86%]" />}
 

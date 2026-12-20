@@ -20,6 +20,10 @@ export const stage = {
   light: { env: 0.8, key: 2.6, rim: 0, fill: 0.6 },
   scrolled: 0, // how far the pinned section has left the screen, in screen heights
   follow: 1, // how much the shoe turns towards the pointer
+  travel: 0, // stairs climbed so far: the dust slides past with it
+  dust: 0, // how visible the floating dust is
+  glow: 0, // strength of the bloom, 0 switches it off
+  pointer: { x: 0, y: 0, inside: 0 }, // -1 to 1 from the centre; inside = 1 once the mouse has moved
 };
 
 export const useStage = create(() => ({

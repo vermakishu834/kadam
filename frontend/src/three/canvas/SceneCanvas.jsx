@@ -5,6 +5,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { MathUtils } from 'three';
 import { REDUCED } from '../../motion/gsap.js';
+import Glow from '../effects/Glow.jsx';
+import { LandingDust, Motes } from '../effects/Particles.jsx';
 import ShoeModel from '../shoe/ShoeModel.jsx';
 import StudioLight from '../StudioLight.jsx';
 import { TIERS, lowerTier } from './quality.js';
@@ -15,7 +17,7 @@ const SOLE = 0.51; // from the shoe's centre to the ground, before scaling
 
 function Shoe() {
   const group = useRef(null);
-  const pointer = useRef({ x: 0, y: 0, turnX: 0, turnY: 0 });
+  const turn = useRef({ x: 0, y: 0 });
   const colourway = useStage((s) => s.colourway);
   const [quality] = useState(() => TIERS[useStage.getState().tier].shoe); // never reload mid-visit
   const { gl, scene, camera } = useThree();
@@ -30,27 +32,16 @@ function Shoe() {
     };
   }, [gl, scene, camera]);
 
-  useEffect(() => {
-    if (window.matchMedia(REDUCED).matches) return;
-    const move = (e) => {
-      if (e.pointerType === 'touch') return;
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => window.removeEventListener('pointermove', move);
-  }, []);
-
   useFrame(({ viewport }, delta) => {
     const { x, ground, lift, scale, rx, ry, rz } = stage.shoe;
-    const p = pointer.current;
+    const t = turn.current;
     const dt = Math.min(delta, 0.1);
-    p.turnX = damp(p.turnX, p.y * 0.07 * stage.follow, 4, dt);
-    p.turnY = damp(p.turnY, p.x * 0.24 * stage.follow, 4, dt);
+    t.x = damp(t.x, stage.pointer.y * 0.07 * stage.follow, 4, dt);
+    t.y = damp(t.y, stage.pointer.x * 0.24 * stage.follow, 4, dt);
 
     const height = viewport.height;
     group.current.position.set(x * viewport.width, (0.5 - ground + lift + stage.scrolled) * height + SOLE * scale, 0);
-    group.current.rotation.set(rx + p.turnX, ry + p.turnY, rz);
+    group.current.rotation.set(rx + t.x, ry + t.y, rz);
     group.current.scale.setScalar(scale);
   });
 
@@ -108,6 +99,24 @@ export default function SceneCanvas() {
     return () => document.removeEventListener('visibilitychange', update);
   }, []);
 
+  // One listener for everything in the scene that reacts to the mouse.
+  useEffect(() => {
+    if (window.matchMedia(REDUCED).matches) return;
+    const move = (e) => {
+      if (e.pointerType === 'touch') return;
+      stage.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      stage.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      stage.pointer.inside = 1;
+    };
+    const leave = () => (stage.pointer.inside = 0);
+    window.addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', leave);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', leave);
+    };
+  }, []);
+
   return (
     <div className={`pointer-events-none fixed inset-x-0 top-0 z-10 h-svh ${active ? '' : 'invisible'}`} aria-hidden="true">
       <Boundary>
@@ -123,6 +132,9 @@ export default function SceneCanvas() {
           <Suspense fallback={null}>
             <Shoe />
             <Lights />
+            <Motes count={TIERS[tier].particles} />
+            <LandingDust />
+            {TIERS[tier].effects !== 'none' && <Glow />}
           </Suspense>
         </Canvas>
       </Boundary>
