@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import Foundation from '../pages/Foundation.jsx';
+import Shell from './Shell.jsx';
 
 const page = (path, load) => ({
   path,
@@ -11,7 +12,7 @@ const page = (path, load) => ({
 const labs = import.meta.env.DEV
   ? [
       page('/lab/model', () => import('../pages/labs/ModelLab.jsx')),
-      page('/lab/render', () => import('../pages/labs/RenderLab.jsx')),
+      page('/lab/motion', () => import('../pages/labs/MotionLab.jsx')),
       page('/design-lab/system', () => import('../pages/labs/SystemLab.jsx')),
       page('/design-lab', () => import('../pages/labs/DesignLab.jsx')),
       page('/brand-lab/logo', () => import('../pages/labs/LogoLab.jsx')),
@@ -19,4 +20,10 @@ const labs = import.meta.env.DEV
     ]
   : [];
 
-export const router = createBrowserRouter([{ path: '/', element: <Foundation /> }, ...labs]);
+// Outside the shell: this page must be empty and transparent.
+const bare = import.meta.env.DEV ? [page('/lab/render', () => import('../pages/labs/RenderLab.jsx'))] : [];
+
+export const router = createBrowserRouter([
+  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Foundation /> }, ...labs] },
+  ...bare,
+]);

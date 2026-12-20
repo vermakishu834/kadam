@@ -2,6 +2,7 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { STAGGER } from '../../motion/tokens.js';
+import { enterDelay } from '../../motion/pageTransition.js';
 import Button from '../../components/ui/Button.jsx';
 import Logo from '../../components/brand/Logo.jsx';
 import logo from '../../data/logo.json';
@@ -37,7 +38,7 @@ export default function SystemLab() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, () => {
-        gsap.from('.day > *', { y: 60, autoAlpha: 0, duration: 1, stagger: STAGGER.blocks });
+        gsap.from('.day > *', { y: 60, autoAlpha: 0, duration: 1, stagger: STAGGER.blocks, delay: enterDelay() });
 
         gsap
           .timeline({
@@ -74,6 +75,7 @@ export default function SystemLab() {
 
   return (
     <main ref={root}>
+      <title>Design system, KADAM</title>
       <section className="shift on-saffron relative h-[300svh] bg-surface motion-reduce:h-svh">
         <div className="sticky top-0 h-svh overflow-hidden">
           <div className="absolute inset-0" aria-hidden="true">

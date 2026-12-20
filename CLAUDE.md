@@ -63,6 +63,16 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Signature transition: night rises in three columns like stairs while the shoe's light changes (`labs/system/DayNightShoe.jsx`, prototype for Phase 2; reduced motion must still show the night content there).
 - Buttons: `src/components/ui/Button.jsx` (`to`, `quiet`).
 
+## Motion system (test page: `/lab/motion`)
+- `src/app/Shell.jsx` wraps every page: smooth scroll, cursor, stair curtain. It keeps the old page until it is covered, then swaps; Back restores the scroll position. Pages set their own `<title>`.
+- Links: use React Router `Link` or `Button to=`; a plain `<a>` to another page skips the transition.
+- Entrance tweens at the top of a page need `delay: enterDelay()` (`src/motion/pageTransition.js`), or they play behind the curtain.
+- Scroll: `src/motion/scroll.js` (`jumpTo`, `lockScroll`, `unlockScroll`, `scrollVelocity`). Put `data-lenis-prevent` on areas that use the wheel themselves (3D viewers, drawers).
+- Parts in `src/components/motion/`: `RevealText` (`by="chars|words|lines"`, `scrub`), `Marquee`, `CountUp`. Hooks: `useMagnetic`, `useTilt` (`data-float` on the child).
+- Cursor label: `data-cursor="View"`. Use a label only where it is true ("Drag" must be draggable).
+- Never split Hindi into characters. Never use Tailwind class names such as `.block` as GSAP selectors.
+- `start: 'clamp(...)'` does not fire at the very top of a page; use clamp only for elements near the bottom.
+
 ## Stack
 - Frontend: React 19.3, Vite, Tailwind 4, three, R3F, drei, postprocessing, GSAP, Lenis, Motion, Zustand, React Router. JavaScript, not TypeScript.
 - Backend (Phase 4): Express 5, Mongoose, zod, JWT, bcrypt, nanoid.
@@ -110,6 +120,6 @@ Data and server
 - [x] 0.4 Two refinement rounds, page at /brand-lab/logo
 - [x] 0.5 Logo files, favicons, social image, animated logo, mark on the shoe's heel
 - [x] 0.6 Three directions compared, design system chosen and written, logo files in final colours
-- [ ] 0.7 Motion system  ← NEXT
-- [ ] 0.8 /brand page
+- [x] 0.7 Motion system: shell with smooth scroll, cursor and page transitions; RevealText, Marquee, CountUp (covers plan step 1.4)
+- [ ] 0.8 /brand page  ← NEXT
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

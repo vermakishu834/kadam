@@ -28,7 +28,7 @@ export default function ModelLab() {
   );
 
   return (
-    <main ref={root} className="on-night bg-surface flex h-svh flex-col md:flex-row">
+    <main ref={root} data-lenis-prevent className="on-night bg-surface flex h-svh flex-col md:flex-row">
       <div className="min-h-0 flex-1">
         <Canvas dpr={[1, 2]} camera={{ position: START, fov: 32 }}>
           <color attach="background" args={['#1b1b1f']} />
