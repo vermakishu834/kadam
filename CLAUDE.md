@@ -37,9 +37,10 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Logo must show a step and forward motion in flat black, readable at 16px; Indian without cliché.
 - Avoid: swooshes, shoe silhouettes, wings, parallel slanted stripes, meaning that depends on glow or gradient, any resemblance to a real brand.
 - Logo craft: hand-built SVG paths on a grid, all text outlined, OFL fonts only as a starting point and always customized.
-- Logo source: shapes in `scripts/brand/concepts.mjs` (drawing kit in `geometry.mjs`), export with `npm run concepts`, quick preview with `node brand/preview.mjs out.png`.
-- Concepts: 1 Stride, 2 Ascent, 3 Climb, 4 Tread, 5 Landing, 6 Shirorekha. Compare at `/brand-lab` (development only).
-- **Chosen logo: waiting for the owner's choice.** Recommended: Climb symbol with a new matching wordmark.
+- **Chosen logo: Climb** (the owner asked Claude to choose). A K whose arm is a three-step staircase, plus a custom wordmark whose A's open into a small staircase.
+- Construction (`scripts/brand/logo.mjs`): symbol 100x100, stem 28, steps 24 across and 18 up; only two angles, 3:4 under the arm and 7:5 on the legs. Wordmark stroke 25.
+- Lockup: wordmark cap height is 64% of the symbol, its top sits on the symbol's first step (y = 36), gap = one step (24). Never re-space or re-align it.
+- Export with `cd scripts && npm run logo` → `frontend/src/data/logo.json`. See it at `/brand-lab/logo`; the six original concepts are at `/brand-lab` (development only).
 - **Design system: not chosen yet (step 0.6).** Current colours and font are placeholders.
 
 ## Stack
@@ -85,9 +86,9 @@ Data and server
 ## Progress
 - [x] 0.1 Repo, Vite, Tailwind, pinned packages, CLAUDE.md, temporary foundation page
 - [x] 0.2 Model pipeline, recolour shader, /lab/model test page
-- [x] 0.3 Six logo concepts on /brand-lab (waiting for the owner to choose)
-- [ ] 0.4 Two refinement rounds  ← NEXT, needs the choice first
-- [ ] 0.5 Logo files, favicons, social image, animated logo
+- [x] 0.3 Six logo concepts on /brand-lab (Climb chosen)
+- [x] 0.4 Two refinement rounds, page at /brand-lab/logo
+- [ ] 0.5 Logo files, favicons (redraw the 16px symbol on whole pixels), social image, animated logo, mark on the shoe's heel  ← NEXT
 - [ ] 0.6 Design system and /design-lab (owner chooses)
 - [ ] 0.7 Motion system
 - [ ] 0.8 /brand page

@@ -11,6 +11,7 @@ const page = (path, load) => ({
 const labs = import.meta.env.DEV
   ? [
       page('/lab/model', () => import('../pages/labs/ModelLab.jsx')),
+      page('/brand-lab/logo', () => import('../pages/labs/LogoLab.jsx')),
       page('/brand-lab', () => import('../pages/labs/BrandLab.jsx')),
     ]
   : [];
