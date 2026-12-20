@@ -79,7 +79,7 @@ export default function Daylight({ direction, heroRef }) {
         <article ref={card} className="group cursor-pointer">
           <div className="day-image relative overflow-hidden bg-[#e1e4e8] px-8 py-14">
             <span className="absolute inset-0 bg-[#1f4dff] transition-[clip-path] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [clip-path:inset(100%_0_0_0)] group-hover:[clip-path:inset(0)]" />
-            <img data-float src="/products/daylight.webp" width="900" height="518" loading="lazy" alt="White shoe with cobalt blue panels" className="relative w-full" />
+            <img data-float src="/products/aero-side.webp" width="900" height="518" loading="lazy" alt="White shoe with cobalt blue panels" className="relative w-full" />
           </div>
           <div className="mt-5 flex items-baseline justify-between gap-4">
             <h3 className="text-2xl font-bold md:text-3xl">{product.name}</h3>

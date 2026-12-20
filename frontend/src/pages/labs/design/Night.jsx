@@ -86,7 +86,7 @@ export default function Night({ direction, heroRef }) {
             <h3 className="font-[Anybody_Variable] text-[clamp(4.5rem,11vw,10rem)] leading-[0.8] font-extrabold text-[#26262c] uppercase transition-colors duration-500 [font-stretch:50%] group-hover:text-[#ff3355]">
               {product.name.split(' ')[1]}
             </h3>
-            <img data-float src="/products/night.webp" width="900" height="518" loading="lazy" alt="Black shoe with neon red panels" className="relative -mt-[12%] w-full" />
+            <img data-float src="/products/raat-side.webp" width="900" height="518" loading="lazy" alt="Black shoe with neon red panels" className="relative -mt-[12%] w-full" />
             <div className="mt-6 flex items-end justify-between gap-4">
               <p className="text-[#c3cad1]">
                 <strong className="block text-xl text-[#f2f4f6]">{product.name}</strong>

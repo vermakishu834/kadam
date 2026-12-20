@@ -82,7 +82,7 @@ export default function Kesar({ direction, heroRef }) {
         <div className="kesar-card">
           <article ref={card} className="relative pt-16">
             <div className={`absolute inset-0 top-16 bg-[#b8452a] ${STEPPED}`} />
-            <img data-float src="/products/kesar.webp" width="900" height="518" loading="lazy" alt="Indigo shoe with saffron panels" className="relative -mt-4 ml-[6%] w-[94%]" />
+            <img data-float src="/products/kesar-side.webp" width="900" height="518" loading="lazy" alt="Indigo shoe with saffron panels" className="relative -mt-4 ml-[6%] w-[94%]" />
             <div className="relative flex items-end justify-between gap-4 px-6 pt-6 pb-7 text-[#fff3dc] md:px-8">
               <div>
                 <h3 className="font-[Anek_Devanagari_Variable] text-3xl leading-tight font-bold md:text-4xl">

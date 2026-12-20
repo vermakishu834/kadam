@@ -5,7 +5,7 @@ import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion
 import { glideTo } from '../../motion/scroll.js';
 import { showStage, stage, useStage } from '../../three/canvas/stage.js';
 import Footer from '../../components/layout/Footer.jsx';
-import { COLOURWAYS, PICTURES } from '../../data/colourways.js';
+import { PRODUCTS, picture } from '../../data/catalogue.js';
 import Callouts from './Callouts.jsx';
 import Colours from './Colours.jsx';
 import Hero from './Hero.jsx';
@@ -109,7 +109,7 @@ export default function Home() {
         <Numbers />
       </main>
       {/* The shoe in the colour the visitor chose walks on into the footer. */}
-      <Footer shoe={PICTURES[Object.keys(COLOURWAYS).find((id) => COLOURWAYS[id] === colourway)]} />
+      <Footer shoe={picture(PRODUCTS.find(({ regionColours }) => regionColours === colourway).slug)} />
     </>
   );
 }

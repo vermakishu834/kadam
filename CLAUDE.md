@@ -59,7 +59,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - **Surfaces:** every section picks `on-saffron` (openings), `on-rice` (shopping, reading), `on-clay` (cards, highlights), `on-indigo` (footer, panels) or `on-night` (scroll story, 3D) plus `bg-surface`. Inside, use only role colours: `text-fg text-soft text-mark bg-accent text-on-accent`.
 - Contrast: never rice, white or clay text on saffron; never clay on indigo or night.
 - Type: `font-display` = Anek (Latin and Hindi, 500-800), `font-sans` = Figtree (400-700). Sizes: `text-display headline title lead body caption`. Both have ₹. Hindi text needs `lang="hi"`.
-- Fonts are trimmed to 44 KB in total. After adding Hindi words run `cd scripts && npm run fonts`, or new letters fall back to a system font.
+- Fonts are trimmed to 47 KB in total. After adding Hindi words run `cd scripts && npm run fonts`, or new letters fall back to a system font.
 - Shape: square corners, no border radius. `stepped` cuts two logo steps from the top right (`--notch` sets the size). It also clips borders and box-shadows: use `drop-shadow-lift` on a parent, and a dark shape behind for outlines.
 - Spacing: `px-gutter`, `py-section`, otherwise the Tailwind 4px scale.
 - Motion: eases `stride` (in), `push` (travel), `spring` (hover), `exit` (out); durations 0.15 / 0.3 / 0.6 / 1 / 1.6; staggers 0.02 / 0.06 / 0.1.
@@ -89,9 +89,17 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Third-party branding (heel emblem, "FOAM" sole lettering) is painted out. The KADAM mark sits on the heel patch as a distance field in the detail texture's alpha channel (`scripts/model/heelMark.mjs`); it takes the side panel colour.
 - 9 regions, stored per vertex as `_REGION`: upper, accents, laces, tabs, lining, midsole, outsole, heel, eyelets.
 - Recolour with `<ShoeModel palette={...} />`; the shader is `src/three/shoe/regionMaterial.js` (detail texture x region colour).
-- Toe points to +x, outer side to +z. Check changes at `/lab/model`; transparent stills for product images come from `/lab/render?shoe=night` (development only).
+- Toe points to +x, outer side to +z. Check changes at `/lab/model`; transparent stills for product images come from `/lab/render?shoe=raat&pose=heel` (development only), taken by `npm run products` (see Catalogue).
 - Credit in footer and README: "Shoe model © 2021 Shopify, CC BY 4.0, modified."
 - Footer: "Demo project for portfolio purposes. Not a real store. No real orders or payments."
+
+## Catalogue
+- `frontend/src/data/products.json` is the only source for products: eight shoes with name, text, price (whole ₹), use, card surface, second pose, nine part colours, sizes with stock. Phase 4 fills the database from it. Read it through `catalogue.js` (`PRODUCTS`, `findProduct`, `picture`, `pictureSet`, `rupees`).
+- After changing colours or poses: `cd scripts && npm run products` (or `npm run products -- raat geru`). It needs Chrome. Never edit `frontend/public/products/` by hand.
+- Side pictures are 900 x 518 with the sole on the bottom edge; second poses 900 x 675. Both also as `-450`.
+- Hindi product names must not contain joined letters (the sign ्): one such word made the Hindi font ten times larger.
+- The panels' colour is also the heel mark's colour: keep it different from the heel patch.
+- See all of them at `/lab/products` (development only).
 
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
@@ -111,7 +119,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Below the pinned screen: `Numbers.jsx` (two marquees, rolling numbers). Every number there must be true: change it if the model changes.
 - Sections with moving children use `overflow-clip`, not `overflow-hidden`: a hidden box can still be scrolled sideways by the browser.
 - Tiers in `quality.js` (high, medium, low): guessed at the start, lowered by PerformanceMonitor. No WebGL or a crash: `supported` is false and the page must show a picture.
-- Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero); side pictures of them: `PICTURES` in the same file.
+- `COLOURWAYS.kesar` and so on (`src/data/colourways.js`) come from `products.json`. The home page offers three of the eight.
 - `src/three/effects/Particles.jsx`: `Motes` (floating dust, moved by the vertex shader) and `LandingDust` (fires by itself whenever `stage.shoe.lift` returns to 0). Pages set `stage.dust`, `stage.travel` and `stage.glow`, and must reset them when they take over the stage.
 - `src/three/effects/Glow.jsx` is our bloom: normal render, then only the glow added on top. Do not use the usual EffectComposer: the canvas is see-through and its edges get pale fringes. Colours above 1 glow.
 - Film grain is the CSS class `grain`, not a shader. Never give a full-screen layer `mix-blend-mode`: over moving text it cost 20 slow frames per scroll.
@@ -174,6 +182,7 @@ Data and server
 - [x] 2.4 Colour switcher: morning slides in, the shoe lands on a block, three colour scenes
 - [x] 2.5 The shoe climbs the 3D word KADAM, two moving text bands, rolling numbers
 - [x] 2.6 Stairs grow between sections, the chosen shoe climbs them into the footer. Phase 2 finished, cost ₹0. Not yet tried on a real phone
-- [ ] Phase 3, first step: see docs/PLAN.md section 10  ← NEXT
+- [x] 3.1 Catalogue of eight shoes, product pictures taken by a script
+- [ ] 3.2 Shop page: product grid and hover distortion, see docs/PLAN.md section 10  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

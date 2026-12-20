@@ -82,7 +82,7 @@ export default function MotionLab() {
       <section className="on-rice grid items-center gap-16 bg-surface px-gutter py-section lg:grid-cols-2">
         <Link ref={card} to="/design-lab/system" data-cursor="View" className="block">
           <span className="picture on-clay stepped block bg-surface px-8 py-14 [--notch:28px]">
-            <img data-float src="/products/kesar.webp" width="900" height="518" alt="Kadam Kesar, indigo with saffron panels" className="w-full" />
+            <img data-float src="/products/kesar-side.webp" width="900" height="518" alt="Kadam Kesar, indigo with saffron panels" className="w-full" />
           </span>
         </Link>
         <ul className="stats grid gap-8">

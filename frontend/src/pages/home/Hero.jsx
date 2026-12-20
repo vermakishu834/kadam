@@ -96,7 +96,7 @@ export default function Hero({ landing, sky }) {
       {/* Paper-like film grain on the sky and the stairs. The shoe stays clean. */}
       <div className="grain absolute inset-0" aria-hidden="true" />
 
-      {!supported && <img src="/products/kesar.webp" width="900" height="518" alt="" className="absolute right-[6%] bottom-[35%] w-[44%] portrait:bottom-[43%] portrait:w-[86%]" />}
+      {!supported && <img src="/products/kesar-side.webp" width="900" height="518" alt="" className="absolute right-[6%] bottom-[35%] w-[44%] portrait:bottom-[43%] portrait:w-[86%]" />}
 
       <div className="hero-foot absolute bottom-0 left-0 z-20 px-gutter pb-8 landscape:bottom-[3svh] landscape:w-[48vw] landscape:pb-10 short:bottom-0 short:pb-3 portrait:w-full portrait:bg-rice portrait:pt-8">
         <p className="hero-ui max-w-md text-lead font-medium short:text-caption">Light on the foot, steady on the road. Scroll to take the first step.</p>
