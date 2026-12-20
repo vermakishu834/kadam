@@ -90,6 +90,14 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Credit in footer and README: "Shoe model © 2021 Shopify, CC BY 4.0, modified."
 - Footer: "Demo project for portfolio purposes. Not a real store. No real orders or payments."
 
+## 3D stage
+- One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
+- `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
+- `stage.shoe.ground` is where the sole stands, as a part of the screen height; match it to the CSS of the section. `stage.scrolled` moves the shoe away with a pinned section.
+- Tiers in `quality.js` (high, medium, low): guessed at the start, lowered by PerformanceMonitor. No WebGL or a crash: `supported` is false and the page must show a picture.
+- Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero).
+- GSAP cannot animate x or y with `calc()` and CSS variables: use functions that measure.
+
 ## Security rules
 Auth
 - bcrypt cost 12 (72-byte password max). JWT in httpOnly, secure, sameSite=strict cookies, never localStorage.
@@ -124,6 +132,7 @@ Data and server
 - [x] 0.6 Three directions compared, design system chosen and written, logo files in final colours
 - [x] 0.7 Motion system: shell with smooth scroll, cursor and page transitions; RevealText, Marquee, CountUp (covers plan step 1.4)
 - [x] 0.8 /brand page and site footer. Phase 0 finished, cost ₹0
-- [ ] 1.1 Hero: canvas and shoe, replaces Foundation.jsx  ← NEXT
+- [x] 1.1 Hero: shared 3D stage, the shoe lands and climbs the stairs with scroll (`src/pages/home/Hero.jsx`)
+- [ ] 1.2 Hero shader background  ← NEXT (1.4 is already done)
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

@@ -1,12 +1,16 @@
 // Everything that stays while pages change: smooth scroll, the cursor and the page transition.
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigation, useNavigationType, useOutlet } from 'react-router';
 import { gsap, useGSAP, ScrollTrigger, REDUCED } from '../motion/gsap.js';
 import { transition } from '../motion/pageTransition.js';
 import { jumpTo, lockScroll, startSmoothScroll, unlockScroll } from '../motion/scroll.js';
+import { useStage } from '../three/canvas/stage.js';
 import Cursor from '../components/cursor/Cursor.jsx';
 import Logo from '../components/brand/Logo.jsx';
 import logo from '../data/logo.json';
+
+// Three.js is large, so it only downloads when a page asks for 3D.
+const SceneCanvas = lazy(() => import('../three/canvas/SceneCanvas.jsx'));
 
 // Left edge of each column. They overlap by 1px so no seam shows.
 const COLUMNS = ['left-0', 'left-1/4', 'left-1/2', 'left-3/4'];
@@ -25,6 +29,7 @@ export default function Shell() {
   const navigation = useNavigation();
   const type = useNavigationType();
   const outlet = useOutlet();
+  const has3D = useStage((s) => s.supported && s.wanted);
 
   // The page on screen. It stays here until the curtain has covered it, then the new one replaces it.
   const [shown, setShown] = useState({ path: location.pathname, key: location.key });
@@ -119,6 +124,11 @@ export default function Shell() {
           {outlet}
         </Frozen>
       </div>
+      {has3D && (
+        <Suspense fallback={null}>
+          <SceneCanvas />
+        </Suspense>
+      )}
       <div ref={curtain} className="on-indigo pointer-events-none invisible fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
         {COLUMNS.map((left) => (
           <div key={left} data-column className={`absolute inset-y-0 w-[calc(25%+1px)] bg-surface ${left}`} />

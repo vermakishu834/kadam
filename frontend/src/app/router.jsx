@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router';
-import Foundation from '../pages/Foundation.jsx';
+import Home from '../pages/home/Home.jsx';
 import Shell from './Shell.jsx';
 
 const page = (path, load) => ({
@@ -24,6 +24,6 @@ const labs = import.meta.env.DEV
 const bare = import.meta.env.DEV ? [page('/lab/render', () => import('../pages/labs/RenderLab.jsx'))] : [];
 
 export const router = createBrowserRouter([
-  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Foundation /> }, page('/brand', () => import('../pages/brand/Brand.jsx')), ...labs] },
+  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Home /> }, page('/brand', () => import('../pages/brand/Brand.jsx')), ...labs] },
   ...bare,
 ]);
