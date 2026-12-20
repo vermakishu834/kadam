@@ -5,7 +5,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 
 ## Run
 - `cd frontend && npm install && npm run dev` → http://localhost:5173
-- `npm run build` must pass before every commit.
+- `npm run build` must pass before every commit. It skips the lab pages, so open those in the browser after changing shared files.
 
 ## Rule 1: zero cost (₹0, now and later)
 - Free packages and free tiers that need no card. No paid, AI or LLM APIs. No freemium design SaaS (Spline, Rive, Webflow).
@@ -41,7 +41,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - **Chosen logo: Climb** (the owner asked Claude to choose). A K whose arm is a three-step staircase, plus a custom wordmark whose A's open into a small staircase.
 - Construction (`scripts/brand/logo.mjs`): symbol 100x100, stem 28, steps 24 across and 18 up; only two angles, 3:4 under the arm and 7:5 on the legs. Wordmark stroke 25.
 - Lockup: wordmark cap height is 64% of the symbol, its top sits on the symbol's first step (y = 36), gap = one step (24). Never re-space or re-align it.
-- Export with `cd scripts && npm run logo` → `frontend/src/data/logo.json`. See it at `/brand-lab/logo`; the six original concepts are at `/brand-lab` (development only).
+- `cd scripts && npm run logo` rewrites everything: `frontend/src/assets/brand/*.svg` (14 files), favicons, icons, `social.png`, `frontend/src/data/logo.json`. Never edit the outputs by hand.
+- **The accent `#ff5a1f` is provisional**: set the real one in `scripts/brand/export-files.mjs` after step 0.6 and run it again.
+- Favicons use a separate 16 x 16 drawing aligned to whole pixels.
+- In React: `<Logo drawing={logo.symbol} />` for still logos, `<AnimatedLogo onComplete />` for the 1.8 s intro (both in `src/components/brand/`).
+- Pages: `/brand-lab/logo` (chosen logo), `/brand-lab` (six concepts), development only.
 - **Design system: not chosen yet (step 0.6).** Current colours and font are placeholders.
 
 ## Stack
@@ -51,8 +55,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 
 ## 3D model
 - Source: Khronos "MaterialsVariantsShoe", 7,650 KB, 1 mesh, 1 material, 22,700 triangles.
-- Rebuild with `cd scripts && npm install && npm run model`. Output: `frontend/public/models/shoe-2k.glb` (1,565 KB), `shoe-1k.glb` (548 KB, phones), `frontend/src/data/shoe.json` (regions, presets). Never edit these by hand.
-- Third-party branding (heel emblem, "FOAM" sole lettering) is painted out. The blank heel patch gets the KADAM mark in step 0.5.
+- Rebuild with `cd scripts && npm install && npm run model`. Output: `frontend/public/models/shoe-2k.glb` (1,570 KB), `shoe-1k.glb` (550 KB, phones), `frontend/src/data/shoe.json` (regions, presets). Never edit these by hand.
+- Third-party branding (heel emblem, "FOAM" sole lettering) is painted out. The KADAM mark sits on the heel patch as a distance field in the detail texture's alpha channel (`scripts/model/heelMark.mjs`); it takes the side panel colour.
 - 9 regions, stored per vertex as `_REGION`: upper, accents, laces, tabs, lining, midsole, outsole, heel, eyelets.
 - Recolour with `<ShoeModel palette={...} />`; the shader is `src/three/shoe/regionMaterial.js` (detail texture x region colour).
 - Toe points to +x, outer side to +z. Check changes at `/lab/model` (development only).
@@ -89,8 +93,8 @@ Data and server
 - [x] 0.2 Model pipeline, recolour shader, /lab/model test page
 - [x] 0.3 Six logo concepts on /brand-lab (Climb chosen)
 - [x] 0.4 Two refinement rounds, page at /brand-lab/logo
-- [ ] 0.5 Logo files, favicons (redraw the 16px symbol on whole pixels), social image, animated logo, mark on the shoe's heel  ← NEXT
-- [ ] 0.6 Design system and /design-lab (owner chooses)
+- [x] 0.5 Logo files, favicons, social image, animated logo, mark on the shoe's heel
+- [ ] 0.6 Design system and /design-lab (owner chooses), then set the final accent  ← NEXT
 - [ ] 0.7 Motion system
 - [ ] 0.8 /brand page
-- [ ] Phases 1–8: see docs/PLAN.md section 10
+- [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

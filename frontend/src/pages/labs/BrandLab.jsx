@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION } from '../../motion/gsap.js';
 import concepts from '../../data/logo-concepts.json';
 import ConceptSection from './brand/ConceptSection.jsx';
-import Logo from './brand/Logo.jsx';
+import Logo from '../../components/brand/Logo.jsx';
 
 function OverviewCard({ concept, number }) {
   return (

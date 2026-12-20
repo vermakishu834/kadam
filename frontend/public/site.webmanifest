@@ -1,0 +1,14 @@
+{
+  "name": "KADAM",
+  "short_name": "KADAM",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#101012",
+  "background_color": "#101012",
+  "display": "browser"
+}

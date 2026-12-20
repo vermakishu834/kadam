@@ -2,7 +2,8 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import logo from '../../data/logo.json';
-import Logo from './brand/Logo.jsx';
+import AnimatedLogo from '../../components/brand/AnimatedLogo.jsx';
+import Logo from '../../components/brand/Logo.jsx';
 
 const WIDTH = Number(logo.horizontal.viewBox.split(' ')[2]);
 
@@ -20,16 +21,24 @@ const NOTES = [
   ['Steps inside the A', 'The opening of each A is a small staircase, so the name carries the idea without the symbol.'],
 ];
 
-function Stage({ light }) {
+function Stage({ light, logoRef }) {
   return (
     <div
-      aria-hidden={light || undefined}
+      inert={light || undefined}
       className={`absolute inset-0 flex flex-col justify-center gap-[7svh] px-8 md:px-24 ${
         light ? 'stage-light bg-paper text-ink' : 'bg-ink text-paper'
       }`}
     >
       <div className="relative mx-auto w-full max-w-6xl">
-        <Logo drawing={logo.horizontal} label="KADAM logo" className="logo block w-full" />
+        <button
+          type="button"
+          onClick={() => logoRef.current?.play()}
+          tabIndex={light ? -1 : undefined}
+          aria-label="Replay the logo animation"
+          className="block w-full cursor-pointer"
+        >
+          <AnimatedLogo ref={logoRef} className="block w-full" />
+        </button>
         <svg viewBox={logo.horizontal.viewBox} className="guides absolute inset-0 w-full overflow-visible" aria-hidden="true">
           {GUIDES.map(([x1, y1, x2, y2], i) => (
             <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={light ? '#c2410c' : '#ff8a4c'} strokeWidth="0.4" />
@@ -54,25 +63,13 @@ const lift =
 
 export default function LogoLab() {
   const root = useRef(null);
+  const animated = useRef(null);
+  const animatedLight = useRef(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, () => {
-        gsap.utils.toArray('.logo').forEach((svg) => {
-          const [symbol, ...letters] = svg.children;
-          const tl = gsap.timeline({ delay: 0.2 });
-          tl.set(symbol, { clipPath: 'inset(102% -2% -2% -2%)' });
-          [64, 36, 18, -2].forEach((top, i) =>
-            tl.to(symbol, { clipPath: `inset(${top}% -2% -2% -2%)`, duration: 0.28, ease: 'push' }, i * 0.26),
-          );
-          tl.from(letters, { x: -36, duration: 0.8, stagger: 0.07, ease: 'stride' }, 0.75).from(
-            letters,
-            { autoAlpha: 0, duration: 0.25, stagger: 0.07 },
-            0.75,
-          );
-        });
-
         gsap
           .timeline({
             defaults: { ease: 'none' },
@@ -103,9 +100,9 @@ export default function LogoLab() {
       <section className="build relative h-[320svh] motion-reduce:h-svh">
         <div className="sticky top-0 h-svh overflow-hidden">
           <div className="stage-dark">
-            <Stage />
+            <Stage logoRef={animated} />
           </div>
-          <Stage light />
+          <Stage light logoRef={animatedLight} />
         </div>
       </section>
 

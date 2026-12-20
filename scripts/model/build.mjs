@@ -2,7 +2,8 @@
 // Run: npm run model   (from the scripts folder)
 //
 // 1 download  2 find UV islands  3 paint out third-party branding
-// 4 tag vertices with their region  5 make a colour-free detail texture  6 compress
+// 4 tag vertices with their region  5 make a colour-free detail texture
+// 6 put the KADAM mark on the heel  7 compress
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { NodeIO } from '@gltf-transform/core';
@@ -10,6 +11,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { meshopt, prune } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
+import { stampHeel } from './heelMark.mjs';
 import { ISLAND_COUNT, PATCHES, REGIONS } from './regions.mjs';
 
 const COMMIT = '5bad5aaa0bbb5d0f9cdc934e626f27d0df1e79b8';
@@ -189,12 +191,16 @@ const luma = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const best = REGIONS.map((_, r) =>
   Object.keys(diffuse).reduce((a, b) => (luma(averages[b][r]) > luma(averages[a][r]) ? b : a)),
 );
-const detail = Buffer.alloc(SIZE * SIZE * 3);
+const positions = prim.getAttribute('POSITION').getArray().slice();
+const heel = await stampHeel({ islands, positions, normal, orm, size: SIZE });
+// Four channels: the detail in RGB, the heel mark's distance field in alpha.
+const detail = Buffer.alloc(SIZE * SIZE * 4);
 for (let i = 0; i < label.length; i++) {
   const r = regionOfIsland[label[i]];
   const px = diffuse[best[r]];
   const l = luma([LINEAR[px[3 * i]], LINEAR[px[3 * i + 1]], LINEAR[px[3 * i + 2]]]);
-  detail.fill(toSrgb((0.5 * l) / luma(averages[best[r]][r])), 3 * i, 3 * i + 3);
+  detail.fill(toSrgb((0.5 * l) / luma(averages[best[r]][r])), 4 * i, 4 * i + 3);
+  detail[4 * i + 3] = heel[i];
 }
 
 // One material, no variants, plus the region number on every vertex.
@@ -225,9 +231,9 @@ const report = [['original (3 colourways)', source.length, '']];
 for (const size of [2048, 1024]) {
   const parts = [];
   for (const { t, px, name, quality } of slots) {
-    const image = await sharp(px, { raw: { width: SIZE, height: SIZE, channels: 3 } })
+    const image = await sharp(px, { raw: { width: SIZE, height: SIZE, channels: px.length / SIZE ** 2 } })
       .resize(size, size, { kernel: 'lanczos3' })
-      .webp({ quality, effort: 6, smartSubsample: true })
+      .webp({ quality, effort: 6, smartSubsample: true, alphaQuality: 100 })
       .toBuffer();
     t.setImage(image).setMimeType('image/webp').setURI('').setName(name);
     parts.push(`${name} ${kb(image.length)}`);

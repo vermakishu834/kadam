@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../../motion/gsap.js';
-import Logo from './Logo.jsx';
+import Logo from '../../../components/brand/Logo.jsx';
 import { COPY } from './copy.js';
 import { playConcept } from './conceptMotion.js';
 

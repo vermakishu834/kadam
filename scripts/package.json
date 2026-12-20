@@ -6,7 +6,7 @@
   "description": "Offline asset tools. Nothing here ships to the browser.",
   "scripts": {
     "model": "node model/build.mjs",
-    "logo": "node brand/export-logo.mjs"
+    "logo": "node brand/export-logo.mjs && node brand/export-files.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

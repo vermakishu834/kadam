@@ -1,4 +1,4 @@
-// Draws a concept. Each shape is its own <path> so GSAP can move it. Colour comes from CSS.
+// Draws a logo from path data. Each shape is its own <path> so GSAP can move it. Colour comes from CSS.
 export default function Logo({ drawing, label, className = '', ...rest }) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
   return (
