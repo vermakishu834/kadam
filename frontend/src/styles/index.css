@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+/* Neutral placeholder colours. The real palette comes with the design system (step 0.6). */
+@theme {
+  --color-ink: #101012;
+  --color-paper: #f1f0ed;
+  --color-mute: #a3a29e;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
