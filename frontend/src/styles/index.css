@@ -167,6 +167,11 @@
   outline-offset: 4px;
 }
 
+/* A mask for words that rise from below. It leaves room for tails and Hindi vowel signs. */
+.title-window {
+  clip-path: inset(-0.5em -0.3em -0.24em);
+}
+
 /* Room inside SplitText's line masks for tails (g, p, y) and Hindi vowel signs above the line. */
 .title-line {
   padding-block: 0.22em;
@@ -190,7 +195,8 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   }
 }
 
-/* Film grain: one small noise tile, shifted in hard jumps so it flickers like film. */
+/* Film grain: one small noise tile, shifted in hard jumps so it flickers like film.
+   No mix-blend-mode here: it made the browser redraw the whole screen whenever text moved. */
 .grain {
   overflow: hidden;
   pointer-events: none;
@@ -199,8 +205,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   content: '';
   position: absolute;
   inset: -100px;
-  opacity: 0.16;
-  mix-blend-mode: overlay;
+  opacity: 0.08;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 0.9s steps(1) infinite;
 }

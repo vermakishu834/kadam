@@ -6,12 +6,13 @@ import { showStage, stage, useStage } from '../../three/canvas/stage.js';
 import Button from '../../components/ui/Button.jsx';
 import Sky from '../../components/effects/Sky.jsx';
 import Logo from '../../components/brand/Logo.jsx';
-import RevealText from '../../components/motion/RevealText.jsx';
 import logo from '../../data/logo.json';
+import HeroTitle from './HeroTitle.jsx';
+import { addJump, addLanding, addWordChange, hideNextEndings } from './titleMotion.js';
 
 // The direction the shoe faces on each stair, and how high it hops (in screen heights).
 const TURNS = [-0.42, -0.12, 0.38];
-const HOP = 0.2;
+const HOP = { wide: 0.2, phone: 0.13 };
 const PHONE = '(max-aspect-ratio: 1/1)';
 
 // One stair is --run wide and --rise tall. The shoe starts on the clay one.
@@ -74,6 +75,8 @@ export default function Hero() {
           },
         });
         const [first, second] = gsap.utils.toArray('.stair');
+        const hop = conditions.phone ? HOP.phone : HOP.wide;
+        hideNextEndings(root.current);
         const run = () => second.offsetLeft - first.offsetLeft;
         const rise = () => first.offsetTop - second.offsetTop;
         // fromTo everywhere: the start of each move is fixed, whatever the shoe was doing before.
@@ -83,17 +86,18 @@ export default function Hero() {
         TURNS.slice(1).forEach((turn, i) => {
           const at = 0.12 + i * 1.1;
           climb.to('.stairs', { x: () => -run() * (i + 1), y: () => rise() * (i + 1), duration: 0.8, ease: 'push' }, at);
-          move({ lift: 0 }, { lift: HOP }, 0.4, 'power2.out', at);
-          move({ lift: HOP }, { lift: 0 }, 0.4, 'power2.in', at + 0.4);
+          move({ lift: 0 }, { lift: hop }, 0.4, 'power2.out', at);
+          move({ lift: hop }, { lift: 0 }, 0.4, 'power2.in', at + 0.4);
           // Toe up while rising, toe down just before landing, flat on the ground.
           move({ rz: 0 }, { rz: 0.34 }, 0.28, 'sine.out', at);
           move({ rz: 0.34 }, { rz: -0.12 }, 0.36, 'sine.inOut', at + 0.28);
           move({ rz: -0.12 }, { rz: 0 }, 0.16, 'sine.out', at + 0.64);
           move({ ry: TURNS[i] }, { ry: turn }, 0.8, 'push', at);
+          addJump(climb, root.current, at, 0.8);
+          addWordChange(climb, root.current, i, at + 0.1, 0.7);
         });
         // Evening: the sky deepens and the light on the shoe turns low and warm.
         climb
-          .to('.hero-title', { yPercent: -18, duration: 2.1 }, 0)
           .fromTo(sky.current, { evening: 0, sunY: sun.sunY }, { evening: 1, sunY: sun.sunY + SUNSET, duration: 2.1, immediateRender: false }, 0)
           .fromTo(stage.light, { env: 0.8, key: 2.6, rim: 0 }, { env: 0.55, key: 1.9, rim: 5, duration: 2.1, immediateRender: false }, 0)
           .fromTo(stage, { travel: 0, glow: 0.35 }, { travel: 2, glow: 0.9, duration: 2.1, immediateRender: false }, 0)
@@ -117,6 +121,7 @@ export default function Hero() {
           .to(stage.shoe, { lift: 0.05, duration: 0.16, ease: 'power2.out' }, 0.75)
           .to(stage.shoe, { lift: 0, duration: 0.16, ease: 'power2.in' }, 0.91)
           .to(stage.shoe, { rz: 0, duration: 0.3, ease: 'sine.out' }, 0.75);
+        addLanding(landing.current, root.current, 0.73, 0.6);
       });
       mm.add(REDUCED, () => {
         stage.follow = 0;
@@ -133,16 +138,11 @@ export default function Hero() {
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         <Sky state={sky} />
-        <div className="hero-title relative px-gutter pt-8 md:pt-10">
+        <div className="relative px-gutter pt-8 md:pt-10">
           <Link to="/" aria-label="KADAM, home" className="hero-ui relative inline-block">
             <Logo drawing={logo.horizontal} className="w-36 md:w-44" />
           </Link>
-          <RevealText as="h1" by="words" delay={0.25} lang="hi" className="mt-12 font-display text-display font-extrabold text-indigo">
-            कदम बढ़ाओ
-          </RevealText>
-          <RevealText as="p" by="chars" delay={0.5} className="font-display text-headline font-extrabold text-indigo">
-            Step forward
-          </RevealText>
+          <HeroTitle />
         </div>
 
         <div className="stairs absolute inset-0" aria-hidden="true">

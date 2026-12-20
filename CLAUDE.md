@@ -98,7 +98,9 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero).
 - `src/three/effects/Particles.jsx`: `Motes` (floating dust, moved by the vertex shader) and `LandingDust` (fires by itself whenever `stage.shoe.lift` returns to 0). Pages set `stage.dust`, `stage.travel` and `stage.glow`, and must reset them when they take over the stage.
 - `src/three/effects/Glow.jsx` is our bloom: normal render, then only the glow added on top. Do not use the usual EffectComposer: the canvas is see-through and its edges get pale fringes. Colours above 1 glow.
-- Film grain is the CSS class `grain`, not a shader.
+- Film grain is the CSS class `grain`, not a shader. Never give a full-screen layer `mix-blend-mode`: over moving text it cost 20 slow frames per scroll.
+- Hero headline: `HeroTitle.jsx` (layers lean, near, beat, rise, roll; one motion per layer) and `titleMotion.js` (jump, landing and word change, added to the hero's timelines).
+- With percentage offsets, also set `y: 0`, or GSAP can read the old offset back as pixels and add both.
 - Sky behind the hero: `src/components/effects/Sky.jsx` + `src/three/shaders/sky.frag.glsl`. Plain WebGL, one pixel per 16 x 12 block, enlarged by CSS. It is the second WebGL context, so no other canvas may be on screen with it.
 - Sky colours are in `Sky.jsx`; indigo text must keep 4.5:1 on all ten (lowest now 5.2).
 - GSAP cannot animate x or y with `calc()` and CSS variables: use functions that measure.
@@ -140,6 +142,7 @@ Data and server
 - [x] 1.1 Hero: shared 3D stage, the shoe lands and climbs the stairs with scroll (`src/pages/home/Hero.jsx`)
 - [x] 1.2 Living sky: sun and warm air in stepped blocks, sunset with scroll, pointer heat
 - [x] 1.3 Floating dust, landing dust, glow, film grain
-- [ ] 1.5 Kinetic type in the hero  ← NEXT (1.4 was done in 0.7)
+- [x] 1.5 Kinetic headline: jumps and lands with the shoe, leans with speed, new word per stair (1.4 was done in 0.7)
+- [ ] 1.6 Intro loader  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
