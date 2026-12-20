@@ -8,6 +8,7 @@ import logo from '../../data/logo.json';
 
 const LINKS = [
   ['/', 'Home'],
+  ['/shop', 'Shop'],
   ['/brand', 'The brand'],
 ];
 

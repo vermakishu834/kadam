@@ -100,8 +100,11 @@ export default function Hero({ landing, sky }) {
 
       <div className="hero-foot absolute bottom-0 left-0 z-20 px-gutter pb-8 landscape:bottom-[3svh] landscape:w-[48vw] landscape:pb-10 short:bottom-0 short:pb-3 portrait:w-full portrait:bg-rice portrait:pt-8">
         <p className="hero-ui max-w-md text-lead font-medium short:text-caption">Light on the foot, steady on the road. Scroll to take the first step.</p>
-        <div className="hero-ui mt-7 short:mt-3 portrait:mt-5">
-          <Button to="/brand">Meet the brand</Button>
+        <div className="hero-ui mt-7 flex items-center gap-8 short:mt-3 portrait:mt-5">
+          <Button to="/shop">See the shoes</Button>
+          <Button to="/brand" quiet>
+            The brand
+          </Button>
         </div>
       </div>
     </section>

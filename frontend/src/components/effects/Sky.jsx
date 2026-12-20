@@ -2,46 +2,16 @@
 // Every block on screen is one flat colour, so the canvas is tiny (one pixel per block, around
 // 6,000 in total) and CSS enlarges it without smoothing. Plain WebGL: no Three.js needed.
 import { useEffect, useRef } from 'react';
+import { coverScreen, createProgram, whenLinked } from '../../lib/webgl.js';
 import { gsap, REDUCED } from '../../motion/gsap.js';
 import fragment from '../../three/shaders/sky.frag.glsl?raw';
 
 const BLOCK = { width: 16, height: 12 }; // the 4:3 step of the logo, in CSS pixels
-const vertex = 'attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }';
 
 // From the far sky to the sun. Indigo text stays readable on all of them.
 const DAY = ['#f9a11b', '#fbac30', '#fdb845', '#fec65f', '#ffdc93'];
 const DUSK = ['#f0851f', '#f39228', '#f6a034', '#f9b045', '#ffcb6b'];
 const toRgb = (colours) => colours.flatMap((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
-
-function createProgram(gl) {
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  return program;
-}
-
-// The browser compiles in the background. Asking for anything else too early would freeze the page
-// until it is done, so ask only this question, once per frame.
-function whenLinked(gl, program, start) {
-  const parallel = gl.getExtension('KHR_parallel_shader_compile');
-  let frame = 0;
-  const check = () => {
-    if (gl.isContextLost()) return;
-    if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
-      frame = requestAnimationFrame(check);
-      return;
-    }
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) console.error(`Sky shader: ${gl.getProgramInfoLog(program)}`);
-    else start();
-  };
-  check();
-  return () => cancelAnimationFrame(frame);
-}
 
 // state: a ref to { evening, sunX, sunY, sunSize, hidden }. GSAP changes it, this component only reads it.
 export default function Sky({ state, className = '' }) {
@@ -68,16 +38,10 @@ function startSky(holder, state) {
   canvas.style.cssText = 'position:absolute;top:0;left:0;width:0;image-rendering:pixelated'; // no size until the first drawing
   holder.append(canvas);
 
-  const program = createProgram(gl);
+  const program = createProgram(gl, fragment);
   let stop = () => {};
   const cancel = whenLinked(gl, program, () => {
-    gl.useProgram(program);
-    // One triangle larger than the screen covers every pixel.
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const corner = gl.getAttribLocation(program, 'position');
-    gl.enableVertexAttribArray(corner);
-    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+    coverScreen(gl, program);
     const at = (name) => gl.getUniformLocation(program, name);
     const uniforms = { grid: at('uGrid'), aspect: at('uAspect'), time: at('uTime'), evening: at('uEvening'), sun: at('uSun'), pointer: at('uPointer') };
     gl.uniform3fv(at('uDay'), toRgb(DAY));

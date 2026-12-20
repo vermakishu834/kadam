@@ -100,6 +100,15 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Hindi product names must not contain joined letters (the sign ्): one such word made the Hindi font ten times larger.
 - The panels' colour is also the heel mark's colour: keep it different from the heel patch.
 - See all of them at `/lab/products` (development only).
+- The order and the card surfaces are chosen so that no two neighbours share a colour with 1, 2 or 4 columns and with every filter. Check this after adding a product.
+
+## Shop page (`src/pages/shop/`)
+- `/shop?use=road` filters. The columns start as stairs and level out with the scroll (`stairs.current.level`, moved by `climb()`).
+- Layers of a card, one motion each: li (Flip) > `card-drift` (scroll) > `card-rise` (entrance) > `card-shoe` (picture entrance, phone scroll) > tilt (pointer) > picture. Never move a layer from a second place.
+- Flip comes from `src/motion/flip.js`, not from `gsap.js`, so only the shop downloads it. While cards travel with `absolute: true` the grid keeps its height itself.
+- Hover ripple: `src/components/effects/pictureRipple.js` + `ripple.frag.glsl`. One WebGL 2 canvas for all cards, put into the box under the pointer (mouse only). It is the second WebGL context beside the 3D canvas. Without WebGL 2 or with reduced motion: a fade.
+- Shared WebGL helpers for small shaders: `src/lib/webgl.js`.
+- Things that drift slowly at half pixels need `will-change-transform`, or their edge leaves faint lines.
 
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
@@ -183,6 +192,7 @@ Data and server
 - [x] 2.5 The shoe climbs the 3D word KADAM, two moving text bands, rolling numbers
 - [x] 2.6 Stairs grow between sections, the chosen shoe climbs them into the footer. Phase 2 finished, cost ₹0. Not yet tried on a real phone
 - [x] 3.1 Catalogue of eight shoes, product pictures taken by a script
-- [ ] 3.2 Shop page: product grid and hover distortion, see docs/PLAN.md section 10  ← NEXT
+- [x] 3.2 Shop page: stair grid, filter with Flip, ripple between two pictures. Cards do not open anything yet
+- [ ] 3.3 Cards open into the 3D viewer with Flip (`/product/:slug`); then give the cards `data-cursor="View"`. If a colour outside the home page's three can be chosen, `Colours.jsx` must handle it  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

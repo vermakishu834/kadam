@@ -121,6 +121,11 @@ export default function Shell() {
     page.current.focus({ preventScroll: true });
   }, [covered, leaving, location, shown]);
 
+  // A filter changes the address but not the page: keep the new key, so Back finds its scroll position.
+  useEffect(() => {
+    if (location.pathname === shown.path && location.key !== shown.key) setShown({ path: location.pathname, key: location.key });
+  }, [location, shown]);
+
   return (
     <>
       <div ref={page} tabIndex={-1} className="outline-none">
