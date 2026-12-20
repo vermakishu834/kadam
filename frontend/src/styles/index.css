@@ -16,3 +16,35 @@ html {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
+
+/* Room for the tails of g, p and y inside SplitText's line masks. */
+.title-line {
+  padding-bottom: 0.16em;
+}
+.title-line-mask {
+  margin-bottom: -0.16em;
+}
+
+/* Film grain: one small noise tile, shifted in hard jumps so it flickers like film. */
+.grain {
+  overflow: hidden;
+  pointer-events: none;
+}
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: -100px;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(1) infinite;
+}
+@keyframes grain {
+  20% { transform: translate(-40px, 30px); }
+  40% { transform: translate(60px, -20px); }
+  60% { transform: translate(-70px, -60px); }
+  80% { transform: translate(30px, 70px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grain::before { animation: none; }
+}

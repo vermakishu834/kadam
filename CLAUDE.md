@@ -22,6 +22,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Scroll progress goes in refs, not React state.
 - Never put a CSS `transition-transform` on an element GSAP moves; put the hover effect on a child.
 - Reduced motion: simple fades, still 3D, never remove content. Mobile: lighter versions.
+- R3F's Canvas turns pointer events back on: set `style={{ pointerEvents: 'none' }}` on overlay canvases.
 - Max 2 WebGL contexts. DPR capped at 2. Self-host fonts, HDRIs and decoders (no CDN defaults from drei).
 
 ## Rule 3: how to work
@@ -46,7 +47,9 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Favicons use a separate 16 x 16 drawing aligned to whole pixels.
 - In React: `<Logo drawing={logo.symbol} />` for still logos, `<AnimatedLogo onComplete />` for the 1.8 s intro (both in `src/components/brand/`).
 - Pages: `/brand-lab/logo` (chosen logo), `/brand-lab` (six concepts), development only.
-- **Design system: not chosen yet (step 0.6).** Current colours and font are placeholders.
+- Design directions at `/design-lab` (development only): 1 Night Run (black, neon red, Anybody condensed), 2 Daylight (white, cobalt, Archivo wide), 3 Kesar (saffron, indigo, clay, Anek Devanagari, stepped shapes). All facts in `src/pages/labs/design/directions.js`.
+- **Design system: waiting for the owner's choice.** Recommended: Kesar as the base, with Night Run's dark lighting for the scroll story.
+- Fonts: check that ₹ really renders before choosing one. Instrument Sans and Hanken Grotesk do NOT have it. Anek Devanagari is 709 KB and must be subset before production.
 
 ## Stack
 - Frontend: React 19.3, Vite, Tailwind 4, three, R3F, drei, postprocessing, GSAP, Lenis, Motion, Zustand, React Router. JavaScript, not TypeScript.
@@ -59,7 +62,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Third-party branding (heel emblem, "FOAM" sole lettering) is painted out. The KADAM mark sits on the heel patch as a distance field in the detail texture's alpha channel (`scripts/model/heelMark.mjs`); it takes the side panel colour.
 - 9 regions, stored per vertex as `_REGION`: upper, accents, laces, tabs, lining, midsole, outsole, heel, eyelets.
 - Recolour with `<ShoeModel palette={...} />`; the shader is `src/three/shoe/regionMaterial.js` (detail texture x region colour).
-- Toe points to +x, outer side to +z. Check changes at `/lab/model` (development only).
+- Toe points to +x, outer side to +z. Check changes at `/lab/model`; transparent stills for product images come from `/lab/render?shoe=night` (development only).
 - Credit in footer and README: "Shoe model © 2021 Shopify, CC BY 4.0, modified."
 - Footer: "Demo project for portfolio purposes. Not a real store. No real orders or payments."
 
@@ -94,7 +97,8 @@ Data and server
 - [x] 0.3 Six logo concepts on /brand-lab (Climb chosen)
 - [x] 0.4 Two refinement rounds, page at /brand-lab/logo
 - [x] 0.5 Logo files, favicons, social image, animated logo, mark on the shoe's heel
-- [ ] 0.6 Design system and /design-lab (owner chooses), then set the final accent  ← NEXT
+- [x] 0.6a /design-lab with three directions (waiting for the owner to choose)
+- [ ] 0.6b Write the chosen design system: tokens, final fonts, final accent in the logo files  ← NEXT
 - [ ] 0.7 Motion system
 - [ ] 0.8 /brand page
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
