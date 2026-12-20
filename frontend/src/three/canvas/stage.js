@@ -8,7 +8,8 @@ import { COLOURWAYS } from '../../data/colourways.js';
 import { hasWebGL, pickTier } from './quality.js';
 
 // The resting camera. Everything placed by screen position is measured with this one.
-export const CAMERA = { turn: 0, tilt: 0, distance: 6, x: 0, y: 0, roll: 0 };
+export const CAMERA = { turn: 0, tilt: 0, distance: 6, x: 0, y: 0, roll: 0, air: 0 };
+// `air` 1: move back on squarer screens, where the shoe would cover the words beside it.
 export const LENS = 30; // field of view, in degrees
 export const SOLE = 0.51; // from the shoe's centre to the ground, before scaling
 
@@ -30,7 +31,10 @@ export const stage = {
     rz: 0,
   },
   camera: { ...CAMERA }, // see pages/home/shots.js for the meaning of each number
-  light: { env: 0.8, key: 2.6, rim: 0, fill: 0.6 },
+  light: { env: 0.8, key: 2.6, rim: 0, fill: 0.6, seek: 0 }, // seek 1: the main light follows the pointer
+  // The word KADAM as 3D stairs: which letter is under the shoe, how far each has risen, and how
+  // much each is pressed down. See scenes/Letters.jsx.
+  letters: { on: 0, at: 0, size: 0.3, rise: [0, 0, 0, 0, 0], press: [0, 0, 0, 0, 0] },
   highlight: null, // the part of the shoe that is lit up, for example 'laces'
   onPins: null, // called after every frame with a function that finds shoe points on the screen
   spin: 0, // a full turn after a click, added to shoe.ry, which belongs to the scroll timeline

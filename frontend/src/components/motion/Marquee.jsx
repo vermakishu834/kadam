@@ -2,11 +2,10 @@ import { useRef } from 'react';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '../../motion/gsap.js';
 import { scrollVelocity } from '../../motion/scroll.js';
 
-const COPIES = 4; // enough to fill a wide screen while one copy wraps around
-
 // An endless row. It leans and speeds up with the scroll, turns around when you scroll up,
-// and slows down under the pointer.
-export default function Marquee({ children, speed = 110, className = '' }) {
+// and slows down under the pointer. `copies`: enough to fill a wide screen while one copy wraps
+// around. Long rows need fewer, and fewer letters are faster to paint.
+export default function Marquee({ children, speed = 110, copies = 4, className = '' }) {
   const root = useRef(null);
   const track = useRef(null);
 
@@ -50,8 +49,8 @@ export default function Marquee({ children, speed = 110, className = '' }) {
 
   return (
     <div ref={root} className={`overflow-hidden ${className}`}>
-      <div ref={track} className="flex w-max">
-        {Array.from({ length: COPIES }, (_, i) => (
+      <div ref={track} className="flex w-max will-change-transform">
+        {Array.from({ length: copies }, (_, i) => (
           <div key={i} className="flex shrink-0 items-center" aria-hidden={i > 0 || undefined}>
             {children}
           </div>

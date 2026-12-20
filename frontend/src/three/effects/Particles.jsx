@@ -66,7 +66,7 @@ export function Motes({ count }) {
     u.uView.value.set(width * zoom * (1 + Math.abs(shiftX) * 2), height * zoom * (1 + Math.abs(shiftY) * 2));
     u.uShoe.value.set(x * width, (0.62 - ground) * height, scale);
     u.uPointer.value.x += ((p.x / 2 - shiftX) * width * zoom - u.uPointer.value.x) * k;
-    u.uPointer.value.y += ((-p.y / 2 - shiftY - stage.scrolled) * height * zoom - u.uPointer.value.y) * k;
+    u.uPointer.value.y += ((-p.y / 2 - shiftY) * height * zoom - u.uPointer.value.y) * k;
     u.uPointer.value.z += (p.inside - u.uPointer.value.z) * k;
     u.uTravel.value = stage.travel;
     // Smaller specks on a low screen, where the shoe is small too.

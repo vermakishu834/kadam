@@ -7,6 +7,7 @@ import { MathUtils, Vector3, WebGLRenderer } from 'three';
 import { REDUCED } from '../../motion/gsap.js';
 import Glow from '../effects/Glow.jsx';
 import { LandingDust, Motes } from '../effects/Particles.jsx';
+import Letters from '../scenes/Letters.jsx';
 import ShoeModel from '../shoe/ShoeModel.jsx';
 import StudioLight from '../StudioLight.jsx';
 import { TIERS, lowerTier } from './quality.js';
@@ -27,15 +28,22 @@ function createRenderer(defaults) {
 
 // Flies around the middle of the world. Plain angles instead of positions, so a move between two
 // shots follows a curve around the shoe and never cuts through it.
-function CameraRig() {
+function CameraRig({ frame }) {
+  const left = useRef(0);
+
   useFrame(({ camera, size }) => {
-    const { turn, tilt, distance, x, y, roll } = stage.camera;
-    camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(distance);
+    // When the pinned section scrolls away, the whole picture leaves with it.
+    if (left.current !== stage.scrolled) {
+      left.current = stage.scrolled;
+      frame.current.style.transform = `translateY(${-100 * stage.scrolled}%)`;
+    }
+    const { turn, tilt, distance, x, y, roll, air } = stage.camera;
+    const back = 1 + air * Math.max(0, (1.65 * size.height) / size.width - 1);
+    camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(distance * back);
     camera.lookAt(0, 0, 0);
     camera.rotateZ(roll);
-    // Slides the finished picture, like a shift lens: the shoe moves but keeps its shape. This is also
-    // how it leaves with a pinned section (stage.scrolled), whatever the angle of the camera.
-    camera.setViewOffset(size.width, size.height, -x * size.width, (y + stage.scrolled) * size.height, size.width, size.height);
+    // Slides the finished picture, like a shift lens: the shoe moves but keeps its shape.
+    camera.setViewOffset(size.width, size.height, -x * size.width, y * size.height, size.width, size.height);
   });
   return null;
 }
@@ -77,7 +85,7 @@ function Shoe() {
     stage.onPins((position, out) => {
       const p = point.current.set(...position).applyMatrix4(group.current.matrixWorld).project(camera);
       out.x = (0.5 + p.x / 2) * size.width;
-      out.y = (0.5 - p.y / 2 + stage.scrolled) * size.height; // the page moves by `scrolled` itself
+      out.y = (0.5 - p.y / 2) * size.height;
     });
   });
 
@@ -94,13 +102,20 @@ function Lights() {
   const rim = useRef(null);
   const fill = useRef(null);
 
-  useFrame(({ scene, camera }) => {
+  const seek = useRef(0);
+
+  useFrame(({ scene, camera }, delta) => {
     // The lamps travel with the camera, so every shot gets its bright edge from behind.
     rig.current.quaternion.copy(camera.quaternion);
     scene.environmentIntensity = stage.light.env;
     key.current.intensity = stage.light.key;
     rim.current.intensity = stage.light.rim;
     fill.current.intensity = stage.light.fill;
+
+    const { pointer } = stage;
+    seek.current = damp(seek.current, stage.light.seek * pointer.inside, 4, Math.min(delta, 0.1));
+    const mix = (rest, target) => MathUtils.lerp(rest, target, seek.current);
+    key.current.position.set(mix(2, pointer.x * 5), mix(4, 1.5 - pointer.y * 4), mix(4, 3));
   });
 
   return (
@@ -133,6 +148,7 @@ export default function SceneCanvas() {
   const active = useStage((s) => s.active);
   const ready = useStage((s) => s.ready);
   const tier = useStage((s) => s.tier);
+  const frame = useRef(null);
   const [tabVisible, setTabVisible] = useState(!document.hidden);
 
   useEffect(() => {
@@ -160,7 +176,7 @@ export default function SceneCanvas() {
   }, []);
 
   return (
-    <div className={`pointer-events-none fixed inset-x-0 top-0 z-10 h-svh ${active ? '' : 'invisible'}`} aria-hidden="true">
+    <div ref={frame} className={`pointer-events-none fixed inset-x-0 top-0 z-10 h-svh ${active ? '' : 'invisible'}`} aria-hidden="true">
       <Boundary>
         <Canvas
           style={{ pointerEvents: 'none' }}
@@ -171,10 +187,11 @@ export default function SceneCanvas() {
           camera={{ position: [0, 0, CAMERA.distance], fov: LENS }}
         >
           <PerformanceMonitor onDecline={() => useStage.setState({ tier: lowerTier(tier) })} />
-          <CameraRig />
+          <CameraRig frame={frame} />
           <Suspense fallback={null}>
             <Shoe />
             <Lights />
+            <Letters />
             <Motes count={TIERS[tier].particles} />
             <LandingDust />
             {TIERS[tier].effects !== 'none' && <Glow />}

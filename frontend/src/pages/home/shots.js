@@ -63,4 +63,4 @@ export const SHOTS = [
   },
 ];
 
-export const framing = ({ turn, tilt, distance, x, y, roll, phone }, layout) => ({ turn, tilt, distance, x, y, roll, ...(layout === 'phone' ? phone : {}) });
+export const framing = ({ turn, tilt, distance, x, y, roll, phone }, layout) => ({ turn, tilt, distance, x, y, roll, air: 1, ...(layout === 'phone' ? { ...phone, air: 0 } : {}) });

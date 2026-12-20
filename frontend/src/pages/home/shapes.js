@@ -2,24 +2,9 @@
 // A morph is only a list of points moving to new places, so every shape needs the same number of
 // points, in an order that makes the journeys short. `matchPoints` takes care of both.
 import logo from '../../data/logo.json';
+import { pathToPoints } from '../../lib/svgPath.js';
 
 const POINTS = 32;
-
-// Our symbol is drawn with horizontal, vertical and slanted lines only: easy to turn into points.
-function pathToPoints(path) {
-  const points = [];
-  let x = 0;
-  let y = 0;
-  for (const [, command, numbers] of path.matchAll(/([Mhvl])([^A-Za-z]*)/g)) {
-    const [a, b] = numbers.split(',').map(Number);
-    if (command === 'M') [x, y] = [a, b];
-    else if (command === 'h') x += a;
-    else if (command === 'v') y += a;
-    else [x, y] = [x + a, y + b];
-    points.push([x, y]);
-  }
-  return points;
-}
 
 // All shapes sit around 0, 0: the middle of the shoe. The screen is 100 high.
 const SHAPES = {

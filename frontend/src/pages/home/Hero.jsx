@@ -27,7 +27,8 @@ export default function Hero({ landing, sky }) {
       const layout = window.matchMedia(PHONE).matches ? 'phone' : 'wide';
       Object.assign(sky.current, { evening: 0, hidden: false, ...SUN[layout] });
       Object.assign(stage.shoe, START[layout], { rx: 0.05, ry: TURNS[0], rz: 0, lift: 0 });
-      Object.assign(stage.light, DAYLIGHT);
+      Object.assign(stage.light, DAYLIGHT, { seek: 0 });
+      stage.letters.on = 0;
       Object.assign(stage.camera, CAMERA);
       Object.assign(stage, { scrolled: 0, travel: 0, dust: 1, glow: 0.35 });
 

@@ -70,7 +70,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Links: use React Router `Link` or `Button to=`; a plain `<a>` to another page skips the transition.
 - Entrance tweens at the top of a page need `delay: enterDelay()` (`src/motion/pageTransition.js`), or they play behind the curtain.
 - Scroll: `src/motion/scroll.js` (`jumpTo`, `lockScroll`, `unlockScroll`, `scrollVelocity`). Put `data-lenis-prevent` on areas that use the wheel themselves (3D viewers, drawers).
-- Parts in `src/components/motion/`: `RevealText` (`by="chars|words|lines"`, `scrub`), `Marquee`, `CountUp`. Hooks: `useMagnetic`, `useTilt` (`data-float` on the child).
+- Parts in `src/components/motion/`: `RevealText` (`by="chars|words|lines"`, `scrub`), `Marquee` (`copies`: use 3 for long rows, big letters are slow to paint), `CountUp`, `RollingNumber` (digits roll in, and again on hover). Hooks: `useMagnetic`, `useTilt` (`data-float` on the child).
 - Cursor label: `data-cursor="View"`. Use a label only where it is true ("Drag" must be draggable).
 - With `invalidateOnRefresh`, do not use staggered `from()` or `fromTo()` later in a timeline: `gsap.set` the hidden start, then `to()`.
 - Never split Hindi into characters. Never use Tailwind class names such as `.block` as GSAP selectors.
@@ -94,7 +94,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
 - `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
-- Home page: hero, night story and colours share one pinned screen and ONE scrubbed timeline, built in `src/pages/home/Home.jsx` from `climb.js` (day), `story.js` (night) and `colours.js` (morning). Every move is a `fromTo` with `immediateRender: false`. New story beats go into `story.js`, not into a second ScrollTrigger.
+- Home page: hero, night story, colours and letter stairs share one pinned screen and ONE scrubbed timeline, built in `src/pages/home/Home.jsx` from `climb.js` (day), `story.js` (night) `colours.js` (morning) and `letters.js` (3D word). Every move is a `fromTo` with `immediateRender: false`. New story beats go into `story.js`, not into a second ScrollTrigger.
 - `CameraRig` in SceneCanvas reads `stage.camera`: turn, tilt, distance, roll, and x/y (slides the picture, no distortion). Shots and their words are in `src/pages/home/shots.js`, with `phone` values for narrow screens. The lamps and dust turn with the camera.
 - Story words: `enter` in `shots.js` sets the side they come from and must match the way the picture moves at that flight; each shot leaves the way the next one enters. Hide words with opacity or masks, not `visibility`, so screen readers keep them. `glideTo` (scroll.js) scrolls smoothly, `jumpTo` at once.
 - Callouts (`Callouts.jsx`): a second pinned layer in front of the canvas (`z-20`; the first pinned layer is always behind it). Each callout in `shots.js` has a point in the shoe's own space; `stage.onPins` gives its place on screen in the same frame. `stage.highlight = 'laces'` lights up one region and dims the rest.
@@ -103,7 +103,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Never animate a polygon `clip-path` on something as big as the screen: it cost 20 slow frames per click. Slide three full-width rows or columns instead.
 - Place things with `view(size)` from stage.js, never with R3F's `viewport`: that one changes with the camera.
 - Without 3D or with reduced motion, `StoryStills.jsx` shows the shots as pictures (`public/story/*.webp`). Retake them if the shots or colours change.
-- `stage.shoe.ground` is where the sole stands, as a part of the screen height; match it to the CSS of the section. `stage.scrolled` moves the shoe away with a pinned section.
+- `stage.shoe.ground` is where the sole stands, as a part of the screen height; match it to the CSS of the section. `stage.scrolled` slides the whole canvas away (CSS transform) with a pinned section.
+- 3D letters (`src/three/scenes/Letters.jsx`): the logo's wordmark paths, extruded. `stage.letters` holds which letter is under the shoe, how far each has risen and how much it is pressed; positions are in `src/data/letterStairs.js`. `stage.light.seek: 1` makes the main light follow the pointer.
+- `stage.camera.air: 1` moves the camera back on squarer screens (tablets), so the shoe does not cover the words.
+- Below the pinned screen: `Numbers.jsx` (two marquees, rolling numbers). Every number there must be true: change it if the model changes.
+- Sections with moving children use `overflow-clip`, not `overflow-hidden`: a hidden box can still be scrolled sideways by the browser.
 - Tiers in `quality.js` (high, medium, low): guessed at the start, lowered by PerformanceMonitor. No WebGL or a crash: `supported` is false and the page must show a picture.
 - Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero).
 - `src/three/effects/Particles.jsx`: `Motes` (floating dust, moved by the vertex shader) and `LandingDust` (fires by itself whenever `stage.shoe.lift` returns to 0). Pages set `stage.dust`, `stage.travel` and `stage.glow`, and must reset them when they take over the stage.
@@ -166,6 +170,7 @@ Data and server
 - [x] 2.2 Words for each shot: masked titles, giant Hindi words behind the shoe, staircase progress with jump buttons
 - [x] 2.3 Callouts attached to the shoe with self-drawing lines, region highlight, shape behind the shoe that morphs
 - [x] 2.4 Colour switcher: morning slides in, the shoe lands on a block, three colour scenes
-- [ ] 2.5 3D text, marquee, counters, see docs/PLAN.md section 10  ← NEXT
+- [x] 2.5 The shoe climbs the 3D word KADAM, two moving text bands, rolling numbers
+- [ ] 2.6 Section transitions, end of Phase 2, see docs/PLAN.md section 10  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
