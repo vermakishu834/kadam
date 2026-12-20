@@ -1,14 +1,17 @@
 import { createBrowserRouter } from 'react-router';
 import Foundation from '../pages/Foundation.jsx';
 
+const page = (path, load) => ({
+  path,
+  HydrateFallback: () => null,
+  lazy: async () => ({ Component: (await load()).default }),
+});
+
 // Lab pages exist only while developing; the production build drops them.
 const labs = import.meta.env.DEV
   ? [
-      {
-        path: '/lab/model',
-        HydrateFallback: () => null,
-        lazy: async () => ({ Component: (await import('../pages/labs/ModelLab.jsx')).default }),
-      },
+      page('/lab/model', () => import('../pages/labs/ModelLab.jsx')),
+      page('/brand-lab', () => import('../pages/labs/BrandLab.jsx')),
     ]
   : [];
 

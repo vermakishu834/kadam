@@ -37,7 +37,9 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Logo must show a step and forward motion in flat black, readable at 16px; Indian without cliché.
 - Avoid: swooshes, shoe silhouettes, wings, parallel slanted stripes, meaning that depends on glow or gradient, any resemblance to a real brand.
 - Logo craft: hand-built SVG paths on a grid, all text outlined, OFL fonts only as a starting point and always customized.
-- **Chosen logo: not chosen yet (step 0.3).**
+- Logo source: shapes in `scripts/brand/concepts.mjs` (drawing kit in `geometry.mjs`), export with `npm run concepts`, quick preview with `node brand/preview.mjs out.png`.
+- Concepts: 1 Stride, 2 Ascent, 3 Climb, 4 Tread, 5 Landing, 6 Shirorekha. Compare at `/brand-lab` (development only).
+- **Chosen logo: waiting for the owner's choice.** Recommended: Climb symbol with a new matching wordmark.
 - **Design system: not chosen yet (step 0.6).** Current colours and font are placeholders.
 
 ## Stack
@@ -83,8 +85,8 @@ Data and server
 ## Progress
 - [x] 0.1 Repo, Vite, Tailwind, pinned packages, CLAUDE.md, temporary foundation page
 - [x] 0.2 Model pipeline, recolour shader, /lab/model test page
-- [ ] 0.3 Six logo concepts on /brand-lab (owner chooses)  ← NEXT
-- [ ] 0.4 Two refinement rounds
+- [x] 0.3 Six logo concepts on /brand-lab (waiting for the owner to choose)
+- [ ] 0.4 Two refinement rounds  ← NEXT, needs the choice first
 - [ ] 0.5 Logo files, favicons, social image, animated logo
 - [ ] 0.6 Design system and /design-lab (owner chooses)
 - [ ] 0.7 Motion system
