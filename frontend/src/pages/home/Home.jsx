@@ -1,6 +1,6 @@
 // The home page. The hero, the night story, the colours and the letter stairs share one pinned
 // screen and one scroll timeline, so the shoe travels through all of them without a cut, and nothing can fight over its position.
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { glideTo } from '../../motion/scroll.js';
 import { showStage, stage, useStage } from '../../three/canvas/stage.js';
@@ -44,7 +44,8 @@ export default function Home() {
   const length = cinema ? CLIMB + STORY + COLOURS + LETTERS_LENGTH : CLIMB;
 
   // Switch the 3D canvas on while the pinned screen is visible.
-  useEffect(() => {
+  // A layout effect, so that leaving is finished before the next page begins.
+  useLayoutEffect(() => {
     showStage(true);
     return () => showStage(false);
   }, []);

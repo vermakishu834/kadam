@@ -110,6 +110,14 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Shared WebGL helpers for small shaders: `src/lib/webgl.js`.
 - Things that drift slowly at half pixels need `will-change-transform`, or their edge leaves faint lines.
 
+## Product page (`src/pages/product/`, `/product/:slug`)
+- A card opens into its page without the curtain: `src/app/cardFlight.js` moves a "ghost" in the shell (colour field + picture) from the card to the whole screen, and back when the next page is `/shop`. Every other way there uses the curtain. Links to a product call `takeOff(slug, card, box)` in their click.
+- A picture (`data-shoe-picture`) holds the place of the 3D shoe until `ready`; `place.js` computes its box so both lie on top of each other. Change `STAND` (`src/three/canvas/poses.js`, shared with the home page) and both move.
+- The product's colours go to `useStage.guest` with `dressShoe()`, never to `colourway`: that is the visitor's choice on the home page.
+- Pages that use the stage switch it on and off in a layout effect. With `useEffect` the old page would switch it off after the new page switched it on.
+- On a direct visit the 3D scene starts loading after 1.2 s (`prepareStage`), behind the picture. The shop starts it when a pointer touches a card.
+- Lighthouse, December 2026: mobile 78-90, desktop 100.
+
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
 - `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
@@ -192,7 +200,8 @@ Data and server
 - [x] 2.5 The shoe climbs the 3D word KADAM, two moving text bands, rolling numbers
 - [x] 2.6 Stairs grow between sections, the chosen shoe climbs them into the footer. Phase 2 finished, cost ₹0. Not yet tried on a real phone
 - [x] 3.1 Catalogue of eight shoes, product pictures taken by a script
-- [x] 3.2 Shop page: stair grid, filter with Flip, ripple between two pictures. Cards do not open anything yet
-- [ ] 3.3 Cards open into the 3D viewer with Flip (`/product/:slug`); then give the cards `data-cursor="View"`. If a colour outside the home page's three can be chosen, `Colours.jsx` must handle it  ← NEXT
+- [x] 3.2 Shop page: stair grid, filter with Flip, ripple between two pictures
+- [x] 3.3 Cards open into their page and close again; full turn, scroll zoom, description word by word, next shoe
+- [ ] 3.4 Viewer controls: drag to turn with momentum, zoom, view presets, "Drag" cursor label  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

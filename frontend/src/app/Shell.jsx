@@ -9,6 +9,7 @@ import Cursor from '../components/cursor/Cursor.jsx';
 import Loader from '../components/loader/Loader.jsx';
 import Logo from '../components/brand/Logo.jsx';
 import logo from '../data/logo.json';
+import { coverPage, finishClosing, finishOpening, openCard, planFlight, positionOfCard } from './cardFlight.js';
 
 // Three.js is large, so it only downloads when a page asks for 3D.
 const SceneCanvas = lazy(() => import('../three/canvas/SceneCanvas.jsx'));
@@ -39,6 +40,8 @@ export default function Shell() {
   // so its own entrance begins exactly when the loader opens.
   const [intro, setIntro] = useState(location.pathname === '/' ? 'loading' : 'done');
   const curtain = useRef(null);
+  const ghost = useRef(null);
+  const flight = useRef(null); // set while a shoe travels between its card and its page
   const page = useRef(null);
   const positions = useRef(new Map());
   const first = useRef(true);
@@ -68,6 +71,12 @@ export default function Shell() {
           gsap.to(page.current, { opacity: 0, duration: 0.2, overwrite: true, onComplete: done });
           return;
         }
+        flight.current = planFlight(shown.path, (navigation.location ?? location).pathname);
+        transition.flight = flight.current?.kind ?? null;
+        if (flight.current) {
+          (flight.current.kind === 'open' ? openCard : coverPage)(ghost.current, flight.current, done);
+          return;
+        }
         gsap.set(curtain.current, { autoAlpha: 1 });
         // Steps climb from left to right, like the K.
         gsap.to('[data-column]', { yPercent: 0, duration: 0.5, stagger: 0.07, ease: 'push', overwrite: true });
@@ -78,12 +87,20 @@ export default function Shell() {
       ScrollTrigger.refresh();
       // Back and forward return to where the visitor was; a new visit starts at the top.
       // Set after the refresh, because measuring can move the page.
-      jumpTo((type === 'POP' && positions.current.get(shown.key)) || 0);
+      const closing = flight.current?.kind === 'close';
+      jumpTo((type === 'POP' && positions.current.get(shown.key)) || (closing && positionOfCard(flight.current)) || 0);
       if (type !== 'POP' && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       transition.covered = false;
       unlockScroll();
       if (isReduced()) {
         gsap.to(page.current, { opacity: 1, duration: 0.3, overwrite: true, clearProps: 'opacity' });
+        return;
+      }
+      if (flight.current) {
+        if (closing) finishClosing(ghost.current, flight.current);
+        else finishOpening(ghost.current);
+        flight.current = null;
+        requestAnimationFrame(() => (transition.flight = null)); // the new page has read it by now
         return;
       }
       gsap.to(mark, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.25, ease: 'steps(4)', overwrite: true });
@@ -146,6 +163,14 @@ export default function Shell() {
         ))}
         <div className="absolute inset-0 grid place-items-center">
           <Logo drawing={logo.symbol} className="size-24 text-mark md:size-32" />
+        </div>
+      </div>
+      {/* Grows out of a card, or shrinks into it: see cardFlight.js. It takes the clicks meanwhile. */}
+      <div ref={ghost} className="invisible fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
+        <div />
+        <div className="absolute top-0 left-0 origin-top-left">
+          <img alt="" className="side absolute inset-0 size-full object-contain" />
+          <img alt="" className="pose absolute inset-0 size-full object-contain" />
         </div>
       </div>
       {intro !== 'done' && (

@@ -36,6 +36,7 @@ export const stage = {
   // much each is pressed down. See scenes/Letters.jsx.
   letters: { on: 0, at: 0, size: 0.3, rise: [0, 0, 0, 0, 0], press: [0, 0, 0, 0, 0] },
   highlight: null, // the part of the shoe that is lit up, for example 'laces'
+  recolour: null, // a palette that must appear at once instead of gliding in
   onPins: null, // called after every frame with a function that finds shoe points on the screen
   spin: 0, // a full turn after a click, added to shoe.ry, which belongs to the scroll timeline
   hop: 0, // the same for shoe.lift
@@ -53,7 +54,16 @@ export const useStage = create(() => ({
   wanted: false, // some page has asked for 3D, so load the canvas
   ready: false, // the shoe is loaded and compiled
   tier: pickTier(),
-  colourway: COLOURWAYS.kesar,
+  colourway: COLOURWAYS.kesar, // the visitor's choice on the home page
+  guest: null, // the colours of the product page that is open; they go before `colourway`
 }));
 
+// Shows the colours of one product without touching the visitor's own choice. null ends it.
+export function dressShoe(guest) {
+  stage.recolour = guest ?? useStage.getState().colourway;
+  useStage.setState({ guest });
+}
+
+// Download and prepare the 3D shoe without showing it, because the visitor will probably need it soon.
+export const prepareStage = () => useStage.setState({ wanted: true });
 export const showStage = (active) => useStage.setState(active ? { active, wanted: true } : { active });

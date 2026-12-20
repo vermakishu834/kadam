@@ -2,6 +2,8 @@
 //   li (Flip, when the filter changes) > card-drift (scroll) > card-rise (entrance)
 //   card-shoe (entrance of the picture) > tilt (pointer) > picture and ripple
 import { useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { takeOff } from '../../app/cardFlight.js';
 import { picture, pictureSet, rupees } from '../../data/catalogue.js';
 import { useTilt } from '../../motion/usePointerMotion.js';
 
@@ -15,6 +17,7 @@ export default function ProductCard({ product, hidden, ripple }) {
   const { slug, name, hindi, line, price, pose, surface, sizes } = product;
   const tilt = useRef(null);
   const box = useRef(null);
+  const card = useRef(null);
   const [posed, setPosed] = useState(null); // only for the simple fade: null (never yet), true or false
   useTilt(tilt, 7);
 
@@ -33,13 +36,20 @@ export default function ProductCard({ product, hidden, ripple }) {
       {/* A GPU layer of its own: repainted at half pixels, its edge left faint lines behind. */}
       <div className="card-drift h-full overflow-clip will-change-transform">
         <article
-          className={`card-rise ${surface} group flex h-full flex-col justify-between gap-6 overflow-clip bg-surface p-6 pb-7 sm:aspect-3/4`}
+          ref={card}
+          data-cursor="View"
+          className={`card-rise ${surface} group relative flex h-full flex-col justify-between gap-6 overflow-clip bg-surface p-6 pb-7 sm:aspect-3/4`}
           onPointerEnter={enter}
           onPointerMove={(event) => ripple.current?.move(event)}
           onPointerLeave={leave}
         >
           <header className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-title leading-none font-extrabold text-mark">{name}</h2>
+            <h2 className="font-display text-title leading-none font-extrabold text-mark">
+              {/* The link covers the whole card. */}
+              <Link to={`/product/${slug}`} onClick={() => takeOff(slug, card.current, box.current)} className="outline-none focus-visible:outline-none! after:absolute after:inset-0 after:z-10 focus-visible:after:outline-4 focus-visible:after:-outline-offset-8">
+                {name}
+              </Link>
+            </h2>
             <p className="text-lead font-semibold tabular-nums">{rupees(price)}</p>
           </header>
 
@@ -50,7 +60,7 @@ export default function ProductCard({ product, hidden, ripple }) {
                   {hindi}
                 </span>
               </span>
-              <div ref={box} className="relative aspect-4/3 [&[data-ripple]>img]:opacity-0 [&[data-ripple]>img]:duration-0">
+              <div ref={box} data-picture-box className="relative aspect-4/3 [&[data-ripple]>img]:opacity-0 [&[data-ripple]>img]:duration-0">
                 <img src={picture(slug)} srcSet={pictureSet(slug)} sizes={SIZES} alt={`${name} shoe, side view`} loading="lazy" className={`${PICTURE} ${posed ? 'opacity-0' : ''}`} />
                 {posed !== null && <img src={picture(slug, pose)} srcSet={pictureSet(slug, pose)} sizes={SIZES} alt="" className={`${PICTURE} ${posed ? '' : 'opacity-0'}`} />}
               </div>

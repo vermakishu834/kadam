@@ -3,7 +3,8 @@
 import { gsap } from '../../motion/gsap.js';
 import { CAMERA, stage, view } from '../../three/canvas/stage.js';
 import { LETTERS, STEP, WORD_WIDTH, middleAt } from '../../data/letterStairs.js';
-import { MORNING, STAND, TURNTABLE } from './colours.js';
+import { MORNING, STAND } from '../../three/canvas/poses.js';
+import { TURNTABLE } from './colours.js';
 
 const ARRIVE = 0.95;
 const HOP = 0.42; // one step from letter to letter

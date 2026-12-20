@@ -42,7 +42,9 @@ export default function ShoeModel({ palette, quality = 'high', ...props }) {
   useEffect(() => () => material.dispose(), [material]);
 
   useFrame((_, delta) => {
-    const step = 1 - Math.exp(-6 * Math.min(delta, 0.1));
+    const atOnce = stage.recolour === palette;
+    if (atOnce) stage.recolour = null;
+    const step = atOnce ? 1 : 1 - Math.exp(-6 * Math.min(delta, 0.1));
     REGIONS.forEach(({ id }, i) => {
       target.set(palette[id]);
       // Pointing at a label lights up one part and dims the others.

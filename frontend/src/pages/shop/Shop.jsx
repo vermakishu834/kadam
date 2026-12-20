@@ -1,10 +1,11 @@
 // The shop. The columns of the grid start as a staircase and level out while you scroll. Choosing a use
 // moves the remaining shoes to their new places (Flip) and rolls the last word of the title.
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { Flip } from '../../motion/flip.js';
-import { enterDelay } from '../../motion/pageTransition.js';
+import { enterDelay, transition } from '../../motion/pageTransition.js';
+import { prepareStage } from '../../three/canvas/stage.js';
 import { createRipple } from '../../components/effects/pictureRipple.js';
 import Logo from '../../components/brand/Logo.jsx';
 import Footer from '../../components/layout/Footer.jsx';
@@ -27,6 +28,7 @@ export default function Shop() {
   const grid = useRef(null);
   const ripple = useRef(null);
   const before = useRef(null); // where the cards were when the filter was clicked
+  const [returning] = useState(() => transition.flight === 'close'); // back from a shoe: no entrance, the card must be there
   const stairs = useRef({ level: 0, columns: {} }); // level 0: a staircase, 1: all columns even
   const [query, setQuery] = useSearchParams();
   const filter = FILTERS.find(({ name }) => name.toLowerCase() === query.get('use')) ?? FILTERS[0];
@@ -40,6 +42,13 @@ export default function Shop() {
     if (!isReduced()) before.current = { cards: Flip.getState(grid.current.children), height: grid.current.offsetHeight };
     setQuery(name === ALL ? {} : { use: name.toLowerCase() }, { replace: true });
   };
+
+  // Somebody who touches a card will probably open it: start loading the 3D shoe now.
+  useEffect(() => {
+    const cards = grid.current;
+    cards.addEventListener('pointerover', prepareStage, { once: true });
+    return () => cards.removeEventListener('pointerover', prepareStage);
+  }, []);
 
   useEffect(() => {
     if (!window.matchMedia(`${FULL_MOTION} and (hover: hover)`).matches) return;
@@ -77,8 +86,10 @@ export default function Shop() {
       gsap.matchMedia().add({ full: FULL_MOTION, phone: '(max-width: 639px)', wide: '(min-width: 1024px)' }, ({ conditions }) => {
         if (!conditions.full) return;
         const delay = enterDelay();
-        gsap.from('.title-line > *', { yPercent: 115, duration: 1, stagger: 0.1, delay });
-        gsap.from('.shop-ui > *', { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, delay: delay + 0.35 });
+        if (!returning) {
+          gsap.from('.title-line > *', { yPercent: 115, duration: 1, stagger: 0.1, delay });
+          gsap.from('.shop-ui > *', { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, delay: delay + 0.35 });
+        }
         // The two lines of the title part while you scroll.
         const part = (line, xPercent) => gsap.to(line, { xPercent, ease: 'none', scrollTrigger: { start: 0, end: () => window.innerHeight * 0.8, scrub: 0.5 } });
         part('.title-line:nth-child(2)', -7);
@@ -95,7 +106,7 @@ export default function Shop() {
         gsap.utils.toArray('.card').forEach((card, i) => {
           const rise = card.querySelector('.card-rise');
           const shoe = card.querySelector('.card-shoe');
-          gsap
+          if (!returning) gsap
             .timeline({ delay: i < 4 ? delay + 0.15 : 0, scrollTrigger: { trigger: card, start: 'top 96%', once: true } })
             .from(rise, { yPercent: 101, duration: 0.9, ease: 'stride' }, (columns[card.dataset.flipId] ?? 0) * 0.1)
             .from(shoe, conditions.phone ? { opacity: 0, duration: 0.3 } : { x: -90, rotation: -14, opacity: 0, duration: 0.9 }, '<0.3');

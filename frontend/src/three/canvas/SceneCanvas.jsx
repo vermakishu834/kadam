@@ -51,7 +51,7 @@ function CameraRig({ frame }) {
 function Shoe() {
   const group = useRef(null);
   const turn = useRef({ x: 0, y: 0 });
-  const colourway = useStage((s) => s.colourway);
+  const colourway = useStage((s) => s.guest ?? s.colourway);
   const [quality] = useState(() => TIERS[useStage.getState().tier].shoe); // never reload mid-visit
   const { gl, scene, camera } = useThree();
 
