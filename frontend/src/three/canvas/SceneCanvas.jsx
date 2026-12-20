@@ -3,7 +3,7 @@
 import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { HalfFloatType, MathUtils, WebGLRenderTarget } from 'three';
+import { MathUtils, WebGLRenderer } from 'three';
 import { REDUCED } from '../../motion/gsap.js';
 import Glow from '../effects/Glow.jsx';
 import { LandingDust, Motes } from '../effects/Particles.jsx';
@@ -11,32 +11,18 @@ import ShoeModel from '../shoe/ShoeModel.jsx';
 import StudioLight from '../StudioLight.jsx';
 import { TIERS, lowerTier } from './quality.js';
 import { stage, useStage } from './stage.js';
+import { warmUp } from './warmUp.js';
 
 const { damp } = MathUtils;
 const SOLE = 0.51; // from the shoe's centre to the ground, before scaling
 
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-
-// Gets the graphics card ready before anything is shown. Without this the first frames would
-// freeze for about a second, right when the hero opens.
-async function warmUp(gl, scene, camera) {
-  await gl.compileAsync(scene, camera);
-  // Drawing into a texture, as the glow does, needs its own version of every shader.
-  const offscreen = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
-  gl.setRenderTarget(offscreen);
-  const compiled = gl.compileAsync(scene, camera);
-  gl.setRenderTarget(null);
-  await compiled;
-  offscreen.dispose();
-
-  // Send the textures over one by one, with a frame in between, so the intro keeps moving.
-  const textures = new Set();
-  scene.traverse(({ material }) => {
-    for (const value of Object.values(material ?? {})) if (value?.isTexture) textures.add(value);
-  });
-  for (const texture of textures) {
-    gl.initTexture(texture);
-    await nextFrame();
+// A browser can know WebGL and still refuse it. Then the page shows a picture instead.
+function createRenderer(defaults) {
+  try {
+    return new WebGLRenderer({ ...defaults, alpha: true, powerPreference: 'high-performance' });
+  } catch {
+    useStage.setState({ supported: false }); // the shell removes this canvas
+    return new Promise(() => {});
   }
 }
 
@@ -150,7 +136,7 @@ export default function SceneCanvas() {
           // Nothing to see, nothing to draw: saves battery.
           frameloop={active && ready && tabVisible ? 'always' : 'never'}
           dpr={[1, TIERS[tier].dpr]}
-          gl={{ alpha: true, powerPreference: 'high-performance' }}
+          gl={createRenderer}
           camera={{ position: [0, 0, 6], fov: 30 }}
         >
           <PerformanceMonitor onDecline={() => useStage.setState({ tier: lowerTier(tier) })} />

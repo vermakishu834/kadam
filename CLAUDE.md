@@ -5,6 +5,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 
 ## Run
 - `cd frontend && npm install && npm run dev` → http://localhost:5173
+- `npm run phone` → the finished site on a phone in the same Wi-Fi (open the "Network" address it prints).
 - `npm run build` must pass before every commit. It skips the lab pages, so open those in the browser after changing shared files.
 
 ## Rule 1: zero cost (₹0, now and later)
@@ -100,7 +101,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `src/three/effects/Glow.jsx` is our bloom: normal render, then only the glow added on top. Do not use the usual EffectComposer: the canvas is see-through and its edges get pale fringes. Colours above 1 glow.
 - Film grain is the CSS class `grain`, not a shader. Never give a full-screen layer `mix-blend-mode`: over moving text it cost 20 slow frames per scroll.
 - Intro: `src/components/loader/Loader.jsx`, only when a visit starts on `/`. The page mounts when the loader is full, so page entrances need nothing special beyond `enterDelay()`. Progress is the real download (`stage.loaded`, then `ready`); it opens after 7 s whatever happens. Short version once per tab (sessionStorage `kadam-intro`).
-- `warmUp` in `SceneCanvas.jsx` compiles every shader twice (screen and offscreen) and uploads textures before `ready`. Anything new in the scene must be there before `ready`, or the hero freezes when it opens. Measure this on `npm run preview`, not on the dev server.
+- `src/three/canvas/warmUp.js` first builds the reflection shader (uses private parts of three 0.183.2: check after any three update), then compiles every shader twice (screen and offscreen) and uploads textures before `ready`. Anything new in the scene must be there before `ready`, or the hero freezes when it opens. Measure this on `npm run preview`, not on the dev server.
+- The first text ("One step becomes momentum.") is in both `index.html` and `Loader.jsx`: change both.
+- Full-screen scenes use `text-scene-display` and `text-scene-headline` (they also shrink with the screen height) and the `short:` variant (phone held sideways).
+- Call `measureFirst` (gsap.js) before animating many letters at once.
+- Lighthouse mobile on the home page, December 2026: 77-86, desktop 100. Measure again after each big section, always on the production build.
 - The hero logo carries `data-home-logo`: the loader flies its logo there.
 - Hero headline: `HeroTitle.jsx` (layers lean, near, beat, rise, roll; one motion per layer) and `titleMotion.js` (jump, landing and word change, added to the hero's timelines).
 - With percentage offsets, also set `y: 0`, or GSAP can read the old offset back as pixels and add both.
@@ -147,6 +152,7 @@ Data and server
 - [x] 1.3 Floating dust, landing dust, glow, film grain
 - [x] 1.5 Kinetic headline: jumps and lands with the shoe, leans with speed, new word per stair (1.4 was done in 0.7)
 - [x] 1.6 Intro loader: saffron staircase tied to the real download, logo flies to the header
-- [ ] 1.7 Mobile pass: real phone test, Lighthouse, headline in the first HTML  ← NEXT
+- [x] 1.7 Mobile pass: Lighthouse mobile from 37 to about 80, first text in the HTML, sideways phones. Phase 1 finished, cost ₹0. Not yet tried on a real phone
+- [ ] 2.1 First step of Phase 2, see docs/PLAN.md section 10  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

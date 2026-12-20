@@ -138,7 +138,7 @@ export default function Hero() {
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         <Sky state={sky} />
-        <div className="relative px-gutter pt-8 md:pt-10">
+        <div className="relative px-gutter pt-8 md:pt-10 short:pt-4">
           <Link to="/" aria-label="KADAM, home" className="relative inline-block">
             <Logo drawing={logo.horizontal} className="w-36 md:w-44" data-home-logo />
           </Link>
@@ -160,9 +160,9 @@ export default function Hero() {
 
         {!supported && <img src="/products/kesar.webp" width="900" height="518" alt="" className="absolute right-[6%] bottom-[35%] w-[44%] portrait:bottom-[43%] portrait:w-[86%]" />}
 
-        <div className="hero-foot absolute bottom-0 left-0 z-20 px-gutter pb-8 landscape:bottom-[3svh] landscape:w-[48vw] landscape:pb-10 portrait:w-full portrait:bg-rice portrait:pt-8">
-          <p className="hero-ui max-w-md text-lead font-medium">Light on the foot, steady on the road. Scroll to take the first step.</p>
-          <div className="hero-ui mt-7 portrait:mt-5">
+        <div className="hero-foot absolute bottom-0 left-0 z-20 px-gutter pb-8 landscape:bottom-[3svh] landscape:w-[48vw] landscape:pb-10 short:bottom-0 short:pb-3 portrait:w-full portrait:bg-rice portrait:pt-8">
+          <p className="hero-ui max-w-md text-lead font-medium short:text-caption">Light on the foot, steady on the road. Scroll to take the first step.</p>
+          <div className="hero-ui mt-7 short:mt-3 portrait:mt-5">
             <Button to="/brand">Meet the brand</Button>
           </div>
         </div>

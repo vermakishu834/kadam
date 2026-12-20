@@ -43,13 +43,19 @@ function stairs(progress, columns) {
 }
 
 function Screen({ short, className }) {
-  const size = 'w-[min(72vw,34rem)]';
+  const size = 'w-[min(72vw,34rem,80svh)]';
   return (
     <>
+      {/* Also written in index.html, so it is on screen before any script has run. Change both. */}
+      <p data-tagline className="absolute top-0 left-0 px-gutter pt-8 font-display text-scene-headline font-extrabold md:pt-10">
+        One step
+        <br />
+        becomes momentum.
+      </p>
       <div className="absolute inset-0 grid place-items-center">
         {short ? <Logo drawing={logo.horizontal} className={`${size} ${className}`} data-intro-logo /> : <AnimatedLogo className={`${size} ${className}`} />}
       </div>
-      <p className="absolute bottom-[3svh] left-0 overflow-hidden px-gutter font-display text-display font-extrabold tabular-nums">
+      <p className="absolute bottom-[3svh] left-0 overflow-hidden px-gutter font-display text-scene-display font-extrabold tabular-nums">
         <span data-count className="inline-block">
           0
         </span>
@@ -70,12 +76,12 @@ export default function Loader({ open, onFull, onDone }) {
     const columns = window.innerWidth < 768 ? 5 : 8;
     const shortest = short ? 0.6 : 1.7; // seconds
     const counters = root.current.querySelectorAll('[data-count]');
-    let time = 0;
+    const started = performance.now(); // real time, so a slow device never waits longer
     let progress = 0;
 
     const tick = (_, ms) => {
-      const dt = Math.min(ms, 100) / 1000;
-      time += dt;
+      const dt = Math.min(ms, 250) / 1000;
+      const time = (performance.now() - started) / 1000;
       const real = time > PATIENCE ? 1 : loaded();
       const target = Math.min(real, time / shortest);
       progress += (target - progress) * (1 - Math.exp(-dt * 9));
@@ -111,6 +117,7 @@ export default function Loader({ open, onFull, onDone }) {
       const tl = gsap.timeline({ onComplete: onDone });
       tl.set('[data-night]', { autoAlpha: 0 }, 0)
         .to(day.current.querySelector('[data-count]'), { yPercent: 130, duration: 0.5, ease: 'exit' }, 0)
+        .to(day.current.querySelector('[data-tagline]'), { yPercent: -110, duration: 0.4, ease: 'exit' }, 0)
         .to('[data-sky]', { opacity: 0, duration: 0.5, ease: 'none' }, 0.1);
       if (!home) return;
       // Flip by hand: measure both logos, then move and shrink one onto the other.

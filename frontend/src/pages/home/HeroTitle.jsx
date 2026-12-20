@@ -6,7 +6,7 @@
 //   rise   comes up from behind a mask         (here, once)
 //   roll   swaps the English word per stair    (titleMotion.js)
 import { useRef } from 'react';
-import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
+import { gsap, useGSAP, measureFirst, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { enterDelay } from '../../motion/pageTransition.js';
 import { scrollVelocity } from '../../motion/scroll.js';
 
@@ -38,6 +38,7 @@ export default function HeroTitle() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, () => {
+        measureFirst('.rise, .roll, .beat, .near, .lean', root.current);
         gsap.from('.rise', { yPercent: 160, duration: 1, stagger: (i) => (i < 2 ? i * 0.08 : 0.2 + i * 0.02), delay: 0.25 + enterDelay() });
 
         // Lean back when the page moves fast, like a passenger in a bus.
@@ -75,9 +76,9 @@ export default function HeroTitle() {
   );
 
   return (
-    <div ref={root} className="mt-12 font-display font-extrabold text-indigo">
+    <div ref={root} className="mt-[min(3rem,6svh)] font-display font-extrabold text-indigo">
       <div className="lean origin-bottom-left">
-        <h1 lang="hi" aria-label={HINDI.join(' ')} className="text-display">
+        <h1 lang="hi" aria-label={HINDI.join(' ')} className="text-scene-display">
           {HINDI.map((word, i) => (
             <Word key={word} className={i ? 'ml-[0.22em]' : ''}>
               <span className="rise inline-block" aria-hidden="true">
@@ -86,7 +87,7 @@ export default function HeroTitle() {
             </Word>
           ))}
         </h1>
-        <p className="text-headline">
+        <p className="text-scene-headline">
           <span className="sr-only">Step forward</span>
           <span aria-hidden="true">
             <Word>

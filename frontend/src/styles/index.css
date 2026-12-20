@@ -147,6 +147,19 @@
 
 /* Corners are square, with two steps cut from the top right in the logo's 4:3 proportion.
    Change the size with --notch. */
+/* The two largest sizes for full-screen scenes: they also shrink when the screen is low,
+   such as a phone held sideways. */
+@utility text-scene-display {
+  font-size: min(var(--text-display), 24svh);
+  line-height: 1.05;
+}
+@utility text-scene-headline {
+  font-size: min(var(--text-headline), 11svh);
+  line-height: 1.05;
+}
+/* short: a phone held sideways. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 520px));
+
 @utility stepped {
   --x: var(--notch, 16px);
   --y: calc(var(--x) * 0.75);

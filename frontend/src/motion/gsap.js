@@ -16,4 +16,8 @@ gsap.defaults({ ease: 'stride', duration: DURATION.base });
 export const REDUCED = '(prefers-reduced-motion: reduce)';
 export const FULL_MOTION = '(prefers-reduced-motion: no-preference)';
 
+// GSAP reads an element's transform the first time it moves it. Read, write, read, write makes the
+// browser recalculate the page for every letter. Reading all of them first needs one calculation.
+export const measureFirst = (targets, scope) => gsap.utils.toArray(targets, scope).forEach((el) => gsap.getProperty(el, 'x'));
+
 export { gsap, useGSAP, ScrollTrigger, SplitText };

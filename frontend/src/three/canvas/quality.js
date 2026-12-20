@@ -19,12 +19,6 @@ export function pickTier() {
   return 'high';
 }
 
-export function hasWebGL() {
-  try {
-    const context = document.createElement('canvas').getContext('webgl2');
-    context?.getExtension('WEBGL_lose_context')?.loseContext(); // give the test context back
-    return Boolean(context);
-  } catch {
-    return false;
-  }
-}
+// Only asks if the browser knows WebGL. Testing it for real means creating a canvas, which blocks
+// a phone for a quarter of a second; SceneCanvas finds out when it creates the one we need anyway.
+export const hasWebGL = () => typeof WebGL2RenderingContext !== 'undefined';
