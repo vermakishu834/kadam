@@ -2,6 +2,8 @@
 import { gsap } from '../../motion/gsap.js';
 import { CAMERA, centred, stage } from '../../three/canvas/stage.js';
 import { EVENING, START, TURNS } from './climb.js';
+import { callouts } from './Callouts.jsx';
+import { MORPHS } from './shapes.js';
 import { OPENING, SHOTS, framing } from './shots.js';
 
 export const NIGHTLIGHT = { env: 0.24, key: 1, rim: 11, fill: 6 };
@@ -39,8 +41,19 @@ export function addStory(timeline, root, at, { layout, sky }) {
     .to(title, { y: 0, opacity: 1, duration: 0.4, stagger: 0.1, ease: 'stride' }, at + 0.85)
     .to(title, { y: -70, opacity: 0, duration: 0.3, stagger: 0.06, ease: 'exit' }, at + 1.7);
 
+  // The shape behind the shoe starts as a moon. It follows the shoe, because it moves by the same
+  // part of the screen with the same ease as the camera.
+  const shape = root.querySelector('.backdrop polygon');
+  const backdrop = root.querySelector('.backdrop');
+  const place = ({ x, y }) => ({ xPercent: x * 100, yPercent: -y * 100 });
+  gsap.set(shape, { attr: { points: MORPHS.moon }, scale: 0, transformOrigin: '50% 50%' });
+  gsap.set(backdrop, place(opening));
+  timeline.to(shape, { scale: 1, duration: 0.6, ease: 'stride' }, at + 0.8);
+  callouts.forEach((callout) => (callout.shown = 0));
+
   let time = at + FIRST;
   let from = opening;
+  let shapeBefore = 'moon';
   SHOTS.forEach((shot, i) => {
     const to = framing(shot, layout);
     move(stage.camera, from, to, FLY, 'push', time);
@@ -48,6 +61,15 @@ export function addStory(timeline, root, at, { layout, sky }) {
     const drift = { turn: to.turn + (to.turn > from.turn ? 0.14 : -0.14), distance: to.distance * 0.965 };
     move(stage.camera, { turn: to.turn, distance: to.distance }, drift, STAY, 'sine.out', time + FLY);
     addWords(timeline, root, i, time);
+    move(backdrop, place(from), place(to), FLY, 'push', time);
+    move(shape, { attr: { points: MORPHS[shapeBefore] } }, { attr: { points: MORPHS[shot.id] } }, FLY, 'push', time);
+    shapeBefore = shot.id;
+    callouts
+      .filter((callout) => callout.shot === shot)
+      .forEach((callout, n) => {
+        move(callout, { shown: 0 }, { shown: 1 }, 0.32, 'none', time + FLY - 0.08 + n * 0.1);
+        if (i < SHOTS.length - 1) move(callout, { shown: 1 }, { shown: 0 }, 0.2, 'none', time + FLY + STAY - 0.12);
+      });
     from = { ...to, ...drift };
     time += FLY + STAY;
   });

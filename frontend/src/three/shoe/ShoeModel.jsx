@@ -45,6 +45,8 @@ export default function ShoeModel({ palette, quality = 'high', ...props }) {
     const step = 1 - Math.exp(-6 * Math.min(delta, 0.1));
     REGIONS.forEach(({ id }, i) => {
       target.set(palette[id]);
+      // Pointing at a label lights up one part and dims the others.
+      if (stage.highlight) target.multiplyScalar(id === stage.highlight ? 1.7 : 0.35);
       colors[i].r = MathUtils.lerp(colors[i].r, target.r, step);
       colors[i].g = MathUtils.lerp(colors[i].g, target.g, step);
       colors[i].b = MathUtils.lerp(colors[i].b, target.b, step);

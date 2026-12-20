@@ -1,6 +1,7 @@
 // The page part of the night story. How it moves with the scroll is in story.js.
 import { Fragment, useRef } from 'react';
 import { gsap, useGSAP } from '../../motion/gsap.js';
+import { MORPHS } from './shapes.js';
 import { OPENING, SHOTS } from './shots.js';
 
 // The night rises in these three columns, the right one first. They overlap by 1px so no seam shows.
@@ -71,6 +72,12 @@ export default function Story({ onStep }) {
         {COLUMNS.map((column) => (
           <div key={column} className={`night-column absolute inset-y-0 bg-surface ${column}`} />
         ))}
+      </div>
+      {/* One shape that becomes another on every flight. Its middle is the middle of the shoe. */}
+      <div className="backdrop absolute inset-0 grid place-items-center" aria-hidden="true">
+        <svg viewBox="-50 -50 100 100" className="h-svh overflow-visible portrait:h-[58svh]">
+          <polygon points={MORPHS.moon} className="fill-midnight" />
+        </svg>
       </div>
       <div className="night-title relative px-gutter pt-[14svh] md:pt-[24svh]">
         <p lang="hi" className="font-display text-title font-bold text-mark">

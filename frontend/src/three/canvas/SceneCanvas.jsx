@@ -3,7 +3,7 @@
 import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { MathUtils, WebGLRenderer } from 'three';
+import { MathUtils, Vector3, WebGLRenderer } from 'three';
 import { REDUCED } from '../../motion/gsap.js';
 import Glow from '../effects/Glow.jsx';
 import { LandingDust, Motes } from '../effects/Particles.jsx';
@@ -56,7 +56,9 @@ function Shoe() {
     };
   }, [gl, scene, camera]);
 
-  useFrame(({ size }, delta) => {
+  const point = useRef(new Vector3());
+
+  useFrame(({ size, camera }, delta) => {
     const { x, ground, lift, scale, rx, ry, rz } = stage.shoe;
     const t = turn.current;
     const dt = Math.min(delta, 0.1);
@@ -67,6 +69,16 @@ function Shoe() {
     group.current.position.set(x * width, (0.5 - ground + lift) * height + SOLE * scale, 0);
     group.current.rotation.set(rx + t.x, ry + t.y, rz);
     group.current.scale.setScalar(scale);
+
+    // Tell the page where points of the shoe are on the screen, in this same frame.
+    if (!stage.onPins) return;
+    group.current.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    stage.onPins((position, out) => {
+      const p = point.current.set(...position).applyMatrix4(group.current.matrixWorld).project(camera);
+      out.x = (0.5 + p.x / 2) * size.width;
+      out.y = (0.5 - p.y / 2 + stage.scrolled) * size.height; // the page moves by `scrolled` itself
+    });
   });
 
   return (

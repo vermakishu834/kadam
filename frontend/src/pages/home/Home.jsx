@@ -5,6 +5,7 @@ import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion
 import { glideTo } from '../../motion/scroll.js';
 import { showStage, stage, useStage } from '../../three/canvas/stage.js';
 import Footer from '../../components/layout/Footer.jsx';
+import Callouts from './Callouts.jsx';
 import Hero from './Hero.jsx';
 import Story from './Story.jsx';
 import StoryStills from './StoryStills.jsx';
@@ -87,6 +88,7 @@ export default function Home() {
             <Hero landing={landing} sky={sky} />
             {cinema && <Story onStep={goToShot} />}
           </div>
+          {cinema && <Callouts />}
         </div>
         {!cinema && <StoryStills />}
       </main>

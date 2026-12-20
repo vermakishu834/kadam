@@ -31,6 +31,8 @@ export const stage = {
   },
   camera: { ...CAMERA }, // see pages/home/shots.js for the meaning of each number
   light: { env: 0.8, key: 2.6, rim: 0, fill: 0.6 },
+  highlight: null, // the part of the shoe that is lit up, for example 'laces'
+  onPins: null, // called after every frame with a function that finds shoe points on the screen
   scrolled: 0, // how far the pinned section has left the screen, in screen heights
   follow: 1, // how much the shoe turns towards the pointer
   travel: 0, // stairs climbed so far: the dust slides past with it
