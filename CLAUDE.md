@@ -58,7 +58,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - **Surfaces:** every section picks `on-saffron` (openings), `on-rice` (shopping, reading), `on-clay` (cards, highlights), `on-indigo` (footer, panels) or `on-night` (scroll story, 3D) plus `bg-surface`. Inside, use only role colours: `text-fg text-soft text-mark bg-accent text-on-accent`.
 - Contrast: never rice, white or clay text on saffron; never clay on indigo or night.
 - Type: `font-display` = Anek (Latin and Hindi, 500-800), `font-sans` = Figtree (400-700). Sizes: `text-display headline title lead body caption`. Both have ₹. Hindi text needs `lang="hi"`.
-- Fonts are trimmed to 41 KB in total. After adding Hindi words run `cd scripts && npm run fonts`, or new letters fall back to a system font.
+- Fonts are trimmed to 44 KB in total. After adding Hindi words run `cd scripts && npm run fonts`, or new letters fall back to a system font.
 - Shape: square corners, no border radius. `stepped` cuts two logo steps from the top right (`--notch` sets the size). It also clips borders and box-shadows: use `drop-shadow-lift` on a parent, and a dark shape behind for outlines.
 - Spacing: `px-gutter`, `py-section`, otherwise the Tailwind 4px scale.
 - Motion: eases `stride` (in), `push` (travel), `spring` (hover), `exit` (out); durations 0.15 / 0.3 / 0.6 / 1 / 1.6; staggers 0.02 / 0.06 / 0.1.
@@ -96,6 +96,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
 - Home page: hero and night story share one pinned screen and ONE scrubbed timeline, built in `src/pages/home/Home.jsx` from `climb.js` (day) and `story.js` (night). Every move is a `fromTo` with `immediateRender: false`. New story beats go into `story.js`, not into a second ScrollTrigger.
 - `CameraRig` in SceneCanvas reads `stage.camera`: turn, tilt, distance, roll, and x/y (slides the picture, no distortion). Shots and their words are in `src/pages/home/shots.js`, with `phone` values for narrow screens. The lamps and dust turn with the camera.
+- Story words: `enter` in `shots.js` sets the side they come from and must match the way the picture moves at that flight; each shot leaves the way the next one enters. Hide words with opacity or masks, not `visibility`, so screen readers keep them. `glideTo` (scroll.js) scrolls smoothly, `jumpTo` at once.
 - Place things with `view(size)` from stage.js, never with R3F's `viewport`: that one changes with the camera.
 - Without 3D or with reduced motion, `StoryStills.jsx` shows the shots as pictures (`public/story/*.webp`). Retake them if the shots or colours change.
 - `stage.shoe.ground` is where the sole stands, as a part of the screen height; match it to the CSS of the section. `stage.scrolled` moves the shoe away with a pinned section.
@@ -158,6 +159,7 @@ Data and server
 - [x] 1.6 Intro loader: saffron staircase tied to the real download, logo flies to the header
 - [x] 1.7 Mobile pass: Lighthouse mobile from 37 to about 80, first text in the HTML, sideways phones. Phase 1 finished, cost ₹0. Not yet tried on a real phone
 - [x] 2.1 Night rises like stairs, then the camera flies through four shots (side, sole, heel, top)
-- [ ] 2.2 Words for each shot, pinned; then 2.3 callouts and morphs, see docs/PLAN.md section 10  ← NEXT
+- [x] 2.2 Words for each shot: masked titles, giant Hindi words behind the shoe, staircase progress with jump buttons
+- [ ] 2.3 SVG callouts that point at parts of the shoe, and shape morphs, see docs/PLAN.md section 10  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

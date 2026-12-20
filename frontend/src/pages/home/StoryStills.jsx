@@ -21,10 +21,13 @@ export default function StoryStills() {
       </p>
       <h2 className="font-display text-display font-extrabold">{OPENING.title}</h2>
       <ul className="mt-12 grid gap-x-10 gap-y-16 md:grid-cols-2">
-        {SHOTS.map(({ id, title, text }) => (
+        {SHOTS.map(({ id, hindi, title, text }) => (
           <li key={id} className="still">
             <img src={`/story/${id}.webp`} width="720" height="540" alt="" loading="lazy" className="w-full" />
-            <h3 className="mt-4 font-display text-title font-bold">{title}</h3>
+            <p lang="hi" className="mt-4 font-display text-lead font-bold text-mark">
+              {hindi}
+            </p>
+            <h3 className="font-display text-title font-bold">{title}</h3>
             <p className="mt-1 max-w-md text-soft">{text}</p>
           </li>
         ))}

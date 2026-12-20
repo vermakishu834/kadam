@@ -69,7 +69,8 @@ export function Motes({ count }) {
     u.uPointer.value.y += ((-p.y / 2 - shiftY - stage.scrolled) * height * zoom - u.uPointer.value.y) * k;
     u.uPointer.value.z += (p.inside - u.uPointer.value.z) * k;
     u.uTravel.value = stage.travel;
-    u.uPixel.value = gl.getPixelRatio();
+    // Smaller specks on a low screen, where the shoe is small too.
+    u.uPixel.value = gl.getPixelRatio() * Math.min(1, Math.max(0.55, size.height / 700));
     u.uAmount.value = stage.dust;
   });
 

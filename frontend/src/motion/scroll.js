@@ -34,6 +34,12 @@ export const unlockScroll = () => lenis?.start();
 // Pixels moved in the last frame: negative going up, 0 at rest.
 export const scrollVelocity = () => lenis?.velocity ?? 0;
 
+// Scrolls there smoothly, so scroll animations play on the way.
+export function glideTo(y, seconds = 1.6) {
+  if (lenis) lenis.scrollTo(y, { duration: seconds, easing: gsap.parseEase('push') });
+  else window.scrollTo(0, y);
+}
+
 // Jumps without animating, even while scrolling is locked.
 export function jumpTo(y) {
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true });

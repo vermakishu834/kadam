@@ -2,16 +2,17 @@
 // the shoe travels from day to night without a cut, and nothing can fight over its position.
 import { useRef, useState, useEffect } from 'react';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
+import { glideTo } from '../../motion/scroll.js';
 import { showStage, stage, useStage } from '../../three/canvas/stage.js';
 import Footer from '../../components/layout/Footer.jsx';
 import Hero from './Hero.jsx';
 import Story from './Story.jsx';
 import StoryStills from './StoryStills.jsx';
 import { CLIMB, SUN, addClimb } from './climb.js';
-import { STORY, addStory } from './story.js';
+import { STORY, addStory, readingTime } from './story.js';
 
 const PHONE = '(max-aspect-ratio: 1/1)';
-const SCREENS_PER_UNIT = 0.88; // how far to scroll for one unit of the timeline
+const SCREENS_PER_UNIT = 0.8; // how far to scroll for one unit of the timeline
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(() => window.matchMedia(REDUCED).matches);
@@ -27,6 +28,7 @@ function useReducedMotion() {
 export default function Home() {
   const scenes = useRef(null);
   const landing = useRef(null);
+  const scroll = useRef(null); // the ScrollTrigger of the pinned screen
   const sky = useRef({ evening: 0, hidden: false, ...SUN.wide });
   const reduced = useReducedMotion();
   const supported = useStage((s) => s.supported);
@@ -61,6 +63,7 @@ export default function Home() {
             onUpdate: () => landing.current?.progress(1),
           },
         });
+        scroll.current = timeline.scrollTrigger;
         addClimb(timeline, root, options);
         if (cinema) addStory(timeline, root, CLIMB, options);
         timeline.set({}, {}, length); // the same length as the page, so nothing drifts
@@ -68,6 +71,11 @@ export default function Home() {
     },
     { scope: scenes, dependencies: [cinema], revertOnUpdate: true },
   );
+
+  const goToShot = (index) => {
+    const { start, end } = scroll.current;
+    glideTo(start + ((CLIMB + readingTime(index)) / length) * (end - start));
+  };
 
   return (
     <>
@@ -77,7 +85,7 @@ export default function Home() {
           {/* 1px over both edges: the browser can place it half a pixel off, and the page would show. */}
           <div className="sticky -top-px h-[calc(100svh+2px)] overflow-hidden">
             <Hero landing={landing} sky={sky} />
-            {cinema && <Story />}
+            {cinema && <Story onStep={goToShot} />}
           </div>
         </div>
         {!cinema && <StoryStills />}
