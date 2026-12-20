@@ -139,8 +139,8 @@ export default function Hero() {
       <div className="sticky top-0 h-svh overflow-hidden">
         <Sky state={sky} />
         <div className="relative px-gutter pt-8 md:pt-10">
-          <Link to="/" aria-label="KADAM, home" className="hero-ui relative inline-block">
-            <Logo drawing={logo.horizontal} className="w-36 md:w-44" />
+          <Link to="/" aria-label="KADAM, home" className="relative inline-block">
+            <Logo drawing={logo.horizontal} className="w-36 md:w-44" data-home-logo />
           </Link>
           <HeroTitle />
         </div>

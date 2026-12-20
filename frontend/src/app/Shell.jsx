@@ -6,6 +6,7 @@ import { transition } from '../motion/pageTransition.js';
 import { jumpTo, lockScroll, startSmoothScroll, unlockScroll } from '../motion/scroll.js';
 import { useStage } from '../three/canvas/stage.js';
 import Cursor from '../components/cursor/Cursor.jsx';
+import Loader from '../components/loader/Loader.jsx';
 import Logo from '../components/brand/Logo.jsx';
 import logo from '../data/logo.json';
 
@@ -34,6 +35,9 @@ export default function Shell() {
   // The page on screen. It stays here until the curtain has covered it, then the new one replaces it.
   const [shown, setShown] = useState({ path: location.pathname, key: location.key });
   const [covered, setCovered] = useState(false);
+  // The intro plays only when the visit starts on the home page. Meanwhile the page is not mounted,
+  // so its own entrance begins exactly when the loader opens.
+  const [intro, setIntro] = useState(location.pathname === '/' ? 'loading' : 'done');
   const curtain = useRef(null);
   const page = useRef(null);
   const positions = useRef(new Map());
@@ -120,9 +124,11 @@ export default function Shell() {
   return (
     <>
       <div ref={page} tabIndex={-1} className="outline-none">
-        <Frozen key={shown.path} frozen={location.pathname !== shown.path}>
-          {outlet}
-        </Frozen>
+        {intro !== 'loading' && (
+          <Frozen key={shown.path} frozen={location.pathname !== shown.path}>
+            {outlet}
+          </Frozen>
+        )}
       </div>
       {has3D && (
         <Suspense fallback={null}>
@@ -137,6 +143,16 @@ export default function Shell() {
           <Logo drawing={logo.symbol} className="size-24 text-mark md:size-32" />
         </div>
       </div>
+      {intro !== 'done' && (
+        <Loader
+          open={intro === 'opening'}
+          onFull={() => {
+            transition.covered = true;
+            setIntro('opening');
+          }}
+          onDone={() => setIntro('done')}
+        />
+      )}
       <Cursor />
     </>
   );

@@ -8,6 +8,7 @@ import { COLOURWAYS } from '../../data/colourways.js';
 import { hasWebGL, pickTier } from './quality.js';
 
 export const stage = {
+  loaded: 0, // how much of the shoe has been downloaded, 0 to 1
   shoe: {
     x: 0, // from the centre, as a part of the screen width
     ground: 0.64, // where the sole stands, as a part of the screen height from the top

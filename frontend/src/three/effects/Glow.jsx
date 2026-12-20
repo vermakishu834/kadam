@@ -44,6 +44,8 @@ export default function Glow() {
     const height = Math.max(1, Math.round(buffer.y * SIZE));
     fx.copy.setSize(width, height);
     fx.bloom.setSize(width, height);
+    fx.bloom.update(gl, fx.copy, 0); // one empty run builds its shaders now instead of later
+    gl.setRenderTarget(null);
   }, [gl, fx, size.width, size.height, viewport.dpr]);
 
   useEffect(

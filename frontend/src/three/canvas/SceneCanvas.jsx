@@ -3,7 +3,7 @@
 import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { MathUtils } from 'three';
+import { HalfFloatType, MathUtils, WebGLRenderTarget } from 'three';
 import { REDUCED } from '../../motion/gsap.js';
 import Glow from '../effects/Glow.jsx';
 import { LandingDust, Motes } from '../effects/Particles.jsx';
@@ -15,6 +15,31 @@ import { stage, useStage } from './stage.js';
 const { damp } = MathUtils;
 const SOLE = 0.51; // from the shoe's centre to the ground, before scaling
 
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+// Gets the graphics card ready before anything is shown. Without this the first frames would
+// freeze for about a second, right when the hero opens.
+async function warmUp(gl, scene, camera) {
+  await gl.compileAsync(scene, camera);
+  // Drawing into a texture, as the glow does, needs its own version of every shader.
+  const offscreen = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+  gl.setRenderTarget(offscreen);
+  const compiled = gl.compileAsync(scene, camera);
+  gl.setRenderTarget(null);
+  await compiled;
+  offscreen.dispose();
+
+  // Send the textures over one by one, with a frame in between, so the intro keeps moving.
+  const textures = new Set();
+  scene.traverse(({ material }) => {
+    for (const value of Object.values(material ?? {})) if (value?.isTexture) textures.add(value);
+  });
+  for (const texture of textures) {
+    gl.initTexture(texture);
+    await nextFrame();
+  }
+}
+
 function Shoe() {
   const group = useRef(null);
   const turn = useRef({ x: 0, y: 0 });
@@ -23,9 +48,8 @@ function Shoe() {
   const { gl, scene, camera } = useThree();
 
   useEffect(() => {
-    // Build the shaders before showing anything, or the first frame would stutter.
     let alive = true;
-    gl.compileAsync(scene, camera).then(() => alive && useStage.setState({ ready: true }));
+    warmUp(gl, scene, camera).then(() => alive && useStage.setState({ ready: true }));
     return () => {
       alive = false;
       useStage.setState({ ready: false });
@@ -90,6 +114,7 @@ class Boundary extends Component {
 
 export default function SceneCanvas() {
   const active = useStage((s) => s.active);
+  const ready = useStage((s) => s.ready);
   const tier = useStage((s) => s.tier);
   const [tabVisible, setTabVisible] = useState(!document.hidden);
 
@@ -123,7 +148,7 @@ export default function SceneCanvas() {
         <Canvas
           style={{ pointerEvents: 'none' }}
           // Nothing to see, nothing to draw: saves battery.
-          frameloop={active && tabVisible ? 'always' : 'never'}
+          frameloop={active && ready && tabVisible ? 'always' : 'never'}
           dpr={[1, TIERS[tier].dpr]}
           gl={{ alpha: true, powerPreference: 'high-performance' }}
           camera={{ position: [0, 0, 6], fov: 30 }}
