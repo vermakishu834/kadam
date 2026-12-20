@@ -48,6 +48,7 @@ function Stage({ light }) {
   );
 }
 
+// Goes on an inner element: a CSS transition on an element GSAP also moves would fight with it.
 const lift =
   'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 motion-reduce:transition-none';
 
@@ -109,16 +110,22 @@ export default function LogoLab() {
       </section>
 
       <section className="versions grid min-h-svh content-center gap-4 p-4 md:p-8 lg:grid-cols-3" aria-label="Logo versions">
-        <div className={`tile grid min-h-72 min-w-0 place-items-center rounded-lg bg-paper p-10 text-ink ${lift}`}>
-          <Logo drawing={logo.stacked} label="Stacked logo" className="h-44" />
+        <div className="tile min-w-0">
+          <div className={`grid min-h-72 place-items-center rounded-lg bg-paper p-10 text-ink ${lift}`}>
+            <Logo drawing={logo.stacked} label="Stacked logo" className="h-44" />
+          </div>
         </div>
-        <div className={`tile grid min-h-72 min-w-0 place-items-center rounded-lg bg-[#1e1e21] p-10 ${lift}`}>
-          <Logo drawing={logo.wordmark} label="Wordmark" className="w-full max-w-xs" />
+        <div className="tile min-w-0">
+          <div className={`grid min-h-72 place-items-center rounded-lg bg-[#1e1e21] p-10 ${lift}`}>
+            <Logo drawing={logo.wordmark} label="Wordmark" className="w-full max-w-xs" />
+          </div>
         </div>
-        <div className={`tile flex min-h-72 items-end justify-center gap-5 rounded-lg bg-paper px-4 pt-10 pb-24 text-ink md:gap-6 lg:gap-8 ${lift}`}>
-          {[96, 48, 32, 16].map((s) => (
-            <Logo key={s} drawing={logo.symbol} label={`Symbol at ${s} pixels`} width={s} height={s} />
-          ))}
+        <div className="tile min-w-0">
+          <div className={`flex min-h-72 items-end justify-center gap-5 rounded-lg bg-paper px-4 pt-10 pb-24 text-ink md:gap-6 lg:gap-8 ${lift}`}>
+            {[96, 48, 32, 16].map((s) => (
+              <Logo key={s} drawing={logo.symbol} label={`Symbol at ${s} pixels`} width={s} height={s} />
+            ))}
+          </div>
         </div>
       </section>
     </main>

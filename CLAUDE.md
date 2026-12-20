@@ -20,6 +20,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Import GSAP only from `src/motion/gsap.js`. Use `useGSAP` so everything cleans up. Dispose WebGL resources.
 - GSAP: scroll, text, SVG, Flip. Motion: React mount/unmount UI. `useFrame`: 3D. Never two on the same property.
 - Scroll progress goes in refs, not React state.
+- Never put a CSS `transition-transform` on an element GSAP moves; put the hover effect on a child.
 - Reduced motion: simple fades, still 3D, never remove content. Mobile: lighter versions.
 - Max 2 WebGL contexts. DPR capped at 2. Self-host fonts, HDRIs and decoders (no CDN defaults from drei).
 
