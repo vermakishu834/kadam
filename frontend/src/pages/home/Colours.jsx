@@ -5,12 +5,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP, REDUCED } from '../../motion/gsap.js';
 import { stage, useStage } from '../../three/canvas/stage.js';
-import { COLOURWAYS } from '../../data/colourways.js';
+import { COLOURWAYS, PICTURES } from '../../data/colourways.js';
 
 const COLOURS = [
-  { id: 'kesar', name: 'Kesar', hindi: 'केसर', text: 'Indigo mesh with a saffron stride. Made for full daylight.', surface: 'on-saffron', block: 'bg-clay', image: '/products/kesar.webp' },
-  { id: 'raat', name: 'Raat', hindi: 'रात', text: 'Black from toe to heel, with bright red panels.', surface: 'on-clay', block: 'bg-rice', image: '/products/night.webp' },
-  { id: 'aero', name: 'Aero', hindi: 'आसमान', text: 'White mesh and sky blue panels. The quiet one.', surface: 'on-indigo', block: 'bg-saffron', image: '/products/daylight.webp' },
+  { id: 'kesar', name: 'Kesar', hindi: 'केसर', text: 'Indigo mesh with a saffron stride. Made for full daylight.', surface: 'on-saffron', block: 'bg-clay' },
+  { id: 'raat', name: 'Raat', hindi: 'रात', text: 'Black from toe to heel, with bright red panels.', surface: 'on-clay', block: 'bg-rice' },
+  { id: 'aero', name: 'Aero', hindi: 'आसमान', text: 'White mesh and sky blue panels. The quiet one.', surface: 'on-indigo', block: 'bg-saffron' },
 ];
 
 // `still`: no 3D canvas behind this section, so every scene shows a picture of the shoe.
@@ -66,7 +66,7 @@ export default function Colours({ still = false }) {
       <h2 id="colours-title" className="sr-only">
         Choose a colour
       </h2>
-      {COLOURS.map(({ id, name, hindi, text, surface, block, image }) => (
+      {COLOURS.map(({ id, name, hindi, text, surface, block }) => (
         <div key={id} className={`colour-scene ${surface} absolute inset-0 overflow-hidden`}>
           {[0, 1, 2].map((row) => (
             <div key={row} className="colour-row absolute inset-x-0 h-[calc(33.4%+1px)]" style={{ top: `${row * 33.3}%` }}>
@@ -82,7 +82,7 @@ export default function Colours({ still = false }) {
           <div className="colour-block absolute top-[62svh] right-0 bottom-0 left-[8vw] landscape:top-[76svh] landscape:left-[42vw]">
             <div className={`pick-block size-full ${block}`} />
           </div>
-          {still && <img src={image} width="900" height="518" alt="" className="pick-text absolute bottom-[37svh] left-[12%] w-[80%] landscape:bottom-[23svh] landscape:left-[50vw] landscape:w-auto landscape:max-w-[46vw] landscape:h-[50svh]" />}
+          {still && <img src={PICTURES[id]} width="900" height="518" alt="" className="pick-text absolute bottom-[37svh] left-[12%] w-[80%] landscape:bottom-[23svh] landscape:left-[50vw] landscape:w-auto landscape:max-w-[46vw] landscape:h-[50svh]" />}
           <div className="colour-text relative px-gutter pt-[9svh] landscape:pt-[16svh] short:pt-[8svh]">
             <h3 className="overflow-hidden pb-[0.08em] font-display text-scene-display leading-[0.95] font-extrabold text-mark" aria-label={name}>
               {[...name].map((letter, i) => (

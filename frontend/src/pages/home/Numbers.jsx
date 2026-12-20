@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION } from '../../motion/gsap.js';
 import Logo from '../../components/brand/Logo.jsx';
 import Marquee from '../../components/motion/Marquee.jsx';
+import RevealText from '../../components/motion/RevealText.jsx';
 import RollingNumber from '../../components/motion/RollingNumber.jsx';
 import logo from '../../data/logo.json';
 
@@ -59,9 +60,9 @@ export default function Numbers() {
       </div>
 
       <div className="px-gutter py-section">
-        <h2 id="numbers-title" className="max-w-[12ch] font-display text-headline font-extrabold">
+        <RevealText id="numbers-title" className="max-w-[12ch] font-display text-headline font-extrabold">
           Small steps, counted
-        </h2>
+        </RevealText>
         <ul className="mt-12 md:mt-20">
           {NUMBERS.map(({ before, value, after, label }, i) => (
             <li key={label} className="relative py-6 md:py-8 md:pl-[calc(var(--i)*7vw)]" style={{ '--i': i }}>

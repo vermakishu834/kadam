@@ -5,6 +5,7 @@ import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion
 import { glideTo } from '../../motion/scroll.js';
 import { showStage, stage, useStage } from '../../three/canvas/stage.js';
 import Footer from '../../components/layout/Footer.jsx';
+import { COLOURWAYS, PICTURES } from '../../data/colourways.js';
 import Callouts from './Callouts.jsx';
 import Colours from './Colours.jsx';
 import Hero from './Hero.jsx';
@@ -38,6 +39,7 @@ export default function Home() {
   const sky = useRef({ evening: 0, hidden: false, ...SUN.wide });
   const reduced = useReducedMotion();
   const supported = useStage((s) => s.supported);
+  const colourway = useStage((s) => s.colourway);
   const cinema = supported && !reduced; // otherwise the story is shown as pictures
   const length = cinema ? CLIMB + STORY + COLOURS + LETTERS_LENGTH : CLIMB;
 
@@ -106,7 +108,8 @@ export default function Home() {
         {!cinema && <Letters still />}
         <Numbers />
       </main>
-      <Footer />
+      {/* The shoe in the colour the visitor chose walks on into the footer. */}
+      <Footer shoe={PICTURES[Object.keys(COLOURWAYS).find((id) => COLOURWAYS[id] === colourway)]} />
     </>
   );
 }

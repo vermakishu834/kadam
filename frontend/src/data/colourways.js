@@ -13,3 +13,10 @@ export const COLOURWAYS = {
     midsole: '#ffffff', outsole: '#1f4dff', heel: '#15161a', eyelets: '#c3c9d1',
   },
 };
+
+// Pictures of the same three shoes, seen from the side.
+export const PICTURES = {
+  kesar: '/products/kesar.webp',
+  raat: '/products/night.webp',
+  aero: '/products/daylight.webp',
+};

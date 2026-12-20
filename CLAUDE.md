@@ -31,6 +31,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - ONE step at a time, then wait for "next". Small targeted edits. Commit after each step. Update Progress below.
 - After each step: explanation under ~10 lines naming the motion techniques, how to run, 2 interview questions with short answers.
 - Check each visual step with Playwright at 3–4 scroll positions, desktop and mobile, and read the console.
+- Measure speed in a headless browser: a minimised or covered test window draws only 1 frame per second, and someone may have zoomed or scrolled it.
 - Never deploy, sign up, create accounts or enter payment details. Ask before pushing to GitHub.
 - Wait for the owner's choice at: logo concepts, both logo refinement rounds, design direction, OWASP fixes, push.
 
@@ -63,7 +64,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Spacing: `px-gutter`, `py-section`, otherwise the Tailwind 4px scale.
 - Motion: eases `stride` (in), `push` (travel), `spring` (hover), `exit` (out); durations 0.15 / 0.3 / 0.6 / 1 / 1.6; staggers 0.02 / 0.06 / 0.1.
 - Signature transition: night rises in three columns like stairs while the shoe's light changes (`labs/system/DayNightShoe.jsx`, prototype for Phase 2; reduced motion must still show the night content there).
-- Buttons: `src/components/ui/Button.jsx` (`to`, `href`, `quiet`). Every public page ends with `src/components/layout/Footer.jsx` (credits and demo notice); add new pages to its links.
+- Buttons: `src/components/ui/Button.jsx` (`to`, `href`, `quiet`). Every public page ends with `src/components/layout/Footer.jsx` (credits and demo notice); add new pages to its links. Pass `from` (the surface of the last section, default `on-rice`).
+- Seams between sections: `src/components/motion/StairEdge.jsx` (`from`, `to`, optional `shoe` picture that climbs the stairs). Use it wherever one colour meets another on a normal scrolling page.
 
 ## Motion system (test page: `/lab/motion`)
 - `src/app/Shell.jsx` wraps every page: smooth scroll, cursor, stair curtain. It keeps the old page until it is covered, then swaps; Back restores the scroll position. Pages set their own `<title>`.
@@ -109,7 +111,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Below the pinned screen: `Numbers.jsx` (two marquees, rolling numbers). Every number there must be true: change it if the model changes.
 - Sections with moving children use `overflow-clip`, not `overflow-hidden`: a hidden box can still be scrolled sideways by the browser.
 - Tiers in `quality.js` (high, medium, low): guessed at the start, lowered by PerformanceMonitor. No WebGL or a crash: `supported` is false and the page must show a picture.
-- Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero).
+- Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero); side pictures of them: `PICTURES` in the same file.
 - `src/three/effects/Particles.jsx`: `Motes` (floating dust, moved by the vertex shader) and `LandingDust` (fires by itself whenever `stage.shoe.lift` returns to 0). Pages set `stage.dust`, `stage.travel` and `stage.glow`, and must reset them when they take over the stage.
 - `src/three/effects/Glow.jsx` is our bloom: normal render, then only the glow added on top. Do not use the usual EffectComposer: the canvas is see-through and its edges get pale fringes. Colours above 1 glow.
 - Film grain is the CSS class `grain`, not a shader. Never give a full-screen layer `mix-blend-mode`: over moving text it cost 20 slow frames per scroll.
@@ -171,6 +173,7 @@ Data and server
 - [x] 2.3 Callouts attached to the shoe with self-drawing lines, region highlight, shape behind the shoe that morphs
 - [x] 2.4 Colour switcher: morning slides in, the shoe lands on a block, three colour scenes
 - [x] 2.5 The shoe climbs the 3D word KADAM, two moving text bands, rolling numbers
-- [ ] 2.6 Section transitions, end of Phase 2, see docs/PLAN.md section 10  ← NEXT
+- [x] 2.6 Stairs grow between sections, the chosen shoe climbs them into the footer. Phase 2 finished, cost ₹0. Not yet tried on a real phone
+- [ ] Phase 3, first step: see docs/PLAN.md section 10  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
