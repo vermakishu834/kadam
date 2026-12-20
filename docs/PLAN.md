@@ -30,7 +30,9 @@ I downloaded the real model and checked current package versions before planning
 
 This gives unlimited colourways, smooth animated colour changes, and one texture set in place of three colour photos. Beach, Midnight and Street become presets of the same system.
 
-Expected customizable regions, to be confirmed when the mask is built:
+**Update (step 0.2):** every part turned out to have its own UV islands, so the region is stored per vertex and no mask texture is needed. There are 9 regions: the list below, with the midsole and outsole separate, plus the eyelets.
+
+Original estimate:
 
 1. Mesh upper (with outer tongue)
 2. Side stripes and accents

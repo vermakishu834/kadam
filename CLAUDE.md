@@ -46,9 +46,12 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Pins that matter: `three` 0.183.2 (model-viewer needs ^0.183), React below 19.4 (R3F). Do not bump casually.
 
 ## 3D model
-- Khronos "MaterialsVariantsShoe": 7.83 MB, 1 mesh, 1 material, 22,700 triangles, five 2K JPEGs.
-- No separate parts: recolouring uses a region mask in the shader.
-- Must remove the heel emblem (colour + normal map) and the "FOAM" sole lettering (normal map).
+- Source: Khronos "MaterialsVariantsShoe", 7,650 KB, 1 mesh, 1 material, 22,700 triangles.
+- Rebuild with `cd scripts && npm install && npm run model`. Output: `frontend/public/models/shoe-2k.glb` (1,565 KB), `shoe-1k.glb` (548 KB, phones), `frontend/src/data/shoe.json` (regions, presets). Never edit these by hand.
+- Third-party branding (heel emblem, "FOAM" sole lettering) is painted out. The blank heel patch gets the KADAM mark in step 0.5.
+- 9 regions, stored per vertex as `_REGION`: upper, accents, laces, tabs, lining, midsole, outsole, heel, eyelets.
+- Recolour with `<ShoeModel palette={...} />`; the shader is `src/three/shoe/regionMaterial.js` (detail texture x region colour).
+- Toe points to +x, outer side to +z. Check changes at `/lab/model` (development only).
 - Credit in footer and README: "Shoe model © 2021 Shopify, CC BY 4.0, modified."
 - Footer: "Demo project for portfolio purposes. Not a real store. No real orders or payments."
 
@@ -79,8 +82,8 @@ Data and server
 
 ## Progress
 - [x] 0.1 Repo, Vite, Tailwind, pinned packages, CLAUDE.md, temporary foundation page
-- [ ] 0.2 Model pipeline: remove branding, region mask, compress, size report  ← NEXT
-- [ ] 0.3 Six logo concepts on /brand-lab (owner chooses)
+- [x] 0.2 Model pipeline, recolour shader, /lab/model test page
+- [ ] 0.3 Six logo concepts on /brand-lab (owner chooses)  ← NEXT
 - [ ] 0.4 Two refinement rounds
 - [ ] 0.5 Logo files, favicons, social image, animated logo
 - [ ] 0.6 Design system and /design-lab (owner chooses)

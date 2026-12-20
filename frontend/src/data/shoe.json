@@ -1,0 +1,75 @@
+{
+  "regions": [
+    {
+      "id": "upper",
+      "label": "Mesh upper"
+    },
+    {
+      "id": "accents",
+      "label": "Side panels"
+    },
+    {
+      "id": "laces",
+      "label": "Laces"
+    },
+    {
+      "id": "tabs",
+      "label": "Pull tabs"
+    },
+    {
+      "id": "lining",
+      "label": "Lining"
+    },
+    {
+      "id": "midsole",
+      "label": "Midsole"
+    },
+    {
+      "id": "outsole",
+      "label": "Outsole"
+    },
+    {
+      "id": "heel",
+      "label": "Heel patch"
+    },
+    {
+      "id": "eyelets",
+      "label": "Eyelets"
+    }
+  ],
+  "presets": {
+    "beach": {
+      "upper": "#ba9696",
+      "accents": "#83595b",
+      "laces": "#2e2e2e",
+      "tabs": "#c6a8a8",
+      "lining": "#2a2927",
+      "midsole": "#dfdfdf",
+      "outsole": "#e5e5e5",
+      "heel": "#0f0f0f",
+      "eyelets": "#cba4a5"
+    },
+    "midnight": {
+      "upper": "#136690",
+      "accents": "#002c45",
+      "laces": "#2e2e2e",
+      "tabs": "#3480a5",
+      "lining": "#2a2927",
+      "midsole": "#dfdfdf",
+      "outsole": "#e5e5e5",
+      "heel": "#0f0f0f",
+      "eyelets": "#3d8fb4"
+    },
+    "street": {
+      "upper": "#2a2a2a",
+      "accents": "#e2414e",
+      "laces": "#2e2e2e",
+      "tabs": "#c6c6c6",
+      "lining": "#2a2927",
+      "midsole": "#dfdfdf",
+      "outsole": "#e5e5e5",
+      "heel": "#0f0f0f",
+      "eyelets": "#2a2a2a"
+    }
+  }
+}
