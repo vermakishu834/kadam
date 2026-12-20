@@ -28,7 +28,7 @@ export default function ModelLab() {
   );
 
   return (
-    <main ref={root} className="flex h-svh flex-col md:flex-row">
+    <main ref={root} className="on-night bg-surface flex h-svh flex-col md:flex-row">
       <div className="min-h-0 flex-1">
         <Canvas dpr={[1, 2]} camera={{ position: START, fov: 32 }}>
           <color attach="background" args={['#1b1b1f']} />
@@ -55,7 +55,7 @@ export default function ModelLab() {
               key={name}
               type="button"
               onClick={() => setPalette(PALETTES[name])}
-              className="cursor-pointer rounded-full border border-paper/30 px-3 py-1 text-sm capitalize transition-transform duration-150 hover:scale-105 active:scale-95"
+              className="cursor-pointer rounded-full border border-rice/30 px-3 py-1 text-sm capitalize transition-transform duration-150 hover:scale-105 active:scale-95"
             >
               {name}
             </button>
@@ -72,7 +72,7 @@ export default function ModelLab() {
             />
           </label>
         ))}
-        <p className="control text-xs text-mute">Shoe model © 2021 Shopify, CC BY 4.0, modified.</p>
+        <p className="control text-xs text-dusk">Shoe model © 2021 Shopify, CC BY 4.0, modified.</p>
       </aside>
     </main>
   );

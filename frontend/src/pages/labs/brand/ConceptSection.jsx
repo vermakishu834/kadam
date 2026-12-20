@@ -14,7 +14,7 @@ function Stage({ concept, number, light, onReplay }) {
       aria-hidden={light || undefined}
       inert={light || undefined}
       className={`absolute inset-0 flex flex-col gap-6 px-6 pt-16 pb-8 md:px-14 md:pb-12 ${
-        light ? 'stage-light pointer-events-none bg-paper text-ink' : 'bg-ink text-paper'
+        light ? 'stage-light pointer-events-none bg-rice text-midnight' : 'bg-night text-rice'
       }`}
     >
       <button

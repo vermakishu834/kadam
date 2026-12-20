@@ -1,19 +1,169 @@
 @import 'tailwindcss';
 
-/* Neutral placeholder colours. The real palette comes with the design system (step 0.6). */
-@theme {
-  --color-ink: #101012;
-  --color-paper: #f1f0ed;
-  --color-mute: #a3a29e;
+/* ---------- Fonts: trimmed by `cd scripts && npm run fonts` ---------- */
+@font-face {
+  font-family: 'Anek';
+  src: url('../assets/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2026, U+2192;
+}
+@font-face {
+  font-family: 'Anek';
+  src: url('../assets/fonts/anek-hindi.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+  unicode-range: U+900-97F, U+200C-200D;
+}
+@font-face {
+  font-family: 'Anek';
+  src: url('../assets/fonts/anek-rupee.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Figtree';
+  src: url('../assets/fonts/figtree-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2026, U+2192;
+}
+@font-face {
+  font-family: 'Figtree';
+  src: url('../assets/fonts/figtree-rupee.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+20B9;
 }
 
-html {
-  background: var(--color-ink);
-  color: var(--color-paper);
+/* ---------- Design tokens ---------- */
+@theme {
+  --font-display: 'Anek', 'Nirmala UI', 'Noto Sans Devanagari', sans-serif;
+  --font-sans: 'Figtree', system-ui, sans-serif;
+
+  --color-saffron: #f9a11b;
+  --color-clay: #b8452a;
+  --color-indigo: #23256b;
+  --color-midnight: #14153f;
+  --color-night: #0b0c24;
+  --color-rice: #fff3dc;
+  --color-haze: #5a5680; /* quiet text on light */
+  --color-dusk: #b9b4d6; /* quiet text on dark */
+  --color-leaf: #1c6b45; /* success */
+  --color-alert: #a8123a; /* error */
+
+  --text-display: clamp(4rem, 13vw, 14rem);
+  --text-display--line-height: 1.05;
+  --text-headline: clamp(2.5rem, 6vw, 6rem);
+  --text-headline--line-height: 1.05;
+  --text-title: clamp(1.6rem, 2.4vw, 2.5rem);
+  --text-title--line-height: 1.15;
+  --text-lead: clamp(1.15rem, 1.5vw, 1.4rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.45;
+
+  --spacing-gutter: clamp(1.5rem, 4vw, 4rem);
+  --spacing-section: clamp(5rem, 11vw, 11rem);
+
+  /* Same curves as src/motion/tokens.js. */
+  --ease-stride: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-push: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+
+  /* drop-shadow, not box-shadow: it follows the stepped corner. */
+  --drop-shadow-lift: 0 18px 22px rgb(20 21 63 / 0.22);
+}
+
+/* Surfaces. A section picks one (`on-night`) and everything inside follows:
+   components only use the role colours below, never a fixed colour. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-mark: var(--mark);
+}
+@layer base {
+  :root,
+  .on-rice {
+    --surface: var(--color-rice);
+    --fg: var(--color-midnight);
+    --soft: var(--color-haze);
+    --accent: var(--color-indigo);
+    --on-accent: var(--color-rice);
+    --mark: var(--color-clay);
+  }
+  .on-saffron {
+    --surface: var(--color-saffron);
+    --fg: var(--color-midnight);
+    --soft: var(--color-indigo);
+    --accent: var(--color-indigo);
+    --on-accent: var(--color-rice);
+    --mark: var(--color-indigo);
+  }
+  .on-clay {
+    --surface: var(--color-clay);
+    --fg: var(--color-rice);
+    --soft: var(--color-rice);
+    --accent: var(--color-rice);
+    --on-accent: var(--color-indigo);
+    --mark: var(--color-rice);
+  }
+  .on-indigo {
+    --surface: var(--color-indigo);
+    --fg: var(--color-rice);
+    --soft: var(--color-dusk);
+    --accent: var(--color-saffron);
+    --on-accent: var(--color-midnight);
+    --mark: var(--color-saffron);
+  }
+  .on-night {
+    --surface: var(--color-night);
+    --fg: var(--color-rice);
+    --soft: var(--color-dusk);
+    --accent: var(--color-saffron);
+    --on-accent: var(--color-midnight);
+    --mark: var(--color-saffron);
+  }
+  :is(.on-rice, .on-saffron, .on-clay, .on-indigo, .on-night) {
+    color: var(--fg);
+  }
+  html {
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 100%;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+}
+
+/* Corners are square, with two steps cut from the top right in the logo's 4:3 proportion.
+   Change the size with --notch. */
+@utility stepped {
+  --x: var(--notch, 16px);
+  --y: calc(var(--x) * 0.75);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--x) * 2) 0,
+    calc(100% - var(--x) * 2) var(--y),
+    calc(100% - var(--x)) var(--y),
+    calc(100% - var(--x)) calc(var(--y) * 2),
+    100% calc(var(--y) * 2),
+    100% 100%,
+    0 100%
+  );
 }
 
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 3px solid currentColor;
   outline-offset: 4px;
 }
 

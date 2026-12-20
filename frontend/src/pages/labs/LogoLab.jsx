@@ -26,7 +26,7 @@ function Stage({ light, logoRef }) {
     <div
       inert={light || undefined}
       className={`absolute inset-0 flex flex-col justify-center gap-[7svh] px-8 md:px-24 ${
-        light ? 'stage-light bg-paper text-ink' : 'bg-ink text-paper'
+        light ? 'stage-light bg-rice text-midnight' : 'bg-night text-rice'
       }`}
     >
       <div className="relative mx-auto w-full max-w-6xl">
@@ -95,7 +95,7 @@ export default function LogoLab() {
   );
 
   return (
-    <main ref={root}>
+    <main ref={root} className="on-night bg-surface">
       <h1 className="sr-only">The KADAM logo</h1>
       <section className="build relative h-[320svh] motion-reduce:h-svh">
         <div className="sticky top-0 h-svh overflow-hidden">
@@ -108,7 +108,7 @@ export default function LogoLab() {
 
       <section className="versions grid min-h-svh content-center gap-4 p-4 md:p-8 lg:grid-cols-3" aria-label="Logo versions">
         <div className="tile min-w-0">
-          <div className={`grid min-h-72 place-items-center rounded-lg bg-paper p-10 text-ink ${lift}`}>
+          <div className={`grid min-h-72 place-items-center rounded-lg bg-rice p-10 text-midnight ${lift}`}>
             <Logo drawing={logo.stacked} label="Stacked logo" className="h-44" />
           </div>
         </div>
@@ -118,7 +118,7 @@ export default function LogoLab() {
           </div>
         </div>
         <div className="tile min-w-0">
-          <div className={`flex min-h-72 items-end justify-center gap-5 rounded-lg bg-paper px-4 pt-10 pb-24 text-ink md:gap-6 lg:gap-8 ${lift}`}>
+          <div className={`flex min-h-72 items-end justify-center gap-5 rounded-lg bg-rice px-4 pt-10 pb-24 text-midnight md:gap-6 lg:gap-8 ${lift}`}>
             {[96, 48, 32, 16].map((s) => (
               <Logo key={s} drawing={logo.symbol} label={`Symbol at ${s} pixels`} width={s} height={s} />
             ))}

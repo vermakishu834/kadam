@@ -6,15 +6,19 @@
   "description": "Offline asset tools. Nothing here ships to the browser.",
   "scripts": {
     "model": "node model/build.mjs",
+    "fonts": "node fonts/build.mjs",
     "logo": "node brand/export-logo.mjs && node brand/export-files.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/anek-devanagari": "5.3.1",
+    "@fontsource-variable/figtree": "5.3.1",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
     "meshoptimizer": "1.3.0",
     "opentype.js": "2.0.2",
     "paper": "0.17.0",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "subset-font": "2.10.0"
   }
 }

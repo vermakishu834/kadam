@@ -49,8 +49,8 @@ export default function Foundation() {
   );
 
   return (
-    <main ref={root} className="relative h-[300vh]">
-      <div className="progress-bar fixed inset-x-0 top-0 z-20 h-0.5 origin-left scale-x-0 bg-paper" aria-hidden="true" />
+    <main ref={root} className="on-night bg-surface relative h-[300vh]">
+      <div className="progress-bar fixed inset-x-0 top-0 z-20 h-0.5 origin-left scale-x-0 bg-rice" aria-hidden="true" />
       <div className="sticky top-0 h-svh overflow-hidden">
         <div className="absolute inset-0" aria-hidden="true">
           <Suspense fallback={null}>
@@ -63,7 +63,7 @@ export default function Foundation() {
               Take the step.
             </h1>
           </div>
-          <p className="closing max-w-sm text-lg text-paper">
+          <p className="closing max-w-sm text-lg text-rice">
             The foundation is running. Scroll moves the headline, the camera and the steps from one
             shared value.
           </p>

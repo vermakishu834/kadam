@@ -20,6 +20,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Import GSAP only from `src/motion/gsap.js`. Use `useGSAP` so everything cleans up. Dispose WebGL resources.
 - GSAP: scroll, text, SVG, Flip. Motion: React mount/unmount UI. `useFrame`: 3D. Never two on the same property.
 - Scroll progress goes in refs, not React state.
+- Never put Tailwind `translate-*`, `scale-*` or `rotate-*` on an element GSAP moves: they are separate CSS properties and add up.
 - Never put a CSS `transition-transform` on an element GSAP moves; put the hover effect on a child.
 - Reduced motion: simple fades, still 3D, never remove content. Mobile: lighter versions.
 - R3F's Canvas turns pointer events back on: set `style={{ pointerEvents: 'none' }}` on overlay canvases.
@@ -42,14 +43,25 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - **Chosen logo: Climb** (the owner asked Claude to choose). A K whose arm is a three-step staircase, plus a custom wordmark whose A's open into a small staircase.
 - Construction (`scripts/brand/logo.mjs`): symbol 100x100, stem 28, steps 24 across and 18 up; only two angles, 3:4 under the arm and 7:5 on the legs. Wordmark stroke 25.
 - Lockup: wordmark cap height is 64% of the symbol, its top sits on the symbol's first step (y = 36), gap = one step (24). Never re-space or re-align it.
-- `cd scripts && npm run logo` rewrites everything: `frontend/src/assets/brand/*.svg` (14 files), favicons, icons, `social.png`, `frontend/src/data/logo.json`. Never edit the outputs by hand.
-- **The accent `#ff5a1f` is provisional**: set the real one in `scripts/brand/export-files.mjs` after step 0.6 and run it again.
+- `cd scripts && npm run logo` rewrites everything: `frontend/src/assets/brand/*.svg` (16 files), favicons, icons, `social.png`, `frontend/src/data/logo.json`. Never edit the outputs by hand.
+- Logo colours are read from `frontend/src/styles/index.css`. On light: clay mark, midnight letters. On dark: saffron mark, rice letters. On saffron: all midnight or indigo.
 - Favicons use a separate 16 x 16 drawing aligned to whole pixels.
 - In React: `<Logo drawing={logo.symbol} />` for still logos, `<AnimatedLogo onComplete />` for the 1.8 s intro (both in `src/components/brand/`).
 - Pages: `/brand-lab/logo` (chosen logo), `/brand-lab` (six concepts), development only.
-- Design directions at `/design-lab` (development only): 1 Night Run (black, neon red, Anybody condensed), 2 Daylight (white, cobalt, Archivo wide), 3 Kesar (saffron, indigo, clay, Anek Devanagari, stepped shapes). All facts in `src/pages/labs/design/directions.js`.
-- **Design system: waiting for the owner's choice.** Recommended: Kesar as the base, with Night Run's dark lighting for the scroll story.
-- Fonts: check that ₹ really renders before choosing one. Instrument Sans and Hanken Grotesk do NOT have it. Anek Devanagari is 709 KB and must be subset before production.
+- Pages: `/design-lab` (three directions compared), `/design-lab/system` (the chosen system), development only.
+
+## Design system: Kesar by day, night for the scroll story (the owner asked Claude to choose)
+- Tokens live in `frontend/src/styles/index.css`; motion tokens in `src/motion/tokens.js` (the CSS repeats the curves: change both).
+- Colours: saffron #f9a11b, clay #b8452a, indigo #23256b, midnight #14153f (text), night #0b0c24, rice #fff3dc. Quiet text: haze on light, dusk on dark. Status: leaf, alert.
+- **Surfaces:** every section picks `on-saffron` (openings), `on-rice` (shopping, reading), `on-clay` (cards, highlights), `on-indigo` (footer, panels) or `on-night` (scroll story, 3D) plus `bg-surface`. Inside, use only role colours: `text-fg text-soft text-mark bg-accent text-on-accent`.
+- Contrast: never rice, white or clay text on saffron; never clay on indigo or night.
+- Type: `font-display` = Anek (Latin and Hindi, 500-800), `font-sans` = Figtree (400-700). Sizes: `text-display headline title lead body caption`. Both have ₹. Hindi text needs `lang="hi"`.
+- Fonts are trimmed to 41 KB in total. After adding Hindi words run `cd scripts && npm run fonts`, or new letters fall back to a system font.
+- Shape: square corners, no border radius. `stepped` cuts two logo steps from the top right (`--notch` sets the size). It also clips borders and box-shadows: use `drop-shadow-lift` on a parent, and a dark shape behind for outlines.
+- Spacing: `px-gutter`, `py-section`, otherwise the Tailwind 4px scale.
+- Motion: eases `stride` (in), `push` (travel), `spring` (hover), `exit` (out); durations 0.15 / 0.3 / 0.6 / 1 / 1.6; staggers 0.02 / 0.06 / 0.1.
+- Signature transition: night rises in three columns like stairs while the shoe's light changes (`labs/system/DayNightShoe.jsx`, prototype for Phase 2; reduced motion must still show the night content there).
+- Buttons: `src/components/ui/Button.jsx` (`to`, `quiet`).
 
 ## Stack
 - Frontend: React 19.3, Vite, Tailwind 4, three, R3F, drei, postprocessing, GSAP, Lenis, Motion, Zustand, React Router. JavaScript, not TypeScript.
@@ -97,8 +109,7 @@ Data and server
 - [x] 0.3 Six logo concepts on /brand-lab (Climb chosen)
 - [x] 0.4 Two refinement rounds, page at /brand-lab/logo
 - [x] 0.5 Logo files, favicons, social image, animated logo, mark on the shoe's heel
-- [x] 0.6a /design-lab with three directions (waiting for the owner to choose)
-- [ ] 0.6b Write the chosen design system: tokens, final fonts, final accent in the logo files  ← NEXT
-- [ ] 0.7 Motion system
+- [x] 0.6 Three directions compared, design system chosen and written, logo files in final colours
+- [ ] 0.7 Motion system  ← NEXT
 - [ ] 0.8 /brand page
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
