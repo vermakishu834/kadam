@@ -1,15 +1,17 @@
-// The home page. The hero and the night story share one pinned screen and one scroll timeline, so
-// the shoe travels from day to night without a cut, and nothing can fight over its position.
+// The home page. The hero, the night story and the colours share one pinned screen and one scroll
+// timeline, so the shoe travels through all of them without a cut, and nothing can fight over its position.
 import { useRef, useState, useEffect } from 'react';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { glideTo } from '../../motion/scroll.js';
 import { showStage, stage, useStage } from '../../three/canvas/stage.js';
 import Footer from '../../components/layout/Footer.jsx';
 import Callouts from './Callouts.jsx';
+import Colours from './Colours.jsx';
 import Hero from './Hero.jsx';
 import Story from './Story.jsx';
 import StoryStills from './StoryStills.jsx';
 import { CLIMB, SUN, addClimb } from './climb.js';
+import { COLOURS, addColours } from './colours.js';
 import { STORY, addStory, readingTime } from './story.js';
 
 const PHONE = '(max-aspect-ratio: 1/1)';
@@ -34,7 +36,7 @@ export default function Home() {
   const reduced = useReducedMotion();
   const supported = useStage((s) => s.supported);
   const cinema = supported && !reduced; // otherwise the story is shown as pictures
-  const length = cinema ? CLIMB + STORY : CLIMB;
+  const length = cinema ? CLIMB + STORY + COLOURS : CLIMB;
 
   // Switch the 3D canvas on while the pinned screen is visible.
   useEffect(() => {
@@ -66,7 +68,10 @@ export default function Home() {
         });
         scroll.current = timeline.scrollTrigger;
         addClimb(timeline, root, options);
-        if (cinema) addStory(timeline, root, CLIMB, options);
+        if (cinema) {
+          const camera = addStory(timeline, root, CLIMB, options);
+          addColours(timeline, root, CLIMB + STORY, { ...options, camera });
+        }
         timeline.set({}, {}, length); // the same length as the page, so nothing drifts
       });
     },
@@ -87,10 +92,12 @@ export default function Home() {
           <div className="sticky -top-px h-[calc(100svh+2px)] overflow-hidden">
             <Hero landing={landing} sky={sky} />
             {cinema && <Story onStep={goToShot} />}
+            {cinema && <Colours />}
           </div>
           {cinema && <Callouts />}
         </div>
         {!cinema && <StoryStills />}
+        {!cinema && <Colours still />}
       </main>
       <Footer />
     </>

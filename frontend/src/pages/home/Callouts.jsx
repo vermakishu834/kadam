@@ -23,7 +23,8 @@ export default function Callouts() {
   }, [open]);
 
   useEffect(() => {
-    const items = [...root.current.querySelectorAll('.callout')].map((el) => ({
+    const layer = root.current; // kept, because the observer can still fire once after the page is gone
+    const items = [...layer.querySelectorAll('.callout')].map((el) => ({
       el,
       label: el.querySelector('button'),
       line: el.querySelector('path'),
@@ -34,11 +35,11 @@ export default function Callouts() {
     // Measured only when something changes size: reading sizes on every frame would be slow.
     let screen = { width: 0, height: 0, gutter: 0, layout: 'wide' };
     const measure = new ResizeObserver(() => {
-      const { clientWidth: width, clientHeight: height } = root.current;
+      const { clientWidth: width, clientHeight: height } = layer;
       screen = { width, height, gutter: clamp(width * 0.04, 24, 64), layout: width <= height ? 'phone' : 'wide' };
       items.forEach((item) => (item.width = item.label.offsetWidth));
     });
-    measure.observe(root.current);
+    measure.observe(layer);
     items.forEach(({ label }) => measure.observe(label));
 
     const spot = { x: 0, y: 0 };

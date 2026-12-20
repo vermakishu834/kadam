@@ -66,8 +66,8 @@ function Shoe() {
     t.y = damp(t.y, stage.pointer.x * 0.24 * stage.follow, 4, dt);
 
     const { width, height } = view(size);
-    group.current.position.set(x * width, (0.5 - ground + lift) * height + SOLE * scale, 0);
-    group.current.rotation.set(rx + t.x, ry + t.y, rz);
+    group.current.position.set(x * width, (0.5 - ground + lift + stage.hop) * height + SOLE * scale, 0);
+    group.current.rotation.set(rx + t.x, ry + t.y + stage.spin, rz);
     group.current.scale.setScalar(scale);
 
     // Tell the page where points of the shoe are on the screen, in this same frame.

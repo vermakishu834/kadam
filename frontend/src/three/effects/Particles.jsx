@@ -99,7 +99,8 @@ export function LandingDust() {
 
   useFrame(({ size, gl }, delta) => {
     const u = material.uniforms;
-    const { lift, x, ground, scale } = stage.shoe;
+    const { x, ground, scale } = stage.shoe;
+    const lift = stage.shoe.lift + stage.hop;
     const { width, height } = view(size);
     const dt = Math.min(delta, 0.1);
     for (const burst of u.uBurst.value) burst.z = Math.min(1, burst.z + dt / LIFETIME);

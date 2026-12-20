@@ -68,13 +68,14 @@ export function addStory(timeline, root, at, { layout, sky }) {
       .filter((callout) => callout.shot === shot)
       .forEach((callout, n) => {
         move(callout, { shown: 0 }, { shown: 1 }, 0.32, 'none', time + FLY - 0.08 + n * 0.1);
-        if (i < SHOTS.length - 1) move(callout, { shown: 1 }, { shown: 0 }, 0.2, 'none', time + FLY + STAY - 0.12);
+        move(callout, { shown: 1 }, { shown: 0 }, 0.2, 'none', time + FLY + STAY - 0.12);
       });
     from = { ...to, ...drift };
     time += FLY + STAY;
   });
   addSteps(timeline, root, at + FIRST);
   move(stage, { travel: 2 }, { travel: 6 }, time - at, 'none', at);
+  return from; // where the camera is now, for the next part
 }
 
 // The words of one shot. They come in with the movement of the picture, and leave with the next one.
@@ -104,7 +105,7 @@ function addWords(timeline, root, index, time) {
   move(giant, { ...rest, opacity: 1 }, { ...drifted, duration: STAY - 0.1 }, arrive + 0.1);
   move(words, percent(enter, 125), { ...rest, duration: 0.42, stagger: 0.06, ease: 'stride' }, arrive - 0.3);
   move(text, { ...offset(enter, 40), opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.35, ease: 'stride' }, arrive - 0.05);
-  if (!next) return; // the last words leave with the page
+  if (!next) return; // the last words are covered by the next scene
 
   const leave = arrive + STAY;
   move(words, rest, { ...percent(back(next), 125), duration: 0.26, stagger: 0.03, ease: 'exit' }, leave - 0.08);
