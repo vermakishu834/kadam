@@ -31,6 +31,8 @@ const files = {};
 for (const [name, shapes] of Object.entries({ horizontal, stacked, symbol: [symbol], wordmark })) {
   files[`${name}-black`] = svgFile(shapes, path(shapes, '#000000'));
   files[`${name}-white`] = svgFile(shapes, path(shapes, WHITE));
+  files[`${name}-midnight`] = svgFile(shapes, path(shapes, MIDNIGHT)); // for saffron
+  files[`${name}-rice`] = svgFile(shapes, path(shapes, RICE)); // for clay
   if (name === 'symbol' || name === 'wordmark') {
     files[`${name}-color`] = svgFile(shapes, path(shapes, CLAY));
     files[`${name}-color-on-dark`] = svgFile(shapes, path(shapes, SAFFRON));

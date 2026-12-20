@@ -24,6 +24,6 @@ const labs = import.meta.env.DEV
 const bare = import.meta.env.DEV ? [page('/lab/render', () => import('../pages/labs/RenderLab.jsx'))] : [];
 
 export const router = createBrowserRouter([
-  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Foundation /> }, ...labs] },
+  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Foundation /> }, page('/brand', () => import('../pages/brand/Brand.jsx')), ...labs] },
   ...bare,
 ]);

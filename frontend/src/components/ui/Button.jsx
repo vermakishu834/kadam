@@ -3,18 +3,19 @@ import { Link } from 'react-router';
 import { useMagnetic } from '../../motion/usePointerMotion.js';
 
 // The main button. It takes its colours from the surface it sits on (on-rice, on-night, ...).
+// `to` opens a page of this site; `href` is for files and other sites.
 // `quiet` is the second choice beside it: text with an underline that redraws itself.
 // Three layers, so nothing fights: GSAP pulls the outer one towards the pointer,
 // CSS lifts the middle one, and CSS rolls the label inside.
-export default function Button({ to, quiet, children, className = '', ...props }) {
+export default function Button({ to, href, quiet, children, className = '', ...props }) {
   const ref = useRef(null);
   useMagnetic(ref, 0.25);
-  const Tag = to ? Link : 'button';
+  const Tag = to ? Link : href ? 'a' : 'button';
 
   return (
     <Tag
       ref={ref}
-      {...(to ? { to } : { type: 'button' })}
+      {...(to ? { to } : href ? { href } : { type: 'button' })}
       {...props}
       className={`group inline-block cursor-pointer text-body font-bold disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >

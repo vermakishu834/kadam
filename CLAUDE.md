@@ -43,11 +43,12 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - **Chosen logo: Climb** (the owner asked Claude to choose). A K whose arm is a three-step staircase, plus a custom wordmark whose A's open into a small staircase.
 - Construction (`scripts/brand/logo.mjs`): symbol 100x100, stem 28, steps 24 across and 18 up; only two angles, 3:4 under the arm and 7:5 on the legs. Wordmark stroke 25.
 - Lockup: wordmark cap height is 64% of the symbol, its top sits on the symbol's first step (y = 36), gap = one step (24). Never re-space or re-align it.
-- `cd scripts && npm run logo` rewrites everything: `frontend/src/assets/brand/*.svg` (16 files), favicons, icons, `social.png`, `frontend/src/data/logo.json`. Never edit the outputs by hand.
-- Logo colours are read from `frontend/src/styles/index.css`. On light: clay mark, midnight letters. On dark: saffron mark, rice letters. On saffron: all midnight or indigo.
+- `cd scripts && npm run logo` rewrites everything: `frontend/src/assets/brand/*.svg` (24 files), favicons, icons, `social.png`, `frontend/src/data/logo.json`. Never edit the outputs by hand.
+- Logo colours are read from `frontend/src/styles/index.css`. On light: clay mark, midnight letters. On dark: saffron mark, rice letters. On saffron: all midnight (`-midnight` files). On clay: all rice (`-rice` files).
 - Favicons use a separate 16 x 16 drawing aligned to whole pixels.
 - In React: `<Logo drawing={logo.symbol} />` for still logos, `<AnimatedLogo onComplete />` for the 1.8 s intro (both in `src/components/brand/`).
 - Pages: `/brand-lab/logo` (chosen logo), `/brand-lab` (six concepts), development only.
+- `/brand` is the public brand guide (`src/pages/brand/`), one file per section.
 - Pages: `/design-lab` (three directions compared), `/design-lab/system` (the chosen system), development only.
 
 ## Design system: Kesar by day, night for the scroll story (the owner asked Claude to choose)
@@ -61,7 +62,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Spacing: `px-gutter`, `py-section`, otherwise the Tailwind 4px scale.
 - Motion: eases `stride` (in), `push` (travel), `spring` (hover), `exit` (out); durations 0.15 / 0.3 / 0.6 / 1 / 1.6; staggers 0.02 / 0.06 / 0.1.
 - Signature transition: night rises in three columns like stairs while the shoe's light changes (`labs/system/DayNightShoe.jsx`, prototype for Phase 2; reduced motion must still show the night content there).
-- Buttons: `src/components/ui/Button.jsx` (`to`, `quiet`).
+- Buttons: `src/components/ui/Button.jsx` (`to`, `href`, `quiet`). Every public page ends with `src/components/layout/Footer.jsx` (credits and demo notice); add new pages to its links.
 
 ## Motion system (test page: `/lab/motion`)
 - `src/app/Shell.jsx` wraps every page: smooth scroll, cursor, stair curtain. It keeps the old page until it is covered, then swaps; Back restores the scroll position. Pages set their own `<title>`.
@@ -70,6 +71,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Scroll: `src/motion/scroll.js` (`jumpTo`, `lockScroll`, `unlockScroll`, `scrollVelocity`). Put `data-lenis-prevent` on areas that use the wheel themselves (3D viewers, drawers).
 - Parts in `src/components/motion/`: `RevealText` (`by="chars|words|lines"`, `scrub`), `Marquee`, `CountUp`. Hooks: `useMagnetic`, `useTilt` (`data-float` on the child).
 - Cursor label: `data-cursor="View"`. Use a label only where it is true ("Drag" must be draggable).
+- With `invalidateOnRefresh`, do not use staggered `from()` later in a timeline: `gsap.set` the hidden start, then `to()`.
 - Never split Hindi into characters. Never use Tailwind class names such as `.block` as GSAP selectors.
 - `start: 'clamp(...)'` does not fire at the very top of a page; use clamp only for elements near the bottom.
 
@@ -121,5 +123,7 @@ Data and server
 - [x] 0.5 Logo files, favicons, social image, animated logo, mark on the shoe's heel
 - [x] 0.6 Three directions compared, design system chosen and written, logo files in final colours
 - [x] 0.7 Motion system: shell with smooth scroll, cursor and page transitions; RevealText, Marquee, CountUp (covers plan step 1.4)
-- [ ] 0.8 /brand page  ← NEXT
+- [x] 0.8 /brand page and site footer. Phase 0 finished, cost ₹0
+- [ ] 1.1 Hero: canvas and shoe, replaces Foundation.jsx  ← NEXT
+- [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
