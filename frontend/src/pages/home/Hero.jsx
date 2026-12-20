@@ -4,6 +4,7 @@ import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion
 import { enterDelay } from '../../motion/pageTransition.js';
 import { showStage, stage, useStage } from '../../three/canvas/stage.js';
 import Button from '../../components/ui/Button.jsx';
+import Sky from '../../components/effects/Sky.jsx';
 import Logo from '../../components/brand/Logo.jsx';
 import RevealText from '../../components/motion/RevealText.jsx';
 import logo from '../../data/logo.json';
@@ -19,9 +20,14 @@ const STAIRS = ['bg-rice', 'bg-clay', 'bg-indigo', 'bg-midnight'];
 // Where the shoe stands at the start. `ground` is the top of the clay stair: --top in the section.
 const START = { wide: { x: 0.205, ground: 0.64, scale: 1.12 }, phone: { x: 0.08, ground: 0.56, scale: 0.54 } };
 
+// The sun stands behind the shoe. It sinks behind the stairs while the shoe climbs.
+const SUN = { wide: { sunX: 0.7, sunY: 0.4, sunSize: 0.27 }, phone: { sunX: 0.6, sunY: 0.43, sunSize: 0.17 } };
+const SUNSET = 0.36; // how far it sinks, in screen heights
+
 export default function Hero() {
   const root = useRef(null);
   const landing = useRef(null);
+  const sky = useRef({ evening: 0, ...SUN.wide });
   const ready = useStage((s) => s.ready);
   const supported = useStage((s) => s.supported);
 
@@ -33,8 +39,9 @@ export default function Hero() {
 
   useGSAP(
     () => {
-      const start = window.matchMedia(PHONE).matches ? START.phone : START.wide;
-      Object.assign(stage.shoe, start, { rx: 0.05, ry: TURNS[0], rz: 0, lift: 0 });
+      const layout = window.matchMedia(PHONE).matches ? 'phone' : 'wide';
+      Object.assign(sky.current, { evening: 0, ...SUN[layout] });
+      Object.assign(stage.shoe, START[layout], { rx: 0.05, ry: TURNS[0], rz: 0, lift: 0 });
       Object.assign(stage.light, { env: 0.8, key: 2.6, rim: 0, fill: 0.6 });
       stage.scrolled = 0;
 
@@ -44,7 +51,10 @@ export default function Hero() {
 
       gsap.matchMedia().add({ full: FULL_MOTION, phone: PHONE }, ({ conditions }) => {
         if (!conditions.full) return;
+        const sun = conditions.phone ? SUN.phone : SUN.wide;
         Object.assign(stage.shoe, conditions.phone ? START.phone : START.wide);
+        Object.assign(sky.current, sun);
+        gsap.from(sky.current, { sunY: 1.3, duration: 1.6, delay: enterDelay() });
 
         gsap.from('.stair', { yPercent: 100, duration: 1.1, stagger: 0.1, delay: enterDelay() });
         gsap.from('.hero-ui', { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.1, delay: 0.7 + enterDelay() });
@@ -80,7 +90,12 @@ export default function Hero() {
           move({ rz: -0.12 }, { rz: 0 }, 0.16, 'sine.out', at + 0.64);
           move({ ry: TURNS[i] }, { ry: turn }, 0.8, 'push', at);
         });
-        climb.to('.hero-title', { yPercent: -18, duration: 2.1 }, 0).to({}, { duration: 0.15 });
+        // Evening: the sky deepens and the light on the shoe turns low and warm.
+        climb
+          .to('.hero-title', { yPercent: -18, duration: 2.1 }, 0)
+          .fromTo(sky.current, { evening: 0, sunY: sun.sunY }, { evening: 1, sunY: sun.sunY + SUNSET, duration: 2.1, immediateRender: false }, 0)
+          .fromTo(stage.light, { env: 0.8, key: 2.6, rim: 0 }, { env: 0.55, key: 1.9, rim: 5, duration: 2.1, immediateRender: false }, 0)
+          .to({}, { duration: 0.15 });
       });
     },
     { scope: root },
@@ -115,6 +130,7 @@ export default function Hero() {
       className="on-saffron relative h-[300svh] bg-surface [--rise:18svh] [--run:45vw] [--start:48vw] [--top:64svh] motion-reduce:h-svh portrait:[--rise:11svh] portrait:[--run:69vw] portrait:[--start:24vw] portrait:[--top:56svh]"
     >
       <div className="sticky top-0 h-svh overflow-hidden">
+        <Sky state={sky} />
         <div className="hero-title relative px-gutter pt-8 md:pt-10">
           <Link to="/" aria-label="KADAM, home" className="hero-ui relative inline-block">
             <Logo drawing={logo.horizontal} className="w-36 md:w-44" />
