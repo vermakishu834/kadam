@@ -7,7 +7,6 @@ uniform vec2 uView;      // size of the visible area, in world units
 uniform vec3 uPointer;   // x, y in world units, and strength
 uniform vec3 uShoe;      // x, y and size: specks are brightest around the shoe
 uniform float uTravel;   // how many stairs the shoe has climbed
-uniform float uScrolled; // how far the section has left the screen
 uniform float uPixel;    // device pixels per CSS pixel
 uniform float uAmount;   // 0 hides them all
 
@@ -22,7 +21,6 @@ void main() {
   float y = fract(aSeed.y - uTravel * mix(0.04, 0.12, depth) + uTime * mix(0.006, 0.02, aSeed.w));
   vec3 p = vec3((x - 0.5) * uView.x * far * 1.1, (y - 0.5) * uView.y * far * 1.1, mix(-2.0, 1.5, depth));
   p.x += sin(uTime * 0.5 + aSeed.w * 60.0) * 0.06;
-  p.y += uScrolled * uView.y;
 
   // Part around the pointer: the closer, the further it is pushed.
   vec2 away = p.xy - uPointer.xy;

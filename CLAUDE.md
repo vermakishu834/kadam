@@ -72,7 +72,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Scroll: `src/motion/scroll.js` (`jumpTo`, `lockScroll`, `unlockScroll`, `scrollVelocity`). Put `data-lenis-prevent` on areas that use the wheel themselves (3D viewers, drawers).
 - Parts in `src/components/motion/`: `RevealText` (`by="chars|words|lines"`, `scrub`), `Marquee`, `CountUp`. Hooks: `useMagnetic`, `useTilt` (`data-float` on the child).
 - Cursor label: `data-cursor="View"`. Use a label only where it is true ("Drag" must be draggable).
-- With `invalidateOnRefresh`, do not use staggered `from()` later in a timeline: `gsap.set` the hidden start, then `to()`.
+- With `invalidateOnRefresh`, do not use staggered `from()` or `fromTo()` later in a timeline: `gsap.set` the hidden start, then `to()`.
 - Never split Hindi into characters. Never use Tailwind class names such as `.block` as GSAP selectors.
 - `start: 'clamp(...)'` does not fire at the very top of a page; use clamp only for elements near the bottom.
 
@@ -94,6 +94,10 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
 - `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
+- Home page: hero and night story share one pinned screen and ONE scrubbed timeline, built in `src/pages/home/Home.jsx` from `climb.js` (day) and `story.js` (night). Every move is a `fromTo` with `immediateRender: false`. New story beats go into `story.js`, not into a second ScrollTrigger.
+- `CameraRig` in SceneCanvas reads `stage.camera`: turn, tilt, distance, roll, and x/y (slides the picture, no distortion). Shots and their words are in `src/pages/home/shots.js`, with `phone` values for narrow screens. The lamps and dust turn with the camera.
+- Place things with `view(size)` from stage.js, never with R3F's `viewport`: that one changes with the camera.
+- Without 3D or with reduced motion, `StoryStills.jsx` shows the shots as pictures (`public/story/*.webp`). Retake them if the shots or colours change.
 - `stage.shoe.ground` is where the sole stands, as a part of the screen height; match it to the CSS of the section. `stage.scrolled` moves the shoe away with a pinned section.
 - Tiers in `quality.js` (high, medium, low): guessed at the start, lowered by PerformanceMonitor. No WebGL or a crash: `supported` is false and the page must show a picture.
 - Colours of the three shoes: `src/data/colourways.js` (kesar, raat, aero).
@@ -105,7 +109,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - The first text ("One step becomes momentum.") is in both `index.html` and `Loader.jsx`: change both.
 - Full-screen scenes use `text-scene-display` and `text-scene-headline` (they also shrink with the screen height) and the `short:` variant (phone held sideways).
 - Call `measureFirst` (gsap.js) before animating many letters at once.
-- Lighthouse mobile on the home page, December 2026: 77-86, desktop 100. Measure again after each big section, always on the production build.
+- Lighthouse mobile on the home page, December 2026: 71-81 (varies between runs), desktop 100. Measure again after each big section, always on the production build.
 - The hero logo carries `data-home-logo`: the loader flies its logo there.
 - Hero headline: `HeroTitle.jsx` (layers lean, near, beat, rise, roll; one motion per layer) and `titleMotion.js` (jump, landing and word change, added to the hero's timelines).
 - With percentage offsets, also set `y: 0`, or GSAP can read the old offset back as pixels and add both.
@@ -153,6 +157,7 @@ Data and server
 - [x] 1.5 Kinetic headline: jumps and lands with the shoe, leans with speed, new word per stair (1.4 was done in 0.7)
 - [x] 1.6 Intro loader: saffron staircase tied to the real download, logo flies to the header
 - [x] 1.7 Mobile pass: Lighthouse mobile from 37 to about 80, first text in the HTML, sideways phones. Phase 1 finished, cost ₹0. Not yet tried on a real phone
-- [ ] 2.1 First step of Phase 2, see docs/PLAN.md section 10  ← NEXT
+- [x] 2.1 Night rises like stairs, then the camera flies through four shots (side, sole, heel, top)
+- [ ] 2.2 Words for each shot, pinned; then 2.3 callouts and morphs, see docs/PLAN.md section 10  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

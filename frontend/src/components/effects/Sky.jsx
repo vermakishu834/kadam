@@ -43,7 +43,7 @@ function whenLinked(gl, program, start) {
   return () => cancelAnimationFrame(frame);
 }
 
-// state: a ref to { evening, sunX, sunY, sunSize }. GSAP changes it, this component only reads it.
+// state: a ref to { evening, sunX, sunY, sunSize, hidden }. GSAP changes it, this component only reads it.
 export default function Sky({ state, className = '' }) {
   const root = useRef(null);
 
@@ -96,6 +96,7 @@ function startSky(holder, state) {
     };
 
     const tick = (_, ms) => {
+      if (state.current.hidden) return; // covered by the night
       const dt = Math.min(ms, 100) / 1000;
       time += dt;
       const k = 1 - Math.exp(-dt * 5);

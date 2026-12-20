@@ -10,11 +10,10 @@ import { LandingDust, Motes } from '../effects/Particles.jsx';
 import ShoeModel from '../shoe/ShoeModel.jsx';
 import StudioLight from '../StudioLight.jsx';
 import { TIERS, lowerTier } from './quality.js';
-import { stage, useStage } from './stage.js';
+import { CAMERA, LENS, SOLE, stage, useStage, view } from './stage.js';
 import { warmUp } from './warmUp.js';
 
 const { damp } = MathUtils;
-const SOLE = 0.51; // from the shoe's centre to the ground, before scaling
 
 // A browser can know WebGL and still refuse it. Then the page shows a picture instead.
 function createRenderer(defaults) {
@@ -24,6 +23,21 @@ function createRenderer(defaults) {
     useStage.setState({ supported: false }); // the shell removes this canvas
     return new Promise(() => {});
   }
+}
+
+// Flies around the middle of the world. Plain angles instead of positions, so a move between two
+// shots follows a curve around the shoe and never cuts through it.
+function CameraRig() {
+  useFrame(({ camera, size }) => {
+    const { turn, tilt, distance, x, y, roll } = stage.camera;
+    camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(distance);
+    camera.lookAt(0, 0, 0);
+    camera.rotateZ(roll);
+    // Slides the finished picture, like a shift lens: the shoe moves but keeps its shape. This is also
+    // how it leaves with a pinned section (stage.scrolled), whatever the angle of the camera.
+    camera.setViewOffset(size.width, size.height, -x * size.width, (y + stage.scrolled) * size.height, size.width, size.height);
+  });
+  return null;
 }
 
 function Shoe() {
@@ -42,15 +56,15 @@ function Shoe() {
     };
   }, [gl, scene, camera]);
 
-  useFrame(({ viewport }, delta) => {
+  useFrame(({ size }, delta) => {
     const { x, ground, lift, scale, rx, ry, rz } = stage.shoe;
     const t = turn.current;
     const dt = Math.min(delta, 0.1);
     t.x = damp(t.x, stage.pointer.y * 0.07 * stage.follow, 4, dt);
     t.y = damp(t.y, stage.pointer.x * 0.24 * stage.follow, 4, dt);
 
-    const height = viewport.height;
-    group.current.position.set(x * viewport.width, (0.5 - ground + lift + stage.scrolled) * height + SOLE * scale, 0);
+    const { width, height } = view(size);
+    group.current.position.set(x * width, (0.5 - ground + lift) * height + SOLE * scale, 0);
     group.current.rotation.set(rx + t.x, ry + t.y, rz);
     group.current.scale.setScalar(scale);
   });
@@ -63,11 +77,14 @@ function Shoe() {
 }
 
 function Lights() {
+  const rig = useRef(null);
   const key = useRef(null);
   const rim = useRef(null);
   const fill = useRef(null);
 
-  useFrame(({ scene }) => {
+  useFrame(({ scene, camera }) => {
+    // The lamps travel with the camera, so every shot gets its bright edge from behind.
+    rig.current.quaternion.copy(camera.quaternion);
     scene.environmentIntensity = stage.light.env;
     key.current.intensity = stage.light.key;
     rim.current.intensity = stage.light.rim;
@@ -77,9 +94,11 @@ function Lights() {
   return (
     <>
       <StudioLight />
-      <directionalLight ref={key} position={[2, 4, 4]} color="#fff1d8" />
-      <directionalLight ref={rim} position={[-4, 2.5, -3]} color="#f9a11b" />
-      <directionalLight ref={fill} position={[4, 1.5, -2]} color="#6f78ff" />
+      <group ref={rig}>
+        <directionalLight ref={key} position={[2, 4, 4]} color="#fff1d8" />
+        <directionalLight ref={rim} position={[-4, 2.5, -3]} color="#f9a11b" />
+        <directionalLight ref={fill} position={[4, 1.5, -2]} color="#6f78ff" />
+      </group>
     </>
   );
 }
@@ -137,9 +156,10 @@ export default function SceneCanvas() {
           frameloop={active && ready && tabVisible ? 'always' : 'never'}
           dpr={[1, TIERS[tier].dpr]}
           gl={createRenderer}
-          camera={{ position: [0, 0, 6], fov: 30 }}
+          camera={{ position: [0, 0, CAMERA.distance], fov: LENS }}
         >
           <PerformanceMonitor onDecline={() => useStage.setState({ tier: lowerTier(tier) })} />
+          <CameraRig />
           <Suspense fallback={null}>
             <Shoe />
             <Lights />

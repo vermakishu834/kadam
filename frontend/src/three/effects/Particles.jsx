@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, Color, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { REDUCED } from '../../motion/gsap.js';
-import { stage } from '../canvas/stage.js';
+import { CAMERA, stage, view } from '../canvas/stage.js';
 import blockFragment from '../shaders/block.frag.glsl?raw';
 import motesVertex from '../shaders/motes.vert.glsl?raw';
 import puffVertex from '../shaders/puff.vert.glsl?raw';
@@ -40,7 +40,6 @@ export function Motes({ count }) {
     uPointer: { value: new Vector3() },
     uShoe: { value: new Vector3() },
     uTravel: { value: 0 },
-    uScrolled: { value: 0 },
     uPixel: { value: 1 },
     uAmount: { value: 0 },
     uColor: { value: new Color(RICE) },
@@ -51,25 +50,30 @@ export function Motes({ count }) {
   const narrow = useThree(({ size }) => Math.min(1, size.width / size.height / 1.6));
   useEffect(() => geometry.setDrawRange(0, Math.round(Math.min(count, most) * narrow)), [geometry, count, most, narrow]);
 
-  useFrame(({ viewport, gl }, delta) => {
+  const points = useRef(null);
+
+  useFrame(({ size, camera, gl }, delta) => {
     const u = material.uniforms;
-    const { width, height } = viewport;
+    // The dust always fills the screen: it turns with the camera and grows when the camera is far.
+    points.current.quaternion.copy(camera.quaternion);
+    const { distance, x: shiftX, y: shiftY } = stage.camera;
+    const zoom = distance / CAMERA.distance;
+    const { width, height } = view(size);
     const { x, ground, scale } = stage.shoe;
     const p = stage.pointer;
     const k = 1 - Math.exp(-6 * Math.min(delta, 0.1));
     if (!still.current) u.uTime.value += Math.min(delta, 0.1);
-    u.uView.value.set(width, height);
-    u.uShoe.value.set(x * width, (0.62 - ground + stage.scrolled) * height, scale);
-    u.uPointer.value.x += ((p.x * width) / 2 - u.uPointer.value.x) * k;
-    u.uPointer.value.y += ((-p.y * height) / 2 - u.uPointer.value.y) * k;
+    u.uView.value.set(width * zoom * (1 + Math.abs(shiftX) * 2), height * zoom * (1 + Math.abs(shiftY) * 2));
+    u.uShoe.value.set(x * width, (0.62 - ground) * height, scale);
+    u.uPointer.value.x += ((p.x / 2 - shiftX) * width * zoom - u.uPointer.value.x) * k;
+    u.uPointer.value.y += ((-p.y / 2 - shiftY - stage.scrolled) * height * zoom - u.uPointer.value.y) * k;
     u.uPointer.value.z += (p.inside - u.uPointer.value.z) * k;
     u.uTravel.value = stage.travel;
-    u.uScrolled.value = stage.scrolled;
     u.uPixel.value = gl.getPixelRatio();
     u.uAmount.value = stage.dust;
   });
 
-  return <points geometry={geometry} material={material} frustumCulled={false} />;
+  return <points ref={points} geometry={geometry} material={material} frustumCulled={false} />;
 }
 
 const BURSTS = 3; // a new landing may start while older dust is still in the air
@@ -85,7 +89,6 @@ export function LandingDust() {
     () => ({
       uBurst: { value: Array.from({ length: BURSTS }, () => new Vector4(0, 0, 1, 0)) },
       uScale: { value: 1 },
-      uScrolled: { value: 0 },
       uPixel: { value: 1 },
       uColor: { value: new Color(RICE) },
       uGlow: { value: 1.1 },
@@ -93,9 +96,10 @@ export function LandingDust() {
     (g) => g.setAttribute('aBurst', new BufferAttribute(Float32Array.from({ length: BURSTS * SPECKS }, (_, i) => Math.floor(i / SPECKS)), 1)),
   );
 
-  useFrame(({ viewport, gl }, delta) => {
+  useFrame(({ size, gl }, delta) => {
     const u = material.uniforms;
     const { lift, x, ground, scale } = stage.shoe;
+    const { width, height } = view(size);
     const dt = Math.min(delta, 0.1);
     for (const burst of u.uBurst.value) burst.z = Math.min(1, burst.z + dt / LIFETIME);
 
@@ -103,12 +107,11 @@ export function LandingDust() {
     if (landed) {
       const speed = (last.current.lift - lift) / Math.max(dt, 0.008); // screen heights per second
       const strength = Math.min(1, 0.35 + speed * 0.4);
-      u.uBurst.value[last.current.next].set(x * viewport.width, (0.5 - ground) * viewport.height, 0.001, strength);
+      u.uBurst.value[last.current.next].set(x * width, (0.5 - ground) * height, 0.001, strength);
       last.current.next = (last.current.next + 1) % BURSTS;
     }
     last.current.lift = lift;
     u.uScale.value = scale;
-    u.uScrolled.value = stage.scrolled * viewport.height;
     u.uPixel.value = gl.getPixelRatio();
   });
 

@@ -7,6 +7,17 @@ import { create } from 'zustand';
 import { COLOURWAYS } from '../../data/colourways.js';
 import { hasWebGL, pickTier } from './quality.js';
 
+// The resting camera. Everything placed by screen position is measured with this one.
+export const CAMERA = { turn: 0, tilt: 0, distance: 6, x: 0, y: 0, roll: 0 };
+export const LENS = 30; // field of view, in degrees
+export const SOLE = 0.51; // from the shoe's centre to the ground, before scaling
+
+// The visible area around the shoe, in world units, for the resting camera.
+const VIEW_HEIGHT = 2 * CAMERA.distance * Math.tan((LENS * Math.PI) / 360);
+export const view = (size) => ({ width: (VIEW_HEIGHT * size.width) / size.height, height: VIEW_HEIGHT });
+// The value of `ground` that puts the middle of the shoe in the middle of the world.
+export const centred = (scale) => 0.5 + (SOLE * scale) / VIEW_HEIGHT;
+
 export const stage = {
   loaded: 0, // how much of the shoe has been downloaded, 0 to 1
   shoe: {
@@ -18,6 +29,7 @@ export const stage = {
     ry: 0,
     rz: 0,
   },
+  camera: { ...CAMERA }, // see pages/home/shots.js for the meaning of each number
   light: { env: 0.8, key: 2.6, rim: 0, fill: 0.6 },
   scrolled: 0, // how far the pinned section has left the screen, in screen heights
   follow: 1, // how much the shoe turns towards the pointer
