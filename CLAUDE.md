@@ -189,6 +189,12 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Sky colours are in `Sky.jsx`; indigo text must keep 4.5:1 on all ten (lowest now 5.2).
 - GSAP cannot animate x or y with `calc()` and CSS variables: use functions that measure.
 
+## Account pages (`src/pages/account/`, `/login`, `/signup`)
+- One page for both (`AuthPage.jsx`, `mode`), Operate mode, brief in `.impeccable/surfaces/frontend-src-pages-account.md`. The form is a staircase: each `.step` is indented by `--stair` (1, 2, 3 rem), and a clay marker (the logo's step) hops to the focused field and onto the button. Layers of a step: `.step` (indent, CSS) > `.step-rise` (entrance) > `.step-shake` (error).
+- Every server call goes through `src/lib/api.js` (`api(path, { method, body })`): CSRF header on changes, one refresh on 401, `ApiError` with `status`, `details`, `fields`. Never call `fetch('/api...')` directly.
+- `useAccount` (`src/stores/account.js`): `check()` asks `GET /api/auth/session` (always 200, `renew` says a refresh may help), `logIn`, `signUp`, `logOut`. `nextPath(search)` keeps `?next=` on this site.
+- Inputs get their focus ring from `input:focus-visible` in index.css (unlayered, so Tailwind's `focus-visible:outline-*` utilities cannot override the global ring).
+
 ## Backend (`backend/`, Phase 4)
 - Run: `cd backend && npm install && npm run dev` → http://localhost:4000 (`/health`). The site reaches it through the Vite proxy (`/api` in `frontend/vite.config.js`), like the Vercel rewrite later. Tests: `npm test` (node:test + supertest), must pass before every backend commit.
 - Settings: `backend/.env` (gitignored), dummies in `.env.example`, checked by zod in `src/config/env.js`. With `MONGODB_URI` empty, development starts a private one-member replica set on port 27027 with the installed MongoDB (`src/config/localDb.js`, data in `backend/.data/`, gitignored). Do not touch the owner's MongoDB Windows service (27017).
@@ -273,6 +279,7 @@ Data and server
 - [x] 4.5 Orders: demo checkout in one transaction, stock falls atomically, idempotency key, price copies, saved addresses, private orders, 55 tests
 - [x] 4.6 Saved designs and share links: save, rename, delete, public nanoid links that show only the design, limits, 62 tests
 - [x] 4.7 Security tests: the brief's nine attacks against the whole app, all fail safely; two leaks found and fixed; admin guard; 71 tests. Phase 4 finished, cost ₹0
-- [ ] 5.1 Login and signup pages  ← NEXT
+- [x] 5.1 Login and signup pages: staircase form with a hopping step marker, field errors, show password, logged-in view, API client with CSRF and refresh, session check without console errors, safe ?next=
+- [ ] 5.2 Bag page and guest bag merge  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

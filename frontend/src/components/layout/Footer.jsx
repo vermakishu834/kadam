@@ -17,6 +17,7 @@ const LINKS = [
   ['/customize', 'Make your own'],
   ['/lookbook', 'Lookbook'],
   ['/brand', 'The brand'],
+  ['/login', 'Log in'],
 ];
 
 // The letters of the name climb into place as the page ends, and hop when you point at them.
@@ -54,7 +55,7 @@ export default function Footer({ from = 'on-rice', shoe }) {
       <footer ref={root} className="on-indigo overflow-clip relative bg-surface px-gutter pt-16 md:pt-20">
         <div className="flex flex-col gap-12 md:flex-row md:justify-between">
           <nav aria-label="Footer">
-            <ul className="flex gap-8 md:flex-col md:gap-1">
+            <ul className="flex flex-wrap gap-x-8 md:flex-col md:gap-1">
               {LINKS.map(([to, label]) => (
                 <li key={to}>
                   <Button to={to} quiet>

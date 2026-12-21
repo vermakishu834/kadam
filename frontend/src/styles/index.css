@@ -181,6 +181,11 @@
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
+/* Fields have a frame of their own: the ring hugs it, in the surface's mark colour (clay on rice). */
+input:focus-visible {
+  outline-color: var(--mark, currentColor);
+  outline-offset: 2px;
+}
 
 /* A mask for words that rise from below. It leaves room for tails and Hindi vowel signs. */
 .title-window {

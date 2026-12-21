@@ -186,3 +186,16 @@ test('admin routes look missing to customers', () => {
   requireAdmin({ user: { role: 'admin' } }, null, (err) => (passed = err));
   assert.equal(passed, undefined);
 });
+
+test('the session check never fails: who is logged in, and whether a refresh can help', async () => {
+  const guest = (await request(app).get('/api/auth/session').expect(200)).body;
+  assert.deepEqual(guest, { user: null, renew: false });
+  const { agent, res } = await signedUp();
+  const me = (await agent.get('/api/auth/session').expect(200)).body;
+  assert.equal(me.user.name, 'Asha');
+  assert.equal(me.renew, false);
+  assert.equal(me.user.passwordHash, undefined);
+  // The access cookie has run out, but the refresh cookie is still there.
+  const onlyRefresh = await request(app).get('/api/auth/session').set('Cookie', `kadam_rt=${cookie(res, 'kadam_rt')}`).expect(200);
+  assert.deepEqual(onlyRefresh.body, { user: null, renew: true });
+});

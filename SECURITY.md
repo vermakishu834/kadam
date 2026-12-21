@@ -122,6 +122,15 @@ Demo checkout: no payment of any kind, nothing is delivered.
 | Every `/api/admin` address checks the login, then the role in the database; to anyone else it answers exactly like an unknown address | `routes/admin.js`, `middleware/auth.js` (`requireAdmin`, `nothingHere`) | 3. admin routes as a normal user |
 | Account answers carry no database id | `models/User.js` (`publicUser`) | 7. no answer contains a user id |
 
+## Step 5.1: login pages (`frontend/src/lib/api.js`, `stores/account.js`, `routes/auth.js`)
+
+| Protection | Where | Test |
+|---|---|---|
+| The browser never sees a token: the login stays in httpOnly cookies; the page asks `GET /api/auth/session` (read-only, always 200) who is logged in | `routes/auth.js`, `stores/account.js` | `auth.test.js`: the session check never fails |
+| Every change carries the CSRF token from `GET /api/auth/csrf`; a stale token is fetched again once | `frontend/src/lib/api.js` | browser check, step 5.1 |
+| After login, `?next=` accepts only a path on this site (`/shop`), never `//other.site` or a full address (no open redirect) | `frontend/src/stores/account.js` (`nextPath`) | browser check: `?next=//evil.example` goes to `/` |
+| A wrong password empties the password field; the answer never says whether the email exists | `pages/account/AuthPage.jsx`, `routes/auth.js` | `auth.test.js`; browser check |
+
 Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
 
 Run the tests: `cd backend && npm test`.

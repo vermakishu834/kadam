@@ -4,7 +4,7 @@ import { HttpError } from '../lib/errors.js';
 import { User, publicUser } from '../models/User.js';
 import { checkPassword, hashPassword } from '../services/passwords.js';
 import { validate } from '../middleware/validate.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, currentLogin } from '../middleware/auth.js';
 import { issueCsrf } from '../middleware/csrf.js';
 import { limit, byEmail, byUser } from '../middleware/rateLimits.js';
 import { changePasswordBody, loginBody, signupBody } from '../schemas/auth.js';
@@ -24,6 +24,14 @@ export function authRoutes({ sessions, cookies }) {
   };
 
   router.get('/csrf', validate(), (req, res) => res.json({ csrfToken: issueCsrf(req, res, cookies) }));
+
+  // "Who is logged in?", asked by the site on every visit. Always 200, so a visitor who is not logged
+  // in meets no error. renew: no valid access cookie, but a refresh cookie came along (its path is
+  // /api/auth), so POST /refresh may work. Reads only; changes nothing.
+  router.get('/session', validate(), async (req, res) => {
+    const login = await currentLogin(req, { sessions, cookies });
+    res.json({ user: login ? publicUser(login.user) : null, renew: !login && Boolean(req.cookies?.[cookies.refresh.name]) });
+  });
 
   router.post('/signup', limit({ minutes: 60, max: 10 }), validate({ body: signupBody }), async (req, res) => {
     const { name, email, password } = req.valid.body;
