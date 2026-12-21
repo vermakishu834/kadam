@@ -242,6 +242,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Designs (`/api/designs`: GET, `POST {slug, code, title}` (the same design again returns the saved one), `PATCH`/`DELETE /:id`) and the public `GET /api/share/:shareId` (nanoid 21; answers only slug, name, hindi, type, code: the browser turns the code into colours with `readDesign`). The code rule is `designCode` in `schemas/cart.js`, shared with the cart.
 - A POST without a CSRF token answers 403 before the login is checked; test 401 with a GET.
 - Admin: `routes/admin.js` guards all of `/api/admin` (authenticate + `requireAdmin`, which answers `nothingHere()`, the same 404 as an unknown address). Only `GET /stats` so far; Phase 6 adds the rest there.
+- Admin account: `cd backend && npm run create-admin` reads `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` from `.env` (`src/services/admin.js`). No default password; weak ones (`weaknesses()`) warn in development and are refused in production. Re-running promotes the account, changes its password and ends its logins. It never prints the password.
 - `test/security/attacks.test.js` holds the brief's nine attacks; keep it passing and add new attacks there. `SHOW_ERRORS=1 npm test` prints the server's errors behind a 500.
 - `JWT_SECRET` is required in production; empty in development means a new random one at each start (logins end on restart).
 - `npm install` blocks package install scripts (mongodb-memory-server's download is not needed).
@@ -316,6 +317,7 @@ Data and server
 - [x] 5.4 Size guide: saffron measuring tape with a slider and a typed length, the step mark springs to your UK size, chart with a sliding light, how to measure, fit per shoe type
 - [x] 5.5 Server warm-up: the site knocks on the sleeping free server when it opens, calls wait for it and retry when safe, a small climbing-steps notice while a visitor waits
 - [x] 5.6 Micro-motion: bag chip with rolling count and climbing steps, the chosen size leaps into the bag, busy buttons. Phase 5 finished, cost ₹0
-- [ ] 6.1 Create-admin script  ← NEXT
+- [x] 6.1 Create-admin script: admin from .env, weak passwords warned (refused in production), promotes and ends old logins, 78 tests
+- [ ] 6.2 Admin dashboard  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

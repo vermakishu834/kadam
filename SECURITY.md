@@ -152,3 +152,11 @@ Known trade-off: signup says when an email already has an account (there is no e
 | An order number that is not yours shows "Not found.", the same as one that does not exist | `pages/orders/Order.jsx`, `routes/orders.js` | attack 2; browser check |
 
 Run the tests: `cd backend && npm test`.
+
+## Admin account (step 6.1)
+
+| Protection | Attack it stops | Test |
+|---|---|---|
+| No admin signup and no default password: `npm run create-admin` reads the password from `.env` | Logging in with a known demo password, or signing up as admin | `test/admin.test.js`, attack 6 |
+| Weak admin passwords are refused in production and warned about in development | Guessing a short or obvious admin password | `test/admin.test.js` |
+| Re-running the script ends every login of that account | A stolen admin session outliving a password change | `test/admin.test.js` (promotion) |
