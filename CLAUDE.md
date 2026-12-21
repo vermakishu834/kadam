@@ -34,6 +34,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Measure speed in a headless browser: a minimised or covered test window draws only 1 frame per second, and someone may have zoomed or scrolled it.
 - Never deploy, sign up, create accounts or enter payment details. Ask before pushing to GitHub.
 - Wait for the owner's choice at: logo concepts, both logo refinement rounds, design direction, OWASP fixes, push.
+- Every NEW section or animation follows the owner's installed skills `impeccable` and `emil-design-eng` (load both before building). Product truth for them is in `PRODUCT.md` (audience: recruiters first, target role creative developer; WCAG 2.2 AA). Do NOT redesign the sections already built: that is planned for after the site is complete.
 
 ## Brand (brief approved)
 - Idea: KADAM turns one step into momentum. "Kadam" means "step" in Hindi.
