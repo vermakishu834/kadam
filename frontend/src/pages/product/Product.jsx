@@ -13,6 +13,7 @@ import { PRODUCTS, findProduct, picture, rupees } from '../../data/catalogue.js'
 import logo from '../../data/logo.json';
 import { MORNING, STAND } from '../../three/canvas/poses.js';
 import NextShoe from './NextShoe.jsx';
+import ArButton from './ArButton.jsx';
 import { FACING, PHONE, layoutNow, shoeBox } from './place.js';
 
 // The viewer comes with the 3D shoe, so its drag code downloads only then.
@@ -191,8 +192,9 @@ function ProductPage({ product }) {
             <div className="show-slide absolute top-[62svh] right-0 bottom-0 left-[8vw] landscape:top-[76svh] landscape:left-[42vw]">
               <div className={`show-block size-full ${BLOCK[surface]}`} />
             </div>
-            {/* Above the 3D canvas (z-10), so it covers the first frames of the 3D shoe. */}
-            <div ref={photo} className="absolute z-20">
+            {/* Above the 3D canvas (z-10), so it covers the first frames of the 3D shoe. It lets taps
+                through to the buttons it may overlap on tall phones. */}
+            <div ref={photo} className="pointer-events-none absolute z-20">
               <img data-shoe-picture src={picture(slug)} width="900" height="518" alt={`${name} shoe, side view`} className="size-full object-contain" />
             </div>
 
@@ -214,10 +216,11 @@ function ProductPage({ product }) {
               </h1>
               <p className="show-text max-w-[19rem] text-lead text-balance font-medium short:text-caption">{line}</p>
               <p className="show-text mt-4 font-display text-title font-extrabold short:mt-1">{rupees(price)}</p>
-              <div className="show-text mt-6 short:mt-2">
-                <Button onPointerEnter={reach} onFocus={reach} onClick={() => (reach(), setPanel(true))} aria-haspopup="dialog" className="short:text-caption">
+              <div data-above-drag className="show-text mt-6 flex flex-wrap items-center gap-x-8 gap-y-1 max-sm:gap-x-4 short:mt-2 short:gap-x-6">
+                <Button onPointerEnter={reach} onFocus={reach} onClick={() => (reach(), setPanel(true))} aria-haspopup="dialog" className="max-sm:text-caption short:text-caption">
                   Choose your size
                 </Button>
+                <ArButton slug={slug} name={name} />
               </div>
             </div>
 

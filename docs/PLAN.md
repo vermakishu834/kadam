@@ -50,7 +50,7 @@ Lace eyelets and stitching are too small to be useful separate options.
 
 | Problem | Decision |
 |---|---|
-| Newest `three` is 0.187, but `@google/model-viewer` 4.4 needs `^0.183.0` | Pin `three` to **0.183.2**. Fiber, drei and postprocessing all accept it |
+| Newest `three` is 0.187, but `@google/model-viewer` 4.4 needs `^0.183.0` | Pin `three` to **0.183.2**. Fiber, drei and postprocessing all accept it. (Step 3.7 ended up opening the phones' AR apps directly, without model-viewer; the pin stays.) |
 | `@react-three/fiber` 9.8 needs React `<19.4` | Pin React to **19.3.x** |
 | `express-mongo-sanitize` middleware assigns to `req.query`, which is read-only in Express 5, so it would throw | Keep the package but call its `has()` check ourselves and **reject** the request with 400. Rejecting is also safer than silently cleaning |
 | `sameSite=strict` cookies are **not sent** between `*.vercel.app` and `*.onrender.com`, because they are different sites. Login would fail in production | The browser only ever talks to the Vercel domain. `vercel.json` rewrites `/api/*` to Render, so cookies are first-party. The proxy allows 120 s, enough for a cold start |

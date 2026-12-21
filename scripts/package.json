@@ -8,6 +8,7 @@
     "model": "node model/build.mjs",
     "products": "node products/render.mjs",
     "fonts": "node fonts/build.mjs",
+    "ar": "node model/ar.mjs",
     "logo": "node brand/export-logo.mjs && node brand/export-files.mjs"
   },
   "dependencies": {

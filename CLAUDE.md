@@ -82,7 +82,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 ## Stack
 - Frontend: React 19.3, Vite, Tailwind 4, three, R3F, drei, postprocessing, GSAP, Lenis, Motion, Zustand, React Router. JavaScript, not TypeScript.
 - Backend (Phase 4): Express 5, Mongoose, zod, JWT, bcrypt, nanoid.
-- Pins that matter: `three` 0.183.2 (model-viewer needs ^0.183), React below 19.4 (R3F). Do not bump casually.
+- Pins that matter: `three` 0.183.2 (`warmUp.js` uses its private parts; model-viewer was planned for AR but is not used), React below 19.4 (R3F). Do not bump casually.
 
 ## 3D model
 - Source: Khronos "MaterialsVariantsShoe", 7,650 KB, 1 mesh, 1 material, 22,700 triangles.
@@ -91,6 +91,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - 9 regions, stored per vertex as `_REGION`: upper, accents, laces, tabs, lining, midsole, outsole, heel, eyelets.
 - Recolour with `<ShoeModel palette={...} />`; the shader is `src/three/shoe/regionMaterial.js` (detail texture x region colour).
 - Toe points to +x, outer side to +z. Check changes at `/lab/model`; transparent stills for product images come from `/lab/render?shoe=raat&pose=heel` (development only), taken by `npm run products` (see Catalogue).
+- AR files: `cd scripts && npm run ar` bakes each product's colours into the texture (AR apps cannot run our shader) and writes `frontend/public/models/ar/<slug>.glb` (about 1 MB, plain glTF: no meshopt, quantization or WebP) and `<slug>.usdz` (about 2.3 MB, made in Chrome at `/lab/ar` with three's USDZExporter, textures re-encoded as JPEG, every file 64-byte aligned). Run it after changing product colours. Check them at `/lab/ar?shoe=raat` (`&turn=-1.3` for the heel).
 - Credit in footer and README: "Shoe model © 2021 Shopify, CC BY 4.0, modified."
 - Footer: "Demo project for portfolio purposes. Not a real store. No real orders or payments."
 
@@ -123,6 +124,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Hotspots (`Hotspots.jsx`, `SPOTS`): a point and a normal in the shoe's space each. `stage.onPins(project)` gives the screen place; `project(point, out, normal)` also gives `out.facing` (1 faces the camera, below 0 behind), so markers fade out behind the shoe. A click opens a card, lights the region and turns the shoe to the spot's view through the viewer (the only owner of `stage.view`). On narrow screens the card waits on the block under the shoe.
 - Size panel (`SizePanel.jsx`): a native `<dialog>` opened with `showModal()` (keyboard stays inside, Escape closes). It is in the browser's top layer, above the 3D canvas, so its `backdrop-blur` frosts the shoe. Motion animates it (`motion/react`, `LazyMotion` + `domAnimation` + `m`; `domMax` and `layoutId` would add 16 KB). Its code loads on hover, focus or 4 s after the page opens. `stage.panel` (0 to 1, tweened in Product.jsx) moves the shoe left on wide screens and up on narrow ones. The first opening has one slow frame (the browser preparing the blur).
 - Guest bag: `src/stores/bag.js` (zustand `persist`, localStorage `kadam-bag`): slug, UK size, quantity, never a price. Phase 5 shows it.
+- AR (`ArButton.jsx`, "See it on your floor"): no model-viewer, the phones' own AR apps. iPhone/iPad: Quick Look opens `models/ar/<slug>.usdz` (a link with `rel="ar"` holding an img, `#allowsContentScaling=0` keeps the real size). Android: an `intent://arvr.google.com/scene-viewer/1.2` link with `models/ar/<slug>.glb`, `resizable=false`. Computers: a native `[popover]` (top layer, Escape and click outside close it) with a QR code drawn from `uqr` (loaded on hover); its motion is CSS (`.ar-pop`, `.ar-code` in index.css: grows from the button, the code climbs in like stairs). Other phones get a note. Every number in its text must be true (30 cm = the model's length).
+- On portrait screens the viewer's drag area starts under the buttons (`data-above-drag`, measured in Viewer.jsx), and the stand-in picture lets taps through: both are in front of the first pinned layer.
 - Lighthouse, December 2026: mobile 78-90 (single runs drop to about 62 when the 3D compile lands inside the test), desktop 100.
 
 ## 3D stage
@@ -212,6 +215,7 @@ Data and server
 - [x] 3.4 Viewer: drag with inertia, five views, zoom, dial, arrow keys, "Drag" cursor label
 - [x] 3.5 Hotspots: six markers stay on the turning shoe and hide behind it, cards with the part's colour, Escape, region light
 - [x] 3.6 Glass size panel: dialog, size mark that glides, stock hints, shake without a size, guest bag in the browser
-- [ ] 3.7 AR (`@google/model-viewer`, see PLAN)  ← NEXT
+- [x] 3.7 AR: "See it on your floor" opens Quick Look (iPhone) or Scene Viewer (Android) at real size with baked files; QR popover on computers. Not yet tried on a real phone
+- [ ] 3.8 Customizer (see PLAN)  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

@@ -1,7 +1,7 @@
 // The 360° viewer on a product page. A drag turns the shoe and it keeps turning after the release
 // (inertia). Buttons fly it to fixed views and zoom in or out; a small dial shows where it points.
 // It only adds to the shoe: everything here lives in `stage.view`, which nothing else moves.
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { Draggable } from '../../motion/drag.js';
 import { stage } from '../../three/canvas/stage.js';
@@ -35,6 +35,30 @@ export default function Viewer({ surface, section, colours }) {
   const [zoom, setZoom] = useState(0);
   const [chosen, setChosen] = useState(null);
   const [spot, setSpot] = useState(null); // the open marker on the shoe
+
+  // On tall screens the words above the shoe can reach lower than the drag area's top (long lines,
+  // small phones). The drag area then starts under their buttons, so those stay tappable.
+  // offsetTop ignores transforms, so the words leaving with the scroll change nothing.
+  useLayoutEffect(() => {
+    const el = area.current;
+    const words = document.querySelector('[data-above-drag]');
+    if (!el || !words) return undefined;
+    const fit = () => {
+      el.style.removeProperty('top');
+      if (window.innerWidth > window.innerHeight) return;
+      let bottom = words.offsetHeight;
+      for (let node = words; node && getComputedStyle(node).position !== 'sticky'; node = node.offsetParent) bottom += node.offsetTop;
+      el.style.top = `${Math.max(el.offsetTop, bottom + 8)}px`;
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(words);
+    window.addEventListener('resize', fit);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
 
   const { contextSafe } = useGSAP(
     () => {

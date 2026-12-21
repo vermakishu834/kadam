@@ -12,6 +12,7 @@ const page = (path, load) => ({
 const labs = import.meta.env.DEV
   ? [
       page('/lab/model', () => import('../pages/labs/ModelLab.jsx')),
+      page('/lab/ar', () => import('../pages/labs/ArLab.jsx')),
       page('/lab/products', () => import('../pages/labs/ProductLab.jsx')),
       page('/lab/motion', () => import('../pages/labs/MotionLab.jsx')),
       page('/design-lab/system', () => import('../pages/labs/SystemLab.jsx')),

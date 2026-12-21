@@ -243,3 +243,51 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 @media (prefers-reduced-motion: reduce) {
   .grain::before { animation: none; }
 }
+
+/* AR popover (product page, ArButton.jsx). It grows from its button (the script sets transform-origin),
+   leaves faster than it comes, then the QR code climbs in like a staircase: a three-step polygon
+   that grows from the bottom-left corner until it covers the whole code. */
+.ar-pop {
+  inset: auto;
+  margin: 0;
+  --from: -6px;
+  opacity: 0;
+  transform: translateY(var(--from)) scale(0.96);
+  transition:
+    opacity 0.15s var(--ease-exit),
+    transform 0.15s var(--ease-exit),
+    display 0.15s allow-discrete,
+    overlay 0.15s allow-discrete;
+}
+.ar-pop[data-above] {
+  --from: 6px;
+}
+.ar-pop:popover-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.22s;
+  transition-timing-function: var(--ease-stride);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(var(--from)) scale(0.96);
+  }
+}
+.ar-code {
+  clip-path: polygon(0% 100%, 0% 0%, 100% 0%, 100% -100%, 200% -100%, 200% -200%, 300% -200%, 300% 100%);
+  transition: clip-path 0.6s var(--ease-push) 0.06s;
+  @starting-style {
+    clip-path: polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-pop,
+  .ar-pop:popover-open {
+    transform: none;
+    @starting-style {
+      transform: none;
+    }
+  }
+  .ar-code {
+    transition: none;
+  }
+}
