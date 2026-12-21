@@ -1,0 +1,20 @@
+// A visitor's account. Only publicUser() leaves the server: never the hash, status or internals.
+import mongoose from 'mongoose';
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 60 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
+    // select: false: a query must ask for it by name (.select('+passwordHash')), so it cannot leak by accident.
+    passwordHash: { type: String, required: true, select: false },
+    // Set only by the server: signup always makes a customer, admins come from a script (Phase 6).
+    role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
+    status: { type: String, enum: ['active', 'suspended'], default: 'active' },
+    passwordChangedAt: { type: Date },
+  },
+  { timestamps: true, strict: 'throw' },
+);
+
+export const User = mongoose.models.User ?? mongoose.model('User', userSchema);
+
+export const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt });

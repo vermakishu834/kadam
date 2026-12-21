@@ -9,7 +9,7 @@ import { createApp } from '../src/app.js';
 const quiet = { error: () => {} };
 const make = ({ up = true, production = false, routes } = {}) =>
   createApp({
-    env: readEnv({ NODE_ENV: production ? 'production' : 'test', MONGODB_URI: 'mongodb://x', FRONTEND_ORIGIN: production ? 'https://kadam.example' : 'http://localhost:5173' }),
+    env: readEnv({ NODE_ENV: production ? 'production' : 'test', MONGODB_URI: 'mongodb://x', JWT_SECRET: 'k'.repeat(48), FRONTEND_ORIGIN: production ? 'https://kadam.example' : 'http://localhost:5173' }),
     dbReady: () => up,
     log: quiet,
     routes,

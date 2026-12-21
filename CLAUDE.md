@@ -197,6 +197,9 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Mongoose `sanitizeFilter` is on: our own operators need `mongoose.trusted({ $gte: n })`, or the query is refused (fails safe).
 - Throw `HttpError(status, message)` for answers the visitor may see; anything else becomes a plain 500. Never log request bodies.
 - `SECURITY.md` lists each protection with its test; add a row with every security change.
+- Logins (`routes/auth.js`): the browser first gets `GET /api/auth/csrf` and sends its `csrfToken` as `X-CSRF-Token` on every POST/PUT/PATCH/DELETE. Cookies: `kadam_at` (JWT, 15 min), `kadam_rt` (refresh, path `/api/auth`, rotates), `kadam_csrf`; `__Host-`/`__Secure-` names in production. On 401 the client calls `POST /api/auth/refresh` once (409 = another tab already did: retry).
+- Protected routes use `authenticate({ sessions, cookies })` and read `req.user` (loaded from the database each time); admin routes add `requireAdmin` (404 for others). Rate limits per route come from `limit`, `byEmail`, `byUser` and are created inside the router, so every app has its own counters.
+- `JWT_SECRET` is required in production; empty in development means a new random one at each start (logins end on restart).
 - `npm install` blocks package install scripts (mongodb-memory-server's download is not needed).
 
 ## Security rules
@@ -257,6 +260,7 @@ Data and server
 - [x] 3.8 Customizer "Split seam": drag a seam across the live shoe to compare yours with the original, 16 colours, click a part on the shoe, share link, bag with design; size panel text per type
 - [x] 3.9 Lookbook: one day in four looks that travel sideways (pinned, scrubbed, draggable), stepped seams, giant Hindi words, pictures rendered from our own shoes. Phase 3 finished, cost ₹0
 - [x] 4.1 Backend server and hardening: Express 5, env checks, helmet, CORS, rate limit, operator and size checks, strict validation, safe errors, local replica set for transactions, 13 tests, SECURITY.md
-- [ ] 4.2 Auth and CSRF  ← NEXT
+- [x] 4.2 Accounts: signup, login, rotating refresh with reuse detection, logout, password change, /api/me, CSRF, rate limits by IP and email, 27 tests
+- [ ] 4.3 Products API  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

@@ -1,5 +1,6 @@
 // Every setting the server reads from the environment, checked once at start.
 // A wrong or missing value stops the server with the setting's name (never its value).
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 
 // An empty line in .env (`MONGODB_URI=`) means "not set".
@@ -16,16 +17,23 @@ const schema = z
     // How many proxies stand in front of the server. Wrong values let anyone fake their IP address
     // (and so dodge rate limits): 0 locally, set at deployment after checking the real headers.
     TRUST_PROXY: z.coerce.number().int().min(0).max(3).default(0),
+    // Signs the 15-minute login tokens. Long and random; never the example value.
+    JWT_SECRET: optional(z.string().min(32, 'must be at least 32 characters').refine((value) => !/change|example|secret/i.test(value), 'is still an example value')),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
+    if (!env.JWT_SECRET) ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'is required in production' });
     if (!env.MONGODB_URI) ctx.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'is required in production' });
     if (!env.FRONTEND_ORIGIN.startsWith('https://')) ctx.addIssue({ code: 'custom', path: ['FRONTEND_ORIGIN'], message: 'must use https in production' });
   });
 
 export function readEnv(source = process.env) {
   const result = schema.safeParse(source);
-  if (result.success) return Object.freeze(result.data);
+  if (result.success) {
+    // Outside production a missing secret is made up at start: logins then last until the next restart.
+    const secret = result.data.JWT_SECRET ?? randomBytes(48).toString('base64url');
+    return Object.freeze({ ...result.data, JWT_SECRET: secret });
+  }
   const problems = result.error.issues.map(({ path, message }) => `  ${path.join('.')}: ${message}`).join('\n');
   throw new Error(`The server settings are wrong:\n${problems}\nSee backend/.env.example.`);
 }

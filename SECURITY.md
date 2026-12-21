@@ -21,4 +21,24 @@ This file lists what protects the API and the test that proves each point. Phase
 | Timeouts for slow clients, clean stop on SIGTERM | `server.js` | (manual) |
 | Database always `kadam`; transactions available for stock | `config/db.js`, `config/localDb.js` | a transaction takes the last pair only once |
 
+## Step 4.2: accounts and logins (`routes/auth.js`, `services/sessions.js`)
+
+| Protection | Where | Test (`backend/test/auth.test.js`) |
+|---|---|---|
+| Passwords hashed with bcrypt cost 12; 8 characters minimum, 72 bytes maximum (bcrypt ignores the rest), common ones refused | `services/passwords.js`, `schemas/auth.js` | password rules |
+| Signup cannot set role, status or any other field (strict schema); every account starts as an active customer | `schemas/auth.js`, `models/User.js` | nobody can sign up as an admin |
+| Answers never contain the password hash or tokens (`publicUser`, hash is `select: false`) | `models/User.js` | signup returns no secrets |
+| Unique email, also under two signups at the same moment | `models/User.js`, `middleware/errors.js` | the same email cannot sign up twice |
+| Same answer and about the same time for an unknown email and a wrong password | `services/passwords.js` | a wrong email and a wrong password |
+| Login cookies: httpOnly, SameSite=Strict, Secure and `__Host-`/`__Secure-` names in production; refresh cookie only sent to `/api/auth` | `config/auth.js` | signup sets safe cookies |
+| Access token: JWT, 15 minutes, HS256 only, our issuer and audience | `services/sessions.js` | forged access tokens are refused |
+| Refresh token: random, 7 days, stored as a SHA-256 hash, works once; reuse after 10 seconds ends the whole login family | `services/sessions.js` | refresh hands out a new token |
+| Every request checks the user and the login in the database: logout, password change and suspension work at once | `middleware/auth.js` | logout ends the login at once; a suspended account stops working |
+| Changing the password needs the current one and ends every other login | `routes/auth.js` | changing the password logs out every other device |
+| CSRF: every change needs the `X-CSRF-Token` header equal to our httpOnly cookie (constant-time compare) | `middleware/csrf.js` | changes need the CSRF token |
+| Rate limits: signup 10 per hour per IP, login 30 per 15 min per IP and 8 failures per 15 min per email, refresh 60, password change 6 per account | `routes/auth.js`, `middleware/rateLimits.js` | guessing one account is limited |
+| User id only from the token; admin role read from the database; admin routes answer 404 to others | `middleware/auth.js` | admin routes look missing to customers |
+
+Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
+
 Run the tests: `cd backend && npm test`.

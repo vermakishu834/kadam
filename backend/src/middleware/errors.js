@@ -19,7 +19,8 @@ export const handleErrors = ({ production, log = console }) =>
   // eslint-disable-next-line no-unused-vars
   function errorHandler(err, req, res, next) {
     if (res.headersSent) return next(err);
-    const known = BODY_ERRORS[err.type];
+    // Two requests raced to create the same unique thing (an email, an order number).
+    const known = BODY_ERRORS[err.type] ?? (err.code === 11000 ? [409, 'That already exists.'] : undefined);
     const status = known?.[0] ?? (err instanceof HttpError ? err.status : 500);
     const body = { error: known?.[1] ?? (err instanceof HttpError ? err.message : 'Something went wrong on our side.'), requestId: req.id };
     if (err instanceof HttpError && err.details) body.details = err.details;

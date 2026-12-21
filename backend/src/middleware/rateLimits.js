@@ -5,7 +5,7 @@ import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 
 const TOO_MANY = { error: 'Too many requests. Wait a few minutes and try again.' };
 
-export const limit = ({ minutes, max, key }) =>
+export const limit = ({ minutes, max, key, ...more }) =>
   rateLimit({
     windowMs: minutes * 60_000,
     limit: max,
@@ -14,7 +14,22 @@ export const limit = ({ minutes, max, key }) =>
     message: TOO_MANY,
     // IPv6 addresses are grouped by network (/56), or one person could use millions of addresses.
     keyGenerator: key ?? ((req) => ipKeyGenerator(req.ip)),
+    ...more,
   });
 
 // Everything together, per address: generous for people, a wall for scripts.
-export const everyRequest = limit({ minutes: 15, max: 600 });
+// A function, so every app (and every test) gets its own counters.
+export const everyRequest = () => limit({ minutes: 15, max: 600 });
+
+// Per account, counting failed attempts only (answers of 400 and above). The email is read before
+// validation, so it is cut to a sane length here.
+export const byEmail = ({ minutes, max }) =>
+  limit({
+    minutes,
+    max,
+    skipSuccessfulRequests: true,
+    key: (req) => `email:${typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 254) : '-'}`,
+  });
+
+// Per logged-in account (after authenticate).
+export const byUser = ({ minutes, max }) => limit({ minutes, max, key: (req) => `user:${req.user.id}` });
