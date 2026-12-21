@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
     status: { type: String, enum: ['active', 'suspended'], default: 'active' },
     passwordChangedAt: { type: Date },
+    wishlist: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }], default: [] },
   },
   { timestamps: true, strict: 'throw' },
 );

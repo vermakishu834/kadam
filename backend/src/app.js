@@ -9,6 +9,8 @@ import { checkCsrf } from './middleware/csrf.js';
 import { authRoutes } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
 import { productRoutes } from './routes/products.js';
+import { cartRoutes } from './routes/cart.js';
+import { wishlistRoutes } from './routes/wishlist.js';
 import { crossOrigin, headers, noStore, rejectOperators, requestId } from './middleware/security.js';
 import { everyRequest } from './middleware/rateLimits.js';
 import { handleErrors, unknownRoute } from './middleware/errors.js';
@@ -33,6 +35,8 @@ export function createApp({ env, dbReady, log = console, routes = [] }) {
   app.use('/api/auth', authRoutes({ sessions, cookies }));
   app.use('/api/me', meRoutes({ sessions, cookies }));
   app.use('/api/products', productRoutes());
+  app.use('/api/cart', cartRoutes({ sessions, cookies }));
+  app.use('/api/wishlist', wishlistRoutes({ sessions, cookies }));
   for (const router of routes) app.use(router);
 
   app.use(unknownRoute);

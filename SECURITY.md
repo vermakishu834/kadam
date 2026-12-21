@@ -50,6 +50,17 @@ This file lists what protects the API and the test that proves each point. Phase
 | The catalogue is checked like an admin form before it is written (parts per type, whole rupees, no extra fields) | `schemas/product.js`, `services/catalogue.js` | a broken catalogue entry is refused |
 | Prices live only in the database; carts and orders will look them up again | `models/Product.js` | (step 4.4 and 4.5) |
 
+## Step 4.4: cart and wishlist (`routes/cart.js`, `routes/wishlist.js`, `services/cart.js`)
+
+| Protection | Where | Test (`backend/test/cart.test.js`) |
+|---|---|---|
+| Login and CSRF token required; the cart and wishlist are always the caller's, with no user id in any address or body | `routes/cart.js`, `routes/wishlist.js` | the cart needs a login; each visitor only ever sees their own cart |
+| No price, total or stock is accepted; prices are looked up every time the cart is read, totals worked out on the server | `models/Cart.js`, `services/cart.js` | prices and totals come from the database |
+| Every line checked against the product: on sale, size exists, stock, 1 to 10 pairs, design code fits the shoe | `services/cart.js`, `schemas/cart.js` | stock, sizes and limits; a design must fit the shoe |
+| At most 20 lines per cart and 100 shoes per wishlist (the wishlist check and the add are one atomic step) | `services/cart.js`, `routes/wishlist.js` | the guest bag merges at login |
+| Two tabs saving at once: the second gets a clear 409 instead of silently undoing the first (optimistic concurrency) | `models/Cart.js` | (by design) |
+| Writes limited to 150 per 15 minutes per account | `routes/cart.js`, `routes/wishlist.js` | (shared limiter, tested in 4.2) |
+
 Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
 
 Run the tests: `cd backend && npm test`.
