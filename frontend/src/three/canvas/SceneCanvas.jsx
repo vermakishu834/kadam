@@ -67,7 +67,9 @@ function Shoe() {
   const point = useRef(new Vector3());
 
   useFrame(({ size, camera }, delta) => {
-    const { x, ground, lift, scale, rx, ry, rz } = stage.shoe;
+    const { x, ground, lift, rx, ry, rz } = stage.shoe;
+    const { turn: spun, tilt, zoom } = stage.view;
+    const scale = stage.shoe.scale * zoom; // zoom grows the shoe from its sole, so it stays on its block
     const t = turn.current;
     const dt = Math.min(delta, 0.1);
     t.x = damp(t.x, stage.pointer.y * 0.07 * stage.follow, 4, dt);
@@ -75,7 +77,7 @@ function Shoe() {
 
     const { width, height } = view(size);
     group.current.position.set(x * width, (0.5 - ground + lift + stage.hop) * height + SOLE * scale, 0);
-    group.current.rotation.set(rx + t.x, ry + t.y + stage.spin, rz);
+    group.current.rotation.set(rx + t.x + tilt, ry + t.y + stage.spin + spun, rz);
     group.current.scale.setScalar(scale);
 
     // Tell the page where points of the shoe are on the screen, in this same frame.

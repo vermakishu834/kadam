@@ -116,6 +116,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - The product's colours go to `useStage.guest` with `dressShoe()`, never to `colourway`: that is the visitor's choice on the home page.
 - Pages that use the stage switch it on and off in a layout effect. With `useEffect` the old page would switch it off after the new page switched it on.
 - On a direct visit the 3D scene starts loading after 1.2 s (`prepareStage`), behind the picture. The shop starts it when a pointer touches a card.
+- Viewer (`Viewer.jsx`, loaded with the 3D shoe): GSAP Draggable + InertiaPlugin from `src/motion/drag.js` (only this page downloads them) move an invisible element; its position becomes `stage.view` (turn, tilt, zoom), which SceneCanvas adds to the shoe last. Nothing else may move `stage.view`; pages reset it when they take over the stage.
+- Phones drag sideways only, so a vertical swipe still scrolls. Five views (Side, Toe, Heel, Top, Sole) take the short way round. Zoom grows the shoe from its sole and goes back to 1 when the close-up starts. The drag area is a `role="slider"` with arrow keys.
 - Lighthouse, December 2026: mobile 78-90, desktop 100.
 
 ## 3D stage
@@ -202,6 +204,7 @@ Data and server
 - [x] 3.1 Catalogue of eight shoes, product pictures taken by a script
 - [x] 3.2 Shop page: stair grid, filter with Flip, ripple between two pictures
 - [x] 3.3 Cards open into their page and close again; full turn, scroll zoom, description word by word, next shoe
-- [ ] 3.4 Viewer controls: drag to turn with momentum, zoom, view presets, "Drag" cursor label  ← NEXT
+- [x] 3.4 Viewer: drag with inertia, five views, zoom, dial, arrow keys, "Drag" cursor label
+- [ ] 3.5 Hotspots on the product page's shoe  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

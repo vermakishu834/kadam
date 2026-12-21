@@ -40,6 +40,7 @@ export const stage = {
   onPins: null, // called after every frame with a function that finds shoe points on the screen
   spin: 0, // a full turn after a click, added to shoe.ry, which belongs to the scroll timeline
   hop: 0, // the same for shoe.lift
+  view: { turn: 0, tilt: 0, zoom: 1 }, // the 360° viewer on product pages, added to the shoe on top of everything
   scrolled: 0, // how far the pinned section has left the screen, in screen heights
   follow: 1, // how much the shoe turns towards the pointer
   travel: 0, // stairs climbed so far: the dust slides past with it

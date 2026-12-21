@@ -1,7 +1,7 @@
 // The page of one shoe. It opens out of its card in the shop (app/cardFlight.js). A picture holds the
 // place of the 3D shoe until that is ready; then the real one takes over with a full turn.
 // Scrolling moves the camera close to the fabric while the description lights up word by word.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { gsap, useGSAP, ScrollTrigger, SplitText, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { enterDelay, transition } from '../../motion/pageTransition.js';
@@ -13,10 +13,12 @@ import { PRODUCTS, findProduct, picture, rupees } from '../../data/catalogue.js'
 import logo from '../../data/logo.json';
 import { MORNING, STAND } from '../../three/canvas/poses.js';
 import NextShoe from './NextShoe.jsx';
-import { PHONE, layoutNow, shoeBox } from './place.js';
+import { FACING, PHONE, layoutNow, shoeBox } from './place.js';
+
+// The viewer comes with the 3D shoe, so its drag code downloads only then.
+const Viewer = lazy(() => import('./Viewer.jsx'));
 
 const BLOCK = { 'on-saffron': 'bg-clay', 'on-clay': 'bg-rice', 'on-indigo': 'bg-saffron', 'on-night': 'bg-indigo' };
-const FACING = -0.42; // how far the shoe turns to the visitor when it rests
 // Close to the fabric, while the description is read.
 const CLOSE = {
   wide: { ...CAMERA, turn: 0.42, tilt: 0.2, distance: 3.5, x: 0.2 },
@@ -55,6 +57,7 @@ function ProductPage({ product }) {
     Object.assign(stage.camera, CAMERA);
     Object.assign(stage.light, MORNING, { seek: 0 });
     Object.assign(stage.shoe, STAND[layoutNow()], { rx: 0, ry: 0, rz: 0, lift: 0 });
+    Object.assign(stage.view, { turn: 0, tilt: 0, zoom: 1 });
     stage.letters.on = 0;
     useStage.setState({ active: true });
     // Straight to this address: first the words and the picture, then the heavy 3D scene.
@@ -64,6 +67,8 @@ function ProductPage({ product }) {
       useStage.setState({ active: false });
       dressShoe(null);
       Object.assign(stage, { spin: 0, hop: 0, follow: 1 });
+      gsap.killTweensOf(stage.view);
+      Object.assign(stage.view, { turn: 0, tilt: 0, zoom: 1 });
     };
   }, [regionColours]);
 
@@ -166,6 +171,12 @@ function ProductPage({ product }) {
             <div ref={photo} className="absolute z-20">
               <img data-shoe-picture src={picture(slug)} width="900" height="518" alt={`${name} shoe, side view`} className="size-full object-contain" />
             </div>
+
+            {supported && ready && (
+              <Suspense fallback={null}>
+                <Viewer surface={surface} section={root} />
+              </Suspense>
+            )}
 
             <header className="relative flex items-center justify-between px-gutter pt-8 md:pt-10 short:pt-4">
               <Link to="/" aria-label="KADAM, home" className="inline-block">

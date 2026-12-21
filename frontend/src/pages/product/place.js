@@ -3,6 +3,7 @@
 import { CAMERA, view } from '../../three/canvas/stage.js';
 import { STAND } from '../../three/canvas/poses.js';
 
+export const FACING = -0.42; // how far the shoe turns to the visitor when it rests
 export const PHONE = '(max-aspect-ratio: 1/1)';
 export const layoutNow = () => (window.matchMedia(PHONE).matches ? 'phone' : 'wide');
 
