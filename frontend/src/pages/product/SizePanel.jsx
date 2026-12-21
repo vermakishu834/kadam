@@ -105,7 +105,12 @@ function Sheet({ product, design = null, onClose }) {
             </m.div>
 
             <m.fieldset variants={item} className="mt-8">
-              <legend className="text-caption font-semibold">Size, UK</legend>
+              <legend className="flex w-full items-baseline justify-between gap-4 text-caption font-semibold">
+                Size, UK
+                <Link to="/size-guide" onClick={onClose} className="font-bold underline underline-offset-4 hover:text-mark">
+                  Find your size
+                </Link>
+              </legend>
               {/* A shake says "pick one first". The key restarts it on every try. */}
               <m.div key={warn} animate={warn ? { x: [0, -10, 9, -6, 4, 0] } : {}} transition={{ duration: 0.45 }} className="relative mt-3 grid grid-cols-7">
                 {/* One mark for all sizes: it glides to the chosen one, a seventh of the row per size. */}

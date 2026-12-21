@@ -208,6 +208,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `/checkout`: saved addresses as radio tiles (Forget = DELETE), or a new address (`AddressForm.jsx`, rules repeated from `schemas/order.js`, rows indented by `--stair`) with "Save this address" (saved after the order, at most 5). One `Idempotency-Key` per attempt from `crypto.getRandomValues` (`randomUUID` is missing on plain-http phone tests); a refused order (4xx) gets a new key, a network failure keeps it so a retry returns the same order.
 - After success checkout stays as it is (`phase: 'done'`) while the curtain covers it; the order page empties the bag store when it opens with `state.placed`.
 - `/orders` (10 per page, `?page=`), `/orders/:orderNo` (unknown or someone else's number: "Not found."). `state.placed` shows the saffron confirmation, the number climbs in letter by letter.
+## Size guide (`src/pages/size/`, `/size-guide`)
+- Chart in `src/data/sizes.js` (UK 5 to 11, EU, US, longest foot in cm; a common chart with one third of an inch per size, said so on the page). `sizeFor(cm)` gives the smallest size the foot fits (between two, the larger), null outside UK 5 to 11.
+- Saffron tape: a native range input over the ruler (keyboard and screen readers for free; the ticks sit inset by half its thumb so centimetres line up), a typed length (comma or point, 15 to 40 cm counts). The midnight step mark springs to the size's step (GSAP `x`/`y`, ease `spring`), the chart's light slides to its row (`y`, not a background change). Ticks draw themselves on entrance; the tape strip under the opening runs past with the scroll.
+- Linked from the footer and the size panel ("Find your size", which closes the panel first: a dialog sits above the page curtain).
+
 - `StatusStairs` (`components/shop/`): four stairs placed > packed > shipped > delivered, clay up to the status, the logo's step mark on the current stair hops to the one under the pointer; `small` for list rows. `statusWord`, `placedDay` live there too. `DesignParts` lists a design's changed parts (bag and orders).
 
 ## Backend (`backend/`, Phase 4)
@@ -297,6 +302,7 @@ Data and server
 - [x] 5.1 Login and signup pages: staircase form with a hopping step marker, field errors, show password, logged-in view, API client with CSRF and refresh, session check without console errors, safe ?next=
 - [x] 5.2 Bag page: guest bag priced by the server, account bag with merge at login, stepper, remove with undo (Flip), sliding digits, floating total on phones
 - [x] 5.3 Checkout (saved or new address, idempotent demo order, saffron fill while placing) and orders pages (list, order with status staircase, confirmation)
-- [ ] 5.4 Size guide  ← NEXT
+- [x] 5.4 Size guide: saffron measuring tape with a slider and a typed length, the step mark springs to your UK size, chart with a sliding light, how to measure, fit per shoe type
+- [ ] 5.5 Server warm-up  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
