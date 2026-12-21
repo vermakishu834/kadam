@@ -146,6 +146,14 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `fitPose` (place.js) sizes the shoe between the names and the dock; `shoeBox(type, pose)` places its picture.
 - Size panel text per type comes from `TYPES[].about` in catalogue.js; keep it true to the models.
 
+## Lookbook (`src/pages/lookbook/`, `/lookbook`)
+- One day in four looks (`src/data/looks.js`: Subah, Dopahar, Shaam, Raat), each a surface, a giant Hindi word, a posed pair, a product and two more shoes.
+- The pictures are rendered from our own models: `/lab/look?look=subah` poses the pair (`scene`, `camera`, `light`, optional stone `stairs`), `cd scripts && npm run looks` saves `frontend/public/looks/<id>.webp` and `-700`, and their sizes in `src/data/lookPictures.json`. Never edit those by hand; retake after changing a look's shoe or a product's colours.
+- Wide and tall screens with full motion (the `travel` variant in index.css = `TRAVEL` in Lookbook.jsx): one pinned section, the track moves left exactly as far as you scroll, so a mouse drag moves it 1:1 and a flick rests on the nearest look. Parallax and entrances use `containerAnimation`. Each look overlaps the one before by 9vw with a static three-step `clip-path` (keep content 9vw clear of both edges).
+- Everywhere else the looks stand one below the other, with `StairEdge` seams.
+- Layers of a picture, one motion each: drift (scroll) > wipe (entrance clip-path) > tilt > float > img (CSS hover zoom).
+- A `containerAnimation` trigger that is already passed at the top of the page never fires: the first look plays on a delay instead.
+
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
 - `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
@@ -237,6 +245,7 @@ Data and server
 - [x] 3.7b Chelsea boot and loafer models: built, recolourable by part, KADAM mark (boot heel, loafer insole), artist's marks painted out, credits. Shown only in /lab/model so far
 - [x] 3.7c Sixteen shoes in three types: four boots and four loafers, shop filter by type, product pages switch the 3D model, hotspots and AR files per type, bolder Geru
 - [x] 3.8 Customizer "Split seam": drag a seam across the live shoe to compare yours with the original, 16 colours, click a part on the shoe, share link, bag with design; size panel text per type
-- [ ] 3.9 Lookbook  ← NEXT
+- [x] 3.9 Lookbook: one day in four looks that travel sideways (pinned, scrubbed, draggable), stepped seams, giant Hindi words, pictures rendered from our own shoes. Phase 3 finished, cost ₹0
+- [ ] 4.1 Server and hardening  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

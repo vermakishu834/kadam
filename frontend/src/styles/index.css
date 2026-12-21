@@ -159,6 +159,8 @@
 }
 /* short: a phone held sideways. */
 @custom-variant short (@media (orientation: landscape) and (max-height: 520px));
+/* Wide and tall enough for the lookbook's day to travel sideways (keep in step with TRAVEL in Lookbook.jsx). */
+@custom-variant travel (@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 560px));
 
 @utility stepped {
   --x: var(--notch, 16px);
@@ -289,5 +291,13 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   }
   .ar-code {
     transition: none;
+  }
+}
+
+/* Lookbook: each look climbs onto the one before it with a three-step edge. It never animates. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 560px) {
+  .look {
+    margin-left: -9vw;
+    clip-path: polygon(0 100%, 0 66.67%, 3vw 66.67%, 3vw 33.33%, 6vw 33.33%, 6vw 0, 100% 0, 100% 100%);
   }
 }
