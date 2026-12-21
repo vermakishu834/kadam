@@ -224,6 +224,12 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Size panel: the chosen size leaps in an arc into "Your bag" (WAAPI, two layers: outer x, inner y and scale; a child of the dialog, so it is above the shade); the count waits for it (`flying`). "See your bag" closes the panel first.
 - `Button busy`: aria-busy, clicks ignored, full strength (not dimmed), three steps climb at its right (`.steps-wait`).
 
+## Back office (`src/pages/admin/`, `/admin`, Phase 6)
+- `useAdmin()`: guests go to `/login?next=`, customers see a plain "Not found." (no "Back office" anywhere, like the server's 404), admins the page. Every page sits in `AdminFrame` (indigo bar that compacts on scroll with full motion; tabs in `TABS`, one per step). Admins get a "Back office" link on the logged-in /login view. The bag chip is hidden under /admin.
+- Dashboard: `GET /api/admin/stats` gives counts, demo revenue (cancelled orders left out), `byStatus`, `days` (14, Indian time, empty days included), `top` (5 by pairs), `lowStock` (sizes with 3 or fewer), `recent` (6, emails masked by `maskEmail`). `DayChart.jsx`: one series, one axis, bars rise from the baseline, today in clay, tooltip on hover and focus (opens inwards near the edges), table view in a `<details>`.
+- GSAP takes the ease names (`'stride'`), never the arrays in `EASE` (those are for Motion).
+- A page whose content arrives later calls `ScrollTrigger.refresh()` when it does, or triggers measured on the short page never fire.
+
 - `StatusStairs` (`components/shop/`): four stairs placed > packed > shipped > delivered, clay up to the status, the logo's step mark on the current stair hops to the one under the pointer; `small` for list rows. `statusWord`, `placedDay` live there too. `DesignParts` lists a design's changed parts (bag and orders).
 
 ## Backend (`backend/`, Phase 4)
@@ -318,6 +324,7 @@ Data and server
 - [x] 5.5 Server warm-up: the site knocks on the sleeping free server when it opens, calls wait for it and retry when safe, a small climbing-steps notice while a visitor waits
 - [x] 5.6 Micro-motion: bag chip with rolling count and climbing steps, the chosen size leaps into the bag, busy buttons. Phase 5 finished, cost ₹0
 - [x] 6.1 Create-admin script: admin from .env, weak passwords warned (refused in production), promotes and ends old logins, 78 tests
-- [ ] 6.2 Admin dashboard  ← NEXT
+- [x] 6.2 Admin dashboard: ledger of four figures, 14-day chart that rises from its baseline, orders by status, best sellers, sizes running low, newest orders with masked emails; customers get Not found; 80 tests
+- [ ] 6.3 Admin products and uploads  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

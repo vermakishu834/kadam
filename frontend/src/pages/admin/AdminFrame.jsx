@@ -1,0 +1,72 @@
+// The frame of every back-office page: an indigo bar that compacts once you scroll (the logo
+// shrinks, the bar slides up by its own padding), the tabs, and the page below on rice.
+// Tabs arrive with their steps: products (6.3), orders and users (6.4), audit log (6.5).
+import { useRef } from 'react';
+import { Link, NavLink } from 'react-router';
+import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '../../motion/gsap.js';
+import Logo from '../../components/brand/Logo.jsx';
+import logo from '../../data/logo.json';
+import { useAdmin } from './useAdmin.js';
+
+const TABS = [['/admin', 'Dashboard']];
+
+export default function AdminFrame({ title, children }) {
+  const access = useAdmin();
+  const root = useRef(null);
+
+  useGSAP(
+    () => {
+      if (access !== 'admin') return;
+      // Full motion only: with reduced motion the bar simply stays as it is.
+      if (!matchMedia(FULL_MOTION).matches) return;
+      const compact = gsap
+        .timeline({ paused: true, defaults: { duration: 0.3, ease: 'stride' } })
+        .to('.ad-bar', { y: -14 }, 0)
+        .to('.ad-logo', { scale: 0.82 }, 0);
+      const trigger = ScrollTrigger.create({ start: 48, end: 'max', onEnter: () => compact.play(), onLeaveBack: () => compact.reverse() });
+      return () => trigger.kill();
+    },
+    { scope: root, dependencies: [access] },
+  );
+
+  return (
+    <div ref={root} className="on-rice min-h-svh bg-surface text-fg">
+      <title>{access === 'not-admin' ? 'Not found, KADAM' : `${title}, KADAM back office`}</title>
+      <header className="ad-bar on-indigo sticky top-0 z-30 bg-surface text-fg will-change-transform">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-gutter pt-7 pb-4">
+          <Link to="/" aria-label="KADAM, home" className="ad-logo block origin-left">
+            <Logo drawing={logo.horizontal} className="w-32" />
+          </Link>
+          {access === 'admin' && <p className="font-display text-title font-bold text-mark">Back office</p>}
+          {access === 'admin' && (
+            <nav aria-label="Back office" className="flex gap-6 text-caption font-bold">
+              {TABS.map(([to, label]) => (
+                <NavLink key={to} to={to} end className="group relative py-2 aria-[current=page]:text-mark">
+                  {label}
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-mark transition-transform duration-300 ease-push group-aria-[current=page]:scale-x-100" />
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <Link to="/shop" className="ml-auto text-caption font-bold underline underline-offset-4 hover:text-mark">
+            To the shop
+          </Link>
+        </div>
+      </header>
+      <main className="px-gutter pt-12 pb-24">
+        {access === 'admin' ? (
+          children
+        ) : access === 'not-admin' ? (
+          <div className="max-w-xl">
+            <h1 className="font-display text-headline font-extrabold">Not found.</h1>
+            <p className="mt-4 text-lead text-soft">There is nothing at this address.</p>
+          </div>
+        ) : (
+          <p className="text-lead text-soft" aria-busy="true">
+            Checking who you are…
+          </p>
+        )}
+      </main>
+    </div>
+  );
+}

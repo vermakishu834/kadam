@@ -210,6 +210,11 @@ export default function AuthPage({ mode }) {
           {member ? (
             <div className="member-actions flex flex-wrap items-center gap-x-8 gap-y-4 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:self-end">
               <Button to={next}>Continue</Button>
+              {user.role === 'admin' && (
+                <Button to="/admin" quiet>
+                  Back office
+                </Button>
+              )}
               <Button quiet onClick={logOut}>
                 Log out
               </Button>

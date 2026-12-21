@@ -39,7 +39,7 @@ function usePairs() {
 
 export default function BagChip({ path, hidden }) {
   const pairs = usePairs();
-  const show = pairs > 0 && !hidden && !HIDDEN_ON.includes(path);
+  const show = pairs > 0 && !hidden && !HIDDEN_ON.includes(path) && !path.startsWith('/admin');
 
   // The count that leaves and the one that arrives; `n` restarts the roll and the climb.
   const [roll, setRoll] = useState({ from: null, to: pairs, up: true, n: 0 });

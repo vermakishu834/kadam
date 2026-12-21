@@ -160,3 +160,11 @@ Run the tests: `cd backend && npm test`.
 | No admin signup and no default password: `npm run create-admin` reads the password from `.env` | Logging in with a known demo password, or signing up as admin | `test/admin.test.js`, attack 6 |
 | Weak admin passwords are refused in production and warned about in development | Guessing a short or obvious admin password | `test/admin.test.js` |
 | Re-running the script ends every login of that account | A stolen admin session outliving a password change | `test/admin.test.js` (promotion) |
+
+## Admin dashboard (step 6.2)
+
+| Protection | Attack it stops | Test |
+|---|---|---|
+| Admin lists show masked emails (`as***@example.com`), never user ids | A leaked admin screen or screenshot exposing customers' addresses | `test/adminStats.test.js` |
+| Customers who open /admin see the same "Not found." as an unknown address, and the server answers 404 | Finding out that an admin area exists, then attacking it | attack 3, manual check |
+| Stats pipelines are fixed on the server; the route takes no input | Injecting operators into admin queries | `validate()` with no schema refuses any query |
