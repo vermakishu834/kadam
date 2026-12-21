@@ -28,6 +28,6 @@ const bare = import.meta.env.DEV
   : [];
 
 export const router = createBrowserRouter([
-  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Home /> }, page('/shop', () => import('../pages/shop/Shop.jsx')), page('/product/:slug', () => import('../pages/product/Product.jsx')), page('/customize/:slug?', () => import('../pages/customize/Customize.jsx')), page('/lookbook', () => import('../pages/lookbook/Lookbook.jsx')), page('/brand', () => import('../pages/brand/Brand.jsx')), page('/login', () => import('../pages/account/Login.jsx')), page('/signup', () => import('../pages/account/Signup.jsx')), ...labs] },
+  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Home /> }, page('/shop', () => import('../pages/shop/Shop.jsx')), page('/product/:slug', () => import('../pages/product/Product.jsx')), page('/customize/:slug?', () => import('../pages/customize/Customize.jsx')), page('/lookbook', () => import('../pages/lookbook/Lookbook.jsx')), page('/brand', () => import('../pages/brand/Brand.jsx')), page('/bag', () => import('../pages/bag/Bag.jsx')), page('/login', () => import('../pages/account/Login.jsx')), page('/signup', () => import('../pages/account/Signup.jsx')), ...labs] },
   ...bare,
 ]);

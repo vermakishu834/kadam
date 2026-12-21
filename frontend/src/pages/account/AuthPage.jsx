@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { enterDelay } from '../../motion/pageTransition.js';
 import { nextPath, useAccount } from '../../stores/account.js';
+import { useCart } from '../../stores/cart.js';
 import Logo from '../../components/brand/Logo.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Footer from '../../components/layout/Footer.jsx';
@@ -166,6 +167,7 @@ export default function AuthPage({ mode }) {
     hopTo(root.current.querySelector('.send-step'));
     try {
       await (mode === 'login' ? logIn(values) : signUp(values));
+      useCart.getState().load(); // the pairs in this browser move into the account now
       navigate(next, { replace: true });
     } catch (err) {
       const fields = { ...err.fields };

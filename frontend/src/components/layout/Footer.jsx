@@ -17,6 +17,7 @@ const LINKS = [
   ['/customize', 'Make your own'],
   ['/lookbook', 'Lookbook'],
   ['/brand', 'The brand'],
+  ['/bag', 'Bag'],
   ['/login', 'Log in'],
 ];
 

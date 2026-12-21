@@ -133,4 +133,13 @@ Demo checkout: no payment of any kind, nothing is delivered.
 
 Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
 
+## Step 5.2: bag page (`frontend/src/stores/cart.js`, `pages/bag/`)
+
+| Protection | Where | Test |
+|---|---|---|
+| The guest bag in localStorage holds only slug, size, pairs and design code, never a price: editing it in DevTools changes nothing the server charges | `frontend/src/stores/bag.js` | browser check, step 5.2 |
+| Guests see prices from `GET /api/products`; members see `GET /api/cart`, which looks every price and stock up again on each read | `stores/cart.js`, `services/cart.js` | `cart.test.js`; browser check: page subtotal equals the server's |
+| At login the guest bag is merged once (one shared load, so two pages cannot merge it twice); the server caps it at the stock and names each skipped pair | `stores/cart.js` (`load`), `routes/cart.js` (`/merge`) | `cart.test.js`; browser check: a sold-out pair is named, not added |
+| After logout the account's lines leave the screen at once | `stores/cart.js` | browser check, step 5.2 |
+
 Run the tests: `cd backend && npm test`.

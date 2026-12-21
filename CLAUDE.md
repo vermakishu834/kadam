@@ -195,6 +195,14 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `useAccount` (`src/stores/account.js`): `check()` asks `GET /api/auth/session` (always 200, `renew` says a refresh may help), `logIn`, `signUp`, `logOut`. `nextPath(search)` keeps `?next=` on this site.
 - Inputs get their focus ring from `input:focus-visible` in index.css (unlayered, so Tailwind's `focus-visible:outline-*` utilities cannot override the global ring).
 
+## Bag page (`src/pages/bag/`, `/bag`)
+- `useCart` (`src/stores/cart.js`) gives the page one shape for guests and members: `{ items, pairs, subtotal }` like `GET /api/cart`. Guests: lines from `useBag`, priced from `GET /api/products` (the catalogue copy first). Members: `/api/cart`; this browser's bag is merged (`POST /cart/merge`) and cleared on `load()`, which the login page also calls. `load` is shared while it runs, so the bag is never merged twice.
+- Member changes are optimistic and go to the server one after another; only the last answer replaces the view. Undo puts a guest line back in its old place.
+- Layers of a line: li (Flip when a line above leaves) > `.line-rise` (entrance, removal wipe) > `.line-shoe` (scroll drift) > img (CSS hover zoom). Flip comes from `motion/flip.js`.
+- `Amount.jsx`: only the changed digits slide (Motion), up when the number grows. Use it for prices that change on click; `RollingNumber` is for numbers that roll in on scroll.
+- Phones: `.bag-bar` floats at the bottom with the subtotal until the summary comes into view (ScrollTrigger), `aria-hidden` because the summary says the same.
+- Checkout (5.3) replaces the member note in the summary and the bar's "See summary".
+
 ## Backend (`backend/`, Phase 4)
 - Run: `cd backend && npm install && npm run dev` → http://localhost:4000 (`/health`). The site reaches it through the Vite proxy (`/api` in `frontend/vite.config.js`), like the Vercel rewrite later. Tests: `npm test` (node:test + supertest), must pass before every backend commit.
 - Settings: `backend/.env` (gitignored), dummies in `.env.example`, checked by zod in `src/config/env.js`. With `MONGODB_URI` empty, development starts a private one-member replica set on port 27027 with the installed MongoDB (`src/config/localDb.js`, data in `backend/.data/`, gitignored). Do not touch the owner's MongoDB Windows service (27017).
@@ -280,6 +288,7 @@ Data and server
 - [x] 4.6 Saved designs and share links: save, rename, delete, public nanoid links that show only the design, limits, 62 tests
 - [x] 4.7 Security tests: the brief's nine attacks against the whole app, all fail safely; two leaks found and fixed; admin guard; 71 tests. Phase 4 finished, cost ₹0
 - [x] 5.1 Login and signup pages: staircase form with a hopping step marker, field errors, show password, logged-in view, API client with CSRF and refresh, session check without console errors, safe ?next=
-- [ ] 5.2 Bag page and guest bag merge  ← NEXT
-- [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
+- [x] 5.2 Bag page: guest bag priced by the server, account bag with merge at login, stepper, remove with undo (Flip), sliding digits, floating total on phones
+- [ ] 5.3 Checkout and orders pages  ← NEXT
+- [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error; /lookbook logs eight "GSAP target not found" warnings (since before 5.2)
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

@@ -3,6 +3,7 @@
 // It is a real <dialog>: the browser keeps the keyboard inside it and Escape closes it.
 // Motion, not GSAP, animates it, because React adds and removes it (AnimatePresence waits for the exit).
 import { useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { EASE } from '../../motion/tokens.js';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m, useScroll } from 'motion/react';
 import { useBag, pairsIn } from '../../stores/bag.js';
@@ -147,6 +148,9 @@ function Sheet({ product, design = null, onClose }) {
                     </AnimatePresence>
                   </span>
                   {pairs === 1 ? 'pair' : 'pairs'}
+                  <Link to="/bag" className="ml-2 underline underline-offset-4 hover:text-mark">
+                    See your bag
+                  </Link>
                 </p>
               )}
             </m.div>
@@ -160,7 +164,7 @@ function Sheet({ product, design = null, onClose }) {
               ))}
             </m.dl>
             <m.p variants={item} className="mt-8 text-caption text-soft">
-              Demo store: the bag stays in this browser, nothing is charged and no order is sent.
+              Demo store: nothing is charged and no order is sent.
             </m.p>
           </m.div>
         </div>
