@@ -19,6 +19,7 @@ export default function StairEdge({ from, to, shoe }) {
         if (!conditions.full) return;
         const el = root.current;
         const stairs = gsap.utils.toArray('.edge-stair', el).filter((stair) => stair.offsetWidth);
+        if (!stairs.length) return; // not laid out yet (the page is still behind the curtain)
         const presses = stairs.map((stair) => stair.firstElementChild);
         const last = stairs.length - 1;
         const timeline = gsap.timeline({

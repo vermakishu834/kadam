@@ -201,7 +201,14 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Layers of a line: li (Flip when a line above leaves) > `.line-rise` (entrance, removal wipe) > `.line-shoe` (scroll drift) > img (CSS hover zoom). Flip comes from `motion/flip.js`.
 - `Amount.jsx`: only the changed digits slide (Motion), up when the number grows. Use it for prices that change on click; `RollingNumber` is for numbers that roll in on scroll.
 - Phones: `.bag-bar` floats at the bottom with the subtotal until the summary comes into view (ScrollTrigger), `aria-hidden` because the summary says the same.
-- Checkout (5.3) replaces the member note in the summary and the bar's "See summary".
+- Members get "Go to checkout" when no line has a problem; guests "Log in to check out" (`?next=/bag`).
+
+## Checkout and orders (`src/pages/checkout/`, `src/pages/orders/`)
+- Members only: `useMember()` (`pages/account/useMember.js`) sends guests to `/login?next=<this page>`, once, with the path it started on (the shell keeps the old page while /login slides in). The server checks again anyway.
+- `/checkout`: saved addresses as radio tiles (Forget = DELETE), or a new address (`AddressForm.jsx`, rules repeated from `schemas/order.js`, rows indented by `--stair`) with "Save this address" (saved after the order, at most 5). One `Idempotency-Key` per attempt from `crypto.getRandomValues` (`randomUUID` is missing on plain-http phone tests); a refused order (4xx) gets a new key, a network failure keeps it so a retry returns the same order.
+- After success checkout stays as it is (`phase: 'done'`) while the curtain covers it; the order page empties the bag store when it opens with `state.placed`.
+- `/orders` (10 per page, `?page=`), `/orders/:orderNo` (unknown or someone else's number: "Not found."). `state.placed` shows the saffron confirmation, the number climbs in letter by letter.
+- `StatusStairs` (`components/shop/`): four stairs placed > packed > shipped > delivered, clay up to the status, the logo's step mark on the current stair hops to the one under the pointer; `small` for list rows. `statusWord`, `placedDay` live there too. `DesignParts` lists a design's changed parts (bag and orders).
 
 ## Backend (`backend/`, Phase 4)
 - Run: `cd backend && npm install && npm run dev` → http://localhost:4000 (`/health`). The site reaches it through the Vite proxy (`/api` in `frontend/vite.config.js`), like the Vercel rewrite later. Tests: `npm test` (node:test + supertest), must pass before every backend commit.
@@ -289,6 +296,7 @@ Data and server
 - [x] 4.7 Security tests: the brief's nine attacks against the whole app, all fail safely; two leaks found and fixed; admin guard; 71 tests. Phase 4 finished, cost ₹0
 - [x] 5.1 Login and signup pages: staircase form with a hopping step marker, field errors, show password, logged-in view, API client with CSRF and refresh, session check without console errors, safe ?next=
 - [x] 5.2 Bag page: guest bag priced by the server, account bag with merge at login, stepper, remove with undo (Flip), sliding digits, floating total on phones
-- [ ] 5.3 Checkout and orders pages  ← NEXT
-- [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error; /lookbook logs eight "GSAP target not found" warnings (since before 5.2)
+- [x] 5.3 Checkout (saved or new address, idempotent demo order, saffron fill while placing) and orders pages (list, order with status staircase, confirmation)
+- [ ] 5.4 Size guide  ← NEXT
+- [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

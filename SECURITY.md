@@ -142,4 +142,13 @@ Known trade-off: signup says when an email already has an account (there is no e
 | At login the guest bag is merged once (one shared load, so two pages cannot merge it twice); the server caps it at the stock and names each skipped pair | `stores/cart.js` (`load`), `routes/cart.js` (`/merge`) | `cart.test.js`; browser check: a sold-out pair is named, not added |
 | After logout the account's lines leave the screen at once | `stores/cart.js` | browser check, step 5.2 |
 
+## Step 5.3: checkout and orders pages (`frontend/src/pages/checkout/`, `pages/orders/`)
+
+| Protection | Where | Test |
+|---|---|---|
+| The checkout sends only an address (or the id of a saved one); prices, totals and stock come from the server | `pages/checkout/Checkout.jsx`, `services/checkout.js` | `orders.test.js`; attack 1 |
+| One Idempotency-Key per attempt: a double click or a retry after a network failure gives one order, not two | `Checkout.jsx` (`newKey`), `routes/orders.js` | `orders.test.js`; browser check: double click, one order |
+| Members-only pages send guests to log in, but this is only for comfort: every order and address route checks the login itself | `pages/account/useMember.js`, `middleware/auth.js` | `orders.test.js` (401 without login) |
+| An order number that is not yours shows "Not found.", the same as one that does not exist | `pages/orders/Order.jsx`, `routes/orders.js` | attack 2; browser check |
+
 Run the tests: `cd backend && npm test`.
