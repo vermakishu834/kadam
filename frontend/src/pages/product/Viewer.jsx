@@ -6,6 +6,7 @@ import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion
 import { Draggable } from '../../motion/drag.js';
 import { stage } from '../../three/canvas/stage.js';
 import { FACING } from './place.js';
+import Hotspots, { SPOTS } from './Hotspots.jsx';
 
 // Each view is a turn (around the shoe, 0 = outer side) and a tilt (up shows the top).
 const VIEWS = [
@@ -27,12 +28,13 @@ const TAU = Math.PI * 2;
 const nearest = (target, from) => target + TAU * Math.round((from - target) / TAU);
 const degrees = (radians) => Math.round(((((radians * 180) / Math.PI) % 360) + 360) % 360);
 
-export default function Viewer({ surface, section }) {
+export default function Viewer({ surface, section, colours }) {
   const root = useRef(null);
   const area = useRef(null);
   const panel = useRef(null);
   const [zoom, setZoom] = useState(0);
   const [chosen, setChosen] = useState(null);
+  const [spot, setSpot] = useState(null); // the open marker on the shoe
 
   const { contextSafe } = useGSAP(
     () => {
@@ -88,6 +90,8 @@ export default function Viewer({ surface, section }) {
         // Entrance: the panel climbs in, then its buttons, one step after the other.
         gsap.from('.view-rise', { yPercent: 60, autoAlpha: 0, duration: 0.6, ease: 'stride', delay: 1.1 });
         gsap.from('.view-step', { y: 16, opacity: 0, duration: 0.5, stagger: 0.06, ease: 'stride', delay: 1.3 });
+        gsap.from('.spot-pop', { scale: 0, duration: 0.6, stagger: 0.08, ease: 'spring', delay: 1.7 });
+        gsap.to('.spot-layer', { autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: section.current, start: 'top top', end: () => `+=${window.innerHeight * 0.15}`, scrub: 0.3 } });
         // Scroll: once the camera flies in, the panel steps aside.
         gsap.to('.view-scroll', {
           yPercent: 70,
@@ -103,6 +107,7 @@ export default function Viewer({ surface, section }) {
         onEnter: () => {
           gsap.to(view, { zoom: 1, duration: 0.6, ease: 'push', overwrite: 'auto' });
           setZoom(0);
+          setSpot(null);
         },
       });
 
@@ -116,13 +121,23 @@ export default function Viewer({ surface, section }) {
 
   const duration = () => (window.matchMedia(REDUCED).matches ? 0 : 1);
 
-  const choose = contextSafe((index) => {
-    const { turn, tilt } = VIEWS[index];
+  // Turns the shoe to a view (turn 0 = the outer side), the short way round.
+  const fly = contextSafe(({ turn, tilt }) => {
     const view = stage.view;
-    const target = nearest(turn - FACING, view.turn);
-    gsap.to(view, { turn: target, tilt, duration: duration(), ease: 'push', overwrite: 'auto' });
-    setChosen(index);
+    gsap.to(view, { turn: nearest(turn - FACING, view.turn), tilt, duration: duration(), ease: 'push', overwrite: 'auto' });
   });
+
+  const choose = (index) => {
+    fly(VIEWS[index]);
+    setChosen(index);
+  };
+
+  const openSpot = (index) => {
+    setSpot(index);
+    if (index === null) return;
+    fly(SPOTS[index]);
+    setChosen(null);
+  };
 
   const zoomTo = contextSafe((level) => {
     gsap.to(stage.view, { zoom: ZOOMS[level], duration: duration() * 0.6, ease: 'push', overwrite: 'auto' });
@@ -155,11 +170,13 @@ export default function Viewer({ surface, section }) {
         data-cursor="Drag"
         onKeyDown={key}
         onDoubleClick={() => zoomTo(zoom ? 0 : ZOOMS.length - 1)}
-        className="absolute inset-x-0 top-[34svh] bottom-[24svh] z-30 outline-none select-none focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-current landscape:top-[18svh] landscape:bottom-[10svh] landscape:left-[38vw]"
+        className="pointer-events-auto absolute inset-x-0 top-[34svh] bottom-[24svh] z-30 outline-none select-none focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-current landscape:top-[18svh] landscape:bottom-[10svh] landscape:left-[38vw]"
       />
 
+      <Hotspots open={spot} onOpen={openSpot} colours={colours} />
+
       <div className="view-scroll absolute inset-x-0 bottom-[3svh] z-30 px-gutter landscape:right-auto landscape:bottom-[6svh] short:bottom-[3svh]">
-        <div ref={panel} className={`view-rise ${PANEL[surface]} stepped inline-block bg-surface p-4 pr-10 [--notch:10px] short:p-3 short:pr-8`}>
+        <div ref={panel} className={`view-rise pointer-events-auto ${PANEL[surface]} stepped inline-block bg-surface p-4 pr-10 [--notch:10px] short:p-3 short:pr-8`}>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <div role="group" aria-label="Views" className="relative flex">
               {VIEWS.map(({ name }, i) => (

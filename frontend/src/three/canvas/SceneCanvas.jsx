@@ -65,6 +65,8 @@ function Shoe() {
   }, [gl, scene, camera]);
 
   const point = useRef(new Vector3());
+  const normal = useRef(new Vector3());
+  const towards = useRef(new Vector3());
 
   useFrame(({ size, camera }, delta) => {
     const { x, ground, lift, rx, ry, rz } = stage.shoe;
@@ -84,8 +86,15 @@ function Shoe() {
     if (!stage.onPins) return;
     group.current.updateMatrixWorld();
     camera.updateMatrixWorld();
-    stage.onPins((position, out) => {
-      const p = point.current.set(...position).applyMatrix4(group.current.matrixWorld).project(camera);
+    // With a normal (the way the surface faces) it also tells how much the point faces the camera: 1 straight
+    // at it, 0 sideways, below 0 behind the shoe.
+    stage.onPins((position, out, facing) => {
+      const p = point.current.set(...position).applyMatrix4(group.current.matrixWorld);
+      if (facing) {
+        const n = normal.current.set(...facing).transformDirection(group.current.matrixWorld);
+        out.facing = n.dot(towards.current.copy(camera.position).sub(p).normalize());
+      }
+      p.project(camera);
       out.x = (0.5 + p.x / 2) * size.width;
       out.y = (0.5 - p.y / 2) * size.height;
     });

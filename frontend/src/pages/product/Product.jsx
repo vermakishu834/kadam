@@ -172,12 +172,6 @@ function ProductPage({ product }) {
               <img data-shoe-picture src={picture(slug)} width="900" height="518" alt={`${name} shoe, side view`} className="size-full object-contain" />
             </div>
 
-            {supported && ready && (
-              <Suspense fallback={null}>
-                <Viewer surface={surface} section={root} />
-              </Suspense>
-            )}
-
             <header className="relative flex items-center justify-between px-gutter pt-8 md:pt-10 short:pt-4">
               <Link to="/" aria-label="KADAM, home" className="inline-block">
                 <Logo drawing={logo.horizontal} className="w-36 md:w-44" />
@@ -201,6 +195,14 @@ function ProductPage({ product }) {
             <div className="closer-text absolute inset-x-0 bottom-[7svh] px-gutter landscape:top-0 landscape:right-auto landscape:bottom-0 motion-safe:landscape:flex landscape:w-[46vw] landscape:items-center motion-reduce:hidden">
               <p className="closer-words font-display text-title leading-snug font-bold text-balance landscape:text-[min(3vw,7.5svh)]">{description}</p>
             </div>
+          </div>
+          {/* A second pinned layer, in front of the 3D canvas (z-10): the viewer's markers, cards and buttons. */}
+          <div className="pointer-events-none sticky -top-px z-20 -mt-[calc(100svh+2px)] h-[calc(100svh+2px)] overflow-hidden">
+            {supported && ready && (
+              <Suspense fallback={null}>
+                <Viewer surface={surface} section={root} colours={regionColours} />
+              </Suspense>
+            )}
           </div>
           {/* With reduced motion nothing is pinned, so the description follows below. */}
           <p className="hidden bg-surface px-gutter py-section font-display text-headline font-extrabold text-balance motion-reduce:block">{description}</p>

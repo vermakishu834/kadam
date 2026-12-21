@@ -222,6 +222,18 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 0.9s steps(1) infinite;
 }
+/* The ring around a marker on the shoe (product page). */
+@keyframes spot {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
 @keyframes grain {
   20% { transform: translate(-40px, 30px); }
   40% { transform: translate(60px, -20px); }

@@ -118,7 +118,9 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - On a direct visit the 3D scene starts loading after 1.2 s (`prepareStage`), behind the picture. The shop starts it when a pointer touches a card.
 - Viewer (`Viewer.jsx`, loaded with the 3D shoe): GSAP Draggable + InertiaPlugin from `src/motion/drag.js` (only this page downloads them) move an invisible element; its position becomes `stage.view` (turn, tilt, zoom), which SceneCanvas adds to the shoe last. Nothing else may move `stage.view`; pages reset it when they take over the stage.
 - Phones drag sideways only, so a vertical swipe still scrolls. Five views (Side, Toe, Heel, Top, Sole) take the short way round. Zoom grows the shoe from its sole and goes back to 1 when the close-up starts. The drag area is a `role="slider"` with arrow keys.
-- Lighthouse, December 2026: mobile 78-90, desktop 100.
+- The viewer, its markers and cards sit in a second pinned layer in front of the 3D canvas (`z-20`, `pointer-events-none`, children opt back in). Anything inside the first pinned layer is drawn behind the shoe.
+- Hotspots (`Hotspots.jsx`, `SPOTS`): a point and a normal in the shoe's space each. `stage.onPins(project)` gives the screen place; `project(point, out, normal)` also gives `out.facing` (1 faces the camera, below 0 behind), so markers fade out behind the shoe. A click opens a card, lights the region and turns the shoe to the spot's view through the viewer (the only owner of `stage.view`). On narrow screens the card waits on the block under the shoe.
+- Lighthouse, December 2026: mobile 78-90 (single runs drop to about 62 when the 3D compile lands inside the test), desktop 100.
 
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
@@ -205,6 +207,7 @@ Data and server
 - [x] 3.2 Shop page: stair grid, filter with Flip, ripple between two pictures
 - [x] 3.3 Cards open into their page and close again; full turn, scroll zoom, description word by word, next shoe
 - [x] 3.4 Viewer: drag with inertia, five views, zoom, dial, arrow keys, "Drag" cursor label
-- [ ] 3.5 Hotspots on the product page's shoe  ← NEXT
+- [x] 3.5 Hotspots: six markers stay on the turning shoe and hide behind it, cards with the part's colour, Escape, region light
+- [ ] 3.6 Glass panel (details, sizes) on the product page  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
