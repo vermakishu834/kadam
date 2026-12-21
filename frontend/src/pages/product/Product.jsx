@@ -221,6 +221,9 @@ function ProductPage({ product }) {
                   Choose your size
                 </Button>
                 <ArButton slug={slug} name={name} />
+                <Button to={`/customize/${slug}`} quiet className="max-sm:text-caption short:text-caption">
+                  Make it yours
+                </Button>
               </div>
             </div>
 

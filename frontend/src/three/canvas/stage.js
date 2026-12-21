@@ -38,6 +38,11 @@ export const stage = {
   highlight: null, // the part of the shoe that is lit up, for example 'laces'
   recolour: null, // a palette that must appear at once instead of gliding in
   onPins: null, // called after every frame with a function that finds shoe points on the screen
+  // The customizer: right of the seam (a part of the screen width) the shoe wears `yours`.
+  // null: no seam, one colouring everywhere.
+  seam: null,
+  yours: null, // { upper: '#...', ... } with the model's parts
+  pick: null, // (clientX, clientY) => number of the part under that point, or null. Set by the scene.
   spin: 0, // a full turn after a click, added to shoe.ry, which belongs to the scroll timeline
   hop: 0, // the same for shoe.lift
   panel: 0, // a product page's size panel is open (1): the shoe steps aside to make room

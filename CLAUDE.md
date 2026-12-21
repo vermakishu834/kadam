@@ -136,6 +136,16 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - On portrait screens the viewer's drag area starts under the buttons (`data-above-drag`, measured in Viewer.jsx), and the stand-in picture lets taps through: both are in front of the first pinned layer.
 - Lighthouse, December 2026: mobile 78-90 (single runs drop to about 62 when the 3D compile lands inside the test), desktop 100.
 
+## Customizer (`src/pages/customize/`, `/customize/:slug`, default kesar)
+- Layout "Split seam" (owner's choice): a seam the visitor drags cuts the page, the logo, the names and the 3D shoe. Left: the product as made (its card surface); right: "Yours" on rice.
+- The shader draws two colourings: `stage.yours` right of `stage.seam` (a part of the screen width; null = no seam). ShoeModel turns it into pixels just before each draw (`onBeforeRender`), because the glow draws the shoe a second time at half size. Every page has these uniforms, so there is still one shader.
+- The left side is a full-width layer moved by `translateX(seam - 1)` with its content moved back the other way (a mask made of two transforms, no clip-path).
+- `stage.pick(x, y)` (SceneCanvas) gives the part under a screen point (raycast, `_region` of the hit triangle, about 2.5 ms): hover lights the part, a click picks it. A drag of more than 6 px sideways moves the seam instead; the handle is a `role="slider"` with arrow keys.
+- 16 colours in `src/data/swatches.js` (never reorder: the share code uses their order). `src/data/design.js` writes the design as one letter per part (`.` = as made) in `?c=`; the address is the share link. Bag items carry `design`.
+- Scrolling turns the shoe once around (`stage.shoe.ry`); the entrance turns it with `stage.spin` and lights the parts in turn.
+- `fitPose` (place.js) sizes the shoe between the names and the dock; `shoeBox(type, pose)` places its picture.
+- Size panel text per type comes from `TYPES[].about` in catalogue.js; keep it true to the models.
+
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
 - `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
@@ -226,6 +236,7 @@ Data and server
 - [x] 3.7 AR: "See it on your floor" opens Quick Look (iPhone) or Scene Viewer (Android) at real size with baked files; QR popover on computers. Not yet tried on a real phone
 - [x] 3.7b Chelsea boot and loafer models: built, recolourable by part, KADAM mark (boot heel, loafer insole), artist's marks painted out, credits. Shown only in /lab/model so far
 - [x] 3.7c Sixteen shoes in three types: four boots and four loafers, shop filter by type, product pages switch the 3D model, hotspots and AR files per type, bolder Geru
-- [ ] 3.8 Customizer (see PLAN; layout "Split seam" was locked on the decision page)  ← NEXT
+- [x] 3.8 Customizer "Split seam": drag a seam across the live shoe to compare yours with the original, 16 colours, click a part on the shoe, share link, bag with design; size panel text per type
+- [ ] 3.9 Lookbook  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

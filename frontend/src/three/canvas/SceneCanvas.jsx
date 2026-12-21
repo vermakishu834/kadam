@@ -3,7 +3,7 @@
 import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { MathUtils, Vector3, WebGLRenderer } from 'three';
+import { MathUtils, Raycaster, Vector2, Vector3, WebGLRenderer } from 'three';
 import { REDUCED } from '../../motion/gsap.js';
 import Glow from '../effects/Glow.jsx';
 import { LandingDust, Motes } from '../effects/Particles.jsx';
@@ -73,6 +73,26 @@ function Shoe() {
   const point = useRef(new Vector3());
   const normal = useRef(new Vector3());
   const towards = useRef(new Vector3());
+  const { camera, size } = useThree();
+
+  // Which part of the shoe is under a point of the screen: a ray from the camera through that point.
+  // The parts are numbered per corner (the _region attribute), so the first corner of the hit
+  // triangle says which. Used by the customizer to pick a part with a click.
+  useEffect(() => {
+    const ray = new Raycaster();
+    const at = new Vector2();
+    stage.pick = (clientX, clientY) => {
+      if (!group.current) return null;
+      // The canvas slides up with stage.scrolled.
+      const y = clientY + stage.scrolled * size.height;
+      at.set((clientX / size.width) * 2 - 1, 1 - (y / size.height) * 2);
+      ray.setFromCamera(at, camera);
+      const [hit] = ray.intersectObject(group.current, true);
+      const parts = hit?.object.geometry.getAttribute('_region');
+      return parts ? Math.round(parts.getX(hit.face.a)) : null;
+    };
+    return () => (stage.pick = null);
+  }, [camera, size]);
 
   useFrame(({ size, camera }, delta) => {
     const { x, ground, lift, rx, ry, rz } = stage.shoe;

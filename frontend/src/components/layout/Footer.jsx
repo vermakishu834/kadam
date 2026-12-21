@@ -14,6 +14,7 @@ const CREDITS = [
 const LINKS = [
   ['/', 'Home'],
   ['/shop', 'Shop'],
+  ['/customize', 'Make your own'],
   ['/brand', 'The brand'],
 ];
 

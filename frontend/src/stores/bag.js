@@ -9,11 +9,12 @@ const MOST = 10; // pairs of one size
 export const useBag = create(
   persist(
     (set) => ({
-      items: [], // { slug, uk, qty }
-      add: (slug, uk) =>
+      // { slug, uk, qty, design }. design: the customizer's code (data/design.js), null for the shoe as made.
+      items: [],
+      add: (slug, uk, design = null) =>
         set(({ items }) => {
-          const found = items.find((item) => item.slug === slug && item.uk === uk);
-          if (!found) return { items: [...items, { slug, uk, qty: 1 }] };
+          const found = items.find((item) => item.slug === slug && item.uk === uk && (item.design ?? null) === design);
+          if (!found) return { items: [...items, { slug, uk, qty: 1, design }] };
           return { items: items.map((item) => (item === found ? { ...item, qty: Math.min(MOST, item.qty + 1) } : item)) };
         }),
     }),

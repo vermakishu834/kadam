@@ -5,11 +5,28 @@ import sides from './pictures.json';
 
 export const PRODUCTS = products;
 // The three kinds of shoe, in shop order. `id` is the 3D model (src/three/shoe/models.js).
+// `about` is what the size panel says: true to the 3D model, so check it when a model changes.
 export const TYPES = [
-  { id: 'sneaker', label: 'Sneakers', word: 'sneakers' },
-  { id: 'chelsea', label: 'Boots', word: 'boots' },
-  { id: 'loafer', label: 'Loafers', word: 'loafers' },
+  {
+    id: 'sneaker',
+    label: 'Sneakers',
+    word: 'sneakers',
+    about: { 'Made of': 'Knitted mesh upper, foam midsole, rubber outsole.', Fit: 'True to size. Between two sizes? Take the larger one.', Care: 'Wash by hand in cold water and dry in the shade.' },
+  },
+  {
+    id: 'chelsea',
+    label: 'Boots',
+    word: 'boots',
+    about: { 'Made of': 'Leather upper, elastic sides, rubber lug sole.', Fit: 'Snug at first; the leather gives a little with wear.', Care: 'Wipe with a damp cloth and polish now and then.' },
+  },
+  {
+    id: 'loafer',
+    label: 'Loafers',
+    word: 'loafers',
+    about: { 'Made of': 'Polished leather, penny strap, block heel just under 4 cm.', Fit: 'True to size, with no laces to adjust: try your usual size first.', Care: 'Wipe clean and keep the shape with a shoe tree.' },
+  },
 ];
+export const typeOf = (product) => TYPES.find(({ id }) => id === product.type);
 
 export const findProduct = (slug) => products.find((product) => product.slug === slug);
 export const rupees = (amount) => `₹${amount.toLocaleString('en-IN')}`;

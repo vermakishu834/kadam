@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { EASE } from '../../motion/tokens.js';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m, useScroll } from 'motion/react';
 import { useBag, pairsIn } from '../../stores/bag.js';
-import { rupees } from '../../data/catalogue.js';
+import { rupees, typeOf } from '../../data/catalogue.js';
 import Button from '../../components/ui/Button.jsx';
 
 const { stride: STRIDE, exit: EXIT } = EASE;
@@ -26,7 +26,8 @@ export default function SizePanel(props) {
   );
 }
 
-function Sheet({ product, onClose }) {
+// `design`: a code from the customizer (data/design.js). The pair goes into the bag with it.
+function Sheet({ product, design = null, onClose }) {
   const { slug, name, price, sizes } = product;
   const dialog = useRef(null);
   const scroller = useRef(null);
@@ -57,7 +58,7 @@ function Sheet({ product, onClose }) {
   const place = sizes.findIndex((size) => size.uk === uk);
   const submit = () => {
     if (!chosen) return setWarn((n) => n + 1);
-    add(slug, uk);
+    add(slug, uk, design);
     setAdded(true);
   };
   const hint = warn && !chosen ? 'Pick a size first.' : !chosen ? 'Pick a size to put this pair in your bag.' : chosen.stock <= FEW ? `Only ${chosen.stock} left in UK ${uk}.` : `UK ${uk} is in stock.`;
@@ -93,7 +94,7 @@ function Sheet({ product, onClose }) {
                 <p className="text-caption font-semibold text-soft">Choose your size</p>
                 {/* The dialog starts on its title, so the close button does not light up at once. */}
                 <h2 id="panel-title" tabIndex={-1} autoFocus className="mt-1 font-display outline-none! text-headline leading-none font-extrabold text-mark">
-                  {name}
+                  {design ? `Your ${name}` : name}
                 </h2>
                 <p className="mt-2 font-display text-title font-bold">{rupees(price)}</p>
               </div>
@@ -151,11 +152,7 @@ function Sheet({ product, onClose }) {
             </m.div>
 
             <m.dl variants={item} className="mt-10 grid gap-5 border-t border-fg/15 pt-6 text-caption">
-              {[
-                ['Made of', 'Knitted mesh upper, foam midsole, rubber outsole.'],
-                ['Fit', 'True to size. Between two sizes? Take the larger one.'],
-                ['Care', 'Wash by hand in cold water and dry in the shade.'],
-              ].map(([term, text]) => (
+              {Object.entries(typeOf(product).about).map(([term, text]) => (
                 <div key={term} className="grid grid-cols-[6rem_1fr] gap-4">
                   <dt className="font-semibold">{term}</dt>
                   <dd>{text}</dd>

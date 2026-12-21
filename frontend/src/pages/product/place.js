@@ -23,10 +23,23 @@ export const boxShape = (type) => {
   return { ratio, sole: 0.5 + picture / ratio / 2 };
 };
 
-// The box of the picture, in pixels from the top left of the screen.
-export function shoeBox(type = 'sneaker') {
+// The opposite of shoeBox: the pose that fits the side view of a shoe into an area of the screen
+// (pixels: top, bottom, width), as large as it fits and centred in it.
+export function fitPose(type, { top, bottom, width }) {
+  const size = { width: document.documentElement.clientWidth, height: window.innerHeight };
+  const tall = sideHeight(type) / 900;
+  const across = Math.max(40, Math.min(width, (bottom - top) / tall));
+  const scale = across / ((LENGTH * size.height) / view(size).height);
+  const sole = (top + bottom) / 2 + (across * tall) / 2;
+  const depth = CAMERA.distance / (CAMERA.distance - NEAR * scale);
+  return { x: 0, ground: 0.5 + (sole / size.height - 0.5) / depth, scale };
+}
+
+// The box of the picture, in pixels from the top left of the screen. `pose` is where the 3D shoe
+// stands (x, ground, scale in stage.shoe): a product page's stand unless another page says.
+export function shoeBox(type = 'sneaker', pose = STAND[layoutNow()]) {
   const { ratio, sole } = boxShape(type);
-  const { x, ground, scale } = STAND[layoutNow()];
+  const { x, ground, scale } = pose;
   const size = { width: document.documentElement.clientWidth, height: window.innerHeight };
   const unit = (size.height / view(size).height) * scale;
   const width = LENGTH * unit;
