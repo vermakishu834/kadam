@@ -54,7 +54,7 @@ test('changes need the CSRF token from our cookie', async () => {
 
 test('signup makes a customer, sets safe cookies and returns no secrets', async () => {
   const { res, email } = await signedUp();
-  assert.deepEqual(Object.keys(res.body.user).sort(), ['createdAt', 'email', 'id', 'name', 'role']);
+  assert.deepEqual(Object.keys(res.body.user).sort(), ['createdAt', 'email', 'name', 'role']);
   assert.equal(res.body.user.role, 'customer');
   assert.equal(res.body.user.email, email);
   for (const line of res.headers['set-cookie']) {

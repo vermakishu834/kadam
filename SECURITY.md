@@ -1,7 +1,34 @@
 # Security
 
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
-This file lists what protects the API and the test that proves each point. Phase 4 adds to it step by step.
+This file lists what protects the API and the test that proves each point.
+
+Run every test: `cd backend && npm test` (71 tests, a throwaway database, nothing to set up).
+
+## The attacks from the brief, in plain words
+
+Each one is tried against the whole app in `backend/test/security/attacks.test.js`, and each must
+fail safely: refused with a short answer, and nothing changed behind the refusal (no cookie, no
+account, no order, no stock).
+
+| # | The attack | What stops it | What the attacker gets |
+|---|---|---|---|
+| 1 | **Tampered checkout price.** Edit the request so the shoes cost ₹1. | The checkout and the cart accept no money fields at all (strict schemas). The server looks every price up in the database and adds up the total itself. | 400, and no order. |
+| 2 | **Viewing another user's orders.** Change the order number in the address. | Orders are fetched by number AND by the owner from the login, in one query. | 404, word for word the same as for an order that does not exist, so they cannot even learn that it exists. |
+| 3 | **Admin route as a normal user.** Call `/api/admin/stats` while logged in as a customer, or with a forged "admin" token. | Every admin address checks the login, then the role in the database on every request; the token carries no role. Forged tokens fail the signature check. | 404, identical to an address that does not exist; 401 for a forged token. A demoted admin loses access with the very next request. |
+| 4 | **NoSQL injection in login.** Send `{"email": {"$ne": null}}` so the database matches any account. | Keys starting with `$` are refused before any route; the schema wants plain text; Mongoose's `sanitizeFilter` would neutralise an operator even if one got through. | 400, no login cookie. |
+| 5 | **Login brute force.** Try thousands of passwords. | 8 wrong passwords per account per 15 minutes (counted by email, so changing IP does not help), and 30 tries per address. After the limit even the right password is refused, so a guesser cannot tell when they found it. bcrypt (cost 12) makes every try slow. | 429. |
+| 6 | **Signup with `role: "admin"`.** Add extra fields to the signup form. | The signup schema allows only name, email and password; any other field refuses the whole request. The role is set by the server: always "customer". The same holds for `PATCH /api/me`. | 400, and no account is made. |
+| 7 | **Reading secrets from answers.** Look for password hashes, tokens or ids in what the API returns. | The hash is never loaded unless a query asks for it by name (`select: false`), and every answer is built field by field (`publicUser`, `publicOrder`, ...), never by returning a database document. | Nothing: the test scans nine different answers for hashes, tokens, user ids and database internals. |
+| 8 | **Guessing another person's design or order id.** Count through ids or try random ones. | Order numbers are 10 random characters (31^10); share links are nanoid's 21 random characters (about 10^37). Design ids from someone else answer 404. Link lookups are rate limited. | 404 for every guess. |
+| 9 | **A very long search string** to slow down the database (ReDoS) or fill memory. | The search is at most 40 characters and matched as plain text, never as a pattern; bodies over 20 KB are refused before they are read. | 400 (413 for a huge body), and the answer does not echo the input. |
+
+**Found and fixed by these tests (step 4.7):** a customer calling an admin address got a slightly
+different 404 message than an address that does not exist, which showed that the admin area exists;
+`/api/me` returned the database user id, which the browser never needs.
+
+Not covered yet: the admin back office (Phase 6), the site's own CSP in `vercel.json` (Phase 8), and
+the full OWASP Top 10 audit (Phase 7).
 
 ## Step 4.1: server hardening (`backend/src/app.js`)
 
@@ -87,6 +114,13 @@ Demo checkout: no payment of any kind, nothing is delivered.
 | A design is checked against its shoe: on sale, the code's length fits the type, only swatch letters, something changed; no user id accepted | `schemas/design.js`, `routes/designs.js` | a design must fit its shoe |
 | Another visitor's design answers 404 for rename and delete; deleting a design ends its link; a shoe taken off sale ends its links | `routes/designs.js` | designs are private; a shoe taken off sale |
 | At most 50 designs per account; saving limited to 30 per 15 minutes per account | `routes/designs.js` | limits |
+
+## Step 4.7: admin guard (`routes/admin.js`)
+
+| Protection | Where | Test (`backend/test/security/attacks.test.js`) |
+|---|---|---|
+| Every `/api/admin` address checks the login, then the role in the database; to anyone else it answers exactly like an unknown address | `routes/admin.js`, `middleware/auth.js` (`requireAdmin`, `nothingHere`) | 3. admin routes as a normal user |
+| Account answers carry no database id | `models/User.js` (`publicUser`) | 7. no answer contains a user id |
 
 Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
 

@@ -1,0 +1,171 @@
+// Step 4.7: the attacks from the project brief, each against the whole app, each one must fail
+// safely: refused with a plain answer, and nothing changed behind the refusal. SECURITY.md explains
+// every protection in simple words. Run: cd backend && npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import jwt from 'jsonwebtoken';
+import { PASSWORD, makeApp, useDatabase, visitor } from '../helpers.js';
+import { Order } from '../../src/models/Order.js';
+import { Product } from '../../src/models/Product.js';
+import { User } from '../../src/models/User.js';
+
+useDatabase();
+
+const HOME = { name: 'Asha Rao', phone: '9876543210', line1: '12 Stepwell Lane', city: 'Jaipur', state: 'Rajasthan', pin: '302001' };
+const stockOf = async (slug, uk) => (await Product.findOne({ slug })).sizes.find((s) => s.uk === uk).stock;
+const checkout = (me, body) => me.agent.post('/api/orders').set('X-CSRF-Token', me.csrfToken).set('Idempotency-Key', randomUUID()).send(body);
+let n = 0;
+const newEmail = () => `attacker${++n}-${Date.now()}@example.com`;
+
+// A logged-out browser on `app` with a CSRF token, as an attacker's script would have.
+async function browser(app = makeApp()) {
+  const agent = request.agent(app);
+  const { csrfToken } = (await agent.get('/api/auth/csrf')).body;
+  return { agent, post: (path, body) => agent.post(path).set('X-CSRF-Token', csrfToken).send(body) };
+}
+// The answer without its request id, to compare two answers.
+const bodyOf = (res) => ({ status: res.status, error: res.body.error });
+
+test('1. A tampered checkout price is ignored: the server works out every rupee', async () => {
+  const me = await visitor();
+  await me.put('/api/cart/items', { slug: 'raat', uk: 8, qty: 2, design: null, price: 1 }).expect(400);
+  await me.put('/api/cart/items', { slug: 'raat', uk: 8, qty: 2, design: null }).expect(200);
+  const before = await stockOf('raat', 8);
+  for (const tampered of [{ total: 1 }, { subtotal: 1 }, { shipping: -5000 }, { items: [{ slug: 'raat', price: 1 }] }, { discount: 100 }]) {
+    await checkout(me, { address: HOME, ...tampered }).expect(400);
+  }
+  assert.equal(await Order.countDocuments({ 'items.slug': 'raat', total: 1 }), 0);
+  assert.equal(await stockOf('raat', 8), before, 'a refused checkout changes no stock');
+  const { order } = (await checkout(me, { address: HOME }).expect(201)).body;
+  assert.equal(order.total, 2 * (await Product.findOne({ slug: 'raat' })).price);
+});
+
+test("2. Another user's orders cannot be seen: 404, exactly like an order that does not exist", async () => {
+  const asha = await visitor();
+  const ravi = await visitor();
+  await asha.put('/api/cart/items', { slug: 'kesar', uk: 8, qty: 1, design: null }).expect(200);
+  const { order } = (await checkout(asha, { address: HOME }).expect(201)).body;
+  const theirs = await ravi.get(`/api/orders/${order.orderNo}`);
+  const missing = await ravi.get('/api/orders/KD2222222222');
+  assert.deepEqual(bodyOf(theirs), { status: 404, error: 'That order was not found.' });
+  assert.deepEqual(bodyOf(theirs), bodyOf(missing), 'nothing tells "exists" from "does not exist"');
+  assert.deepEqual((await ravi.get('/api/orders')).body.orders, []);
+  await ravi.get(`/api/orders?userId=${order.orderNo}`).expect(400); // no way to name another owner
+  await request(makeApp()).get(`/api/orders/${order.orderNo}`).expect(401);
+});
+
+test('3. Admin routes as a normal user: 404, and the role is read from the database every time', async () => {
+  await request(makeApp()).get('/api/admin/stats').expect(401);
+  const me = await visitor();
+  const asCustomer = await me.get('/api/admin/stats');
+  assert.deepEqual(bodyOf(asCustomer), bodyOf(await me.get('/api/no-such-thing')), 'looks like an address that does not exist');
+  // A token that claims to be an admin, signed with a guessed secret, is not a login at all.
+  const forged = jwt.sign({ sub: 'x', role: 'admin' }, 'secret', { issuer: 'kadam', audience: 'kadam-api' });
+  await request(makeApp()).get('/api/admin/stats').set('Cookie', `kadam_at=${forged}`).expect(401);
+  // Promoted in the database: the same login works at once. Demoted: it stops at once.
+  await User.updateOne({ email: me.email }, { role: 'admin' });
+  const stats = (await me.get('/api/admin/stats').expect(200)).body;
+  assert.equal(stats.products, 16);
+  await User.updateOne({ email: me.email }, { role: 'customer' });
+  await me.get('/api/admin/stats').expect(404);
+});
+
+test('4. NoSQL injection in login is refused before it reaches the database', async () => {
+  const me = await visitor(); // a real account the attack would like to enter
+  const b = await browser();
+  for (const body of [
+    { email: { $ne: null }, password: { $ne: null } },
+    { email: me.email, password: { $gt: '' } },
+    { email: { $regex: '.*' }, password: 'x' },
+    { email: [me.email], password: PASSWORD },
+    { email: me.email, password: PASSWORD, $where: 'return true' },
+  ]) {
+    const res = await b.post('/api/auth/login', body).expect(400);
+    assert.equal(res.headers['set-cookie']?.some((c) => c.startsWith('kadam_at=')) ?? false, false, 'no login cookie');
+  }
+  // Operators hidden in the address are plain text (simple query parser) or refused.
+  await b.agent.get('/api/products?q[$ne]=x').expect(400);
+});
+
+test('5. Login brute force stops at the rate limit, per account and per address', async () => {
+  const me = await visitor();
+  const b = await browser();
+  for (let i = 0; i < 8; i++) await b.post('/api/auth/login', { email: me.email, password: `guess ${i}` }).expect(401);
+  // Even the right password is refused now: a guesser cannot tell when they found it.
+  await b.post('/api/auth/login', { email: me.email, password: PASSWORD }).expect(429);
+  // Spraying many accounts from one address: 30 tries per 15 minutes in all.
+  const spray = await browser();
+  for (let i = 0; i < 30; i++) await spray.post('/api/auth/login', { email: newEmail(), password: 'password1' }).expect(401);
+  await spray.post('/api/auth/login', { email: newEmail(), password: 'password1' }).expect(429);
+});
+
+test('6. Signup with role=admin is refused, and every new account is a customer', async () => {
+  const b = await browser();
+  for (const extra of [{ role: 'admin' }, { isAdmin: true }, { status: 'active', role: 'admin' }, { _id: '64b000000000000000000000' }]) {
+    const email = newEmail();
+    await b.post('/api/auth/signup', { name: 'Mallory', email, password: PASSWORD, ...extra }).expect(400);
+    assert.equal(await User.countDocuments({ email }), 0, 'no account was made');
+  }
+  const email = newEmail();
+  const made = (await b.post('/api/auth/signup', { name: 'Mallory', email, password: PASSWORD }).expect(201)).body.user;
+  assert.equal(made.role, 'customer');
+  // Nor can a customer promote themselves later.
+  const me = await visitor();
+  await me.patch('/api/me', { name: 'Me', role: 'admin' }).expect(400);
+  assert.equal((await User.findOne({ email: me.email })).role, 'customer');
+});
+
+test('7. No answer ever contains a password hash, a token or a user id', async () => {
+  const me = await visitor();
+  const b = await browser();
+  const answers = [
+    await me.get('/api/me'),
+    await me.patch('/api/me', { name: 'Renamed' }),
+    await b.post('/api/auth/login', { email: me.email, password: PASSWORD }),
+    await b.post('/api/auth/signup', { name: 'New', email: newEmail(), password: PASSWORD }),
+    await me.put('/api/cart/items', { slug: 'aero', uk: 9, qty: 1, design: null }),
+    await me.put('/api/wishlist/aero'),
+    await me.post('/api/designs', { slug: 'aero', code: 'b........' }),
+    await checkout(me, { address: HOME }),
+    await me.get('/api/orders'),
+  ];
+  const owner = await User.findOne({ email: me.email }).select('+passwordHash');
+  for (const res of answers) {
+    assert.ok(res.status < 300, `${res.req.path} answered ${res.status}`);
+    const text = JSON.stringify(res.body);
+    for (const secret of ['passwordHash', '$2b$', 'tokenHash', 'idempotencyKey', 'userId', '"_id"', '__v', owner.passwordHash, owner.id]) {
+      assert.ok(!text.includes(secret), `${res.req.path} leaked ${secret === owner.id ? 'the user id' : secret}`);
+    }
+  }
+});
+
+test("8. Guessing another person's design or order id gets nothing", async () => {
+  const asha = await visitor();
+  const ravi = await visitor();
+  const design = (await asha.post('/api/designs', { slug: 'neem', code: '.c.......' }).expect(201)).body.design;
+  await ravi.patch(`/api/designs/${design.id}`, { title: 'mine now' }).expect(404);
+  await ravi.del(`/api/designs/${design.id}`).expect(404);
+  // Random order numbers and share links: well-formed guesses all miss.
+  const letters = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const pick = (from, length) => Array.from({ length }, () => from[Math.floor(Math.random() * from.length)]).join('');
+  for (let i = 0; i < 20; i++) await ravi.get(`/api/orders/KD${pick(letters, 10)}`).expect(404);
+  const share = makeApp();
+  const urlSafe = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+  for (let i = 0; i < 20; i++) await request(share).get(`/api/share/${pick(urlSafe, 21)}`).expect(404);
+  // The real link works, and shows only the design.
+  const shown = (await request(share).get(`/api/share/${design.shareId}`).expect(200)).body.design;
+  assert.deepEqual(Object.keys(shown).sort(), ['code', 'hindi', 'name', 'slug', 'type']);
+});
+
+test('9. A search with a very long string is refused', async () => {
+  const app = makeApp();
+  for (const length of [41, 500, 5000]) {
+    const res = await request(app).get(`/api/products?q=${'a'.repeat(length)}`).expect(400);
+    assert.ok(!JSON.stringify(res.body).includes('aaaaaaaaaa'), 'the answer does not echo the input');
+  }
+  // A huge body is refused before it is read into memory.
+  const b = await browser(app);
+  await b.post('/api/auth/login', { email: 'a@example.com', password: 'x'.repeat(30_000) }).expect(413);
+});

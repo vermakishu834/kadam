@@ -13,6 +13,7 @@ import { cartRoutes } from './routes/cart.js';
 import { wishlistRoutes } from './routes/wishlist.js';
 import { orderRoutes } from './routes/orders.js';
 import { designRoutes, shareRoutes } from './routes/designs.js';
+import { adminRoutes } from './routes/admin.js';
 import { crossOrigin, headers, noStore, rejectOperators, requestId } from './middleware/security.js';
 import { everyRequest } from './middleware/rateLimits.js';
 import { handleErrors, unknownRoute } from './middleware/errors.js';
@@ -42,6 +43,7 @@ export function createApp({ env, dbReady, log = console, routes = [] }) {
   app.use('/api/orders', orderRoutes({ sessions, cookies }));
   app.use('/api/designs', designRoutes({ sessions, cookies }));
   app.use('/api/share', shareRoutes());
+  app.use('/api/admin', adminRoutes({ sessions, cookies }));
   for (const router of routes) app.use(router);
 
   app.use(unknownRoute);

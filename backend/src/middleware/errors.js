@@ -2,8 +2,12 @@
 // The visitor gets a short message and the request id; the details stay in the server log.
 import { HttpError } from '../lib/errors.js';
 
+// Also the answer of a guarded address (admin) to anyone not allowed in: word for word the same,
+// so nobody can tell a hidden address from one that does not exist.
+export const nothingHere = () => new HttpError(404, 'There is nothing at this address.');
+
 export function unknownRoute(_req, _res, next) {
-  next(new HttpError(404, 'There is nothing at this address.'));
+  next(nothingHere());
 }
 
 // Errors from express.json() before any route runs.

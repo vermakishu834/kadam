@@ -23,6 +23,7 @@ const userSchema = new mongoose.Schema(
 
 export const User = mongoose.models.User ?? mongoose.model('User', userSchema);
 
-export const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt });
+// No database id: the browser never needs it, because the server always takes the user from the login.
+export const publicUser = (user) => ({ name: user.name, email: user.email, role: user.role, createdAt: user.createdAt });
 
 export const publicAddress = ({ id, name, phone, line1, line2, city, state, pin }) => ({ id, name, phone, line1, line2, city, state, pin });

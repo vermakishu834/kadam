@@ -2,7 +2,8 @@
 // and every request checks the database: a logged-out, suspended or changed-password login stops
 // working at once, not 15 minutes later.
 import { isValidObjectId } from 'mongoose';
-import { HttpError, notFound } from '../lib/errors.js';
+import { HttpError } from '../lib/errors.js';
+import { nothingHere } from './errors.js';
 import { User } from '../models/User.js';
 
 const LOG_IN = () => new HttpError(401, 'Log in to continue.');
@@ -21,5 +22,5 @@ export const authenticate = ({ sessions, cookies }) =>
 // After authenticate. The role is read from the database (req.user), not from the token. To anyone
 // else an admin address answers like one that does not exist.
 export function requireAdmin(req, _res, next) {
-  next(req.user?.role === 'admin' ? undefined : notFound());
+  next(req.user?.role === 'admin' ? undefined : nothingHere());
 }
