@@ -39,6 +39,17 @@ This file lists what protects the API and the test that proves each point. Phase
 | Rate limits: signup 10 per hour per IP, login 30 per 15 min per IP and 8 failures per 15 min per email, refresh 60, password change 6 per account | `routes/auth.js`, `middleware/rateLimits.js` | guessing one account is limited |
 | User id only from the token; admin role read from the database; admin routes answer 404 to others | `middleware/auth.js` | admin routes look missing to customers |
 
+## Step 4.3: products (`routes/products.js`)
+
+| Protection | Where | Test (`backend/test/products.test.js`) |
+|---|---|---|
+| Read only and public; only active products are shown, without database internals | `routes/products.js`, `models/Product.js` | all sixteen shoes; hidden and unknown shoes |
+| Every query value has a type and a range; unknown or repeated parameters are refused | `schemas/product.js` | unknown or malformed query values |
+| Search text is escaped and at most 40 characters: no regex injection, no slow patterns (ReDoS) | `routes/products.js` | search text is literal |
+| Search has its own rate limit (30 per minute) | `routes/products.js` | searching too fast is limited |
+| The catalogue is checked like an admin form before it is written (parts per type, whole rupees, no extra fields) | `schemas/product.js`, `services/catalogue.js` | a broken catalogue entry is refused |
+| Prices live only in the database; carts and orders will look them up again | `models/Product.js` | (step 4.4 and 4.5) |
+
 Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
 
 Run the tests: `cd backend && npm test`.

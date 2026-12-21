@@ -199,6 +199,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `SECURITY.md` lists each protection with its test; add a row with every security change.
 - Logins (`routes/auth.js`): the browser first gets `GET /api/auth/csrf` and sends its `csrfToken` as `X-CSRF-Token` on every POST/PUT/PATCH/DELETE. Cookies: `kadam_at` (JWT, 15 min), `kadam_rt` (refresh, path `/api/auth`, rotates), `kadam_csrf`; `__Host-`/`__Secure-` names in production. On 401 the client calls `POST /api/auth/refresh` once (409 = another tab already did: retry).
 - Protected routes use `authenticate({ sessions, cookies })` and read `req.user` (loaded from the database each time); admin routes add `requireAdmin` (404 for others). Rate limits per route come from `limit`, `byEmail`, `byUser` and are created inside the router, so every app has its own counters.
+- Products: `GET /api/products` (`type`, `q`, `minPrice`, `maxPrice`, `size`, `sort` featured|price-asc|price-desc|name, `page`, `perPage`) and `GET /api/products/:slug`. The database is filled from `frontend/src/data/products.json` by `cd backend && npm run seed` (keeps stock; `-- --stock` resets it); `npm run dev` seeds an empty development database by itself. Part lists per type are in `src/schemas/product.js` (`PARTS`), checked against the model JSONs by a test.
 - `JWT_SECRET` is required in production; empty in development means a new random one at each start (logins end on restart).
 - `npm install` blocks package install scripts (mongodb-memory-server's download is not needed).
 
@@ -261,6 +262,7 @@ Data and server
 - [x] 3.9 Lookbook: one day in four looks that travel sideways (pinned, scrubbed, draggable), stepped seams, giant Hindi words, pictures rendered from our own shoes. Phase 3 finished, cost ₹0
 - [x] 4.1 Backend server and hardening: Express 5, env checks, helmet, CORS, rate limit, operator and size checks, strict validation, safe errors, local replica set for transactions, 13 tests, SECURITY.md
 - [x] 4.2 Accounts: signup, login, rotating refresh with reuse detection, logout, password change, /api/me, CSRF, rate limits by IP and email, 27 tests
-- [ ] 4.3 Products API  ← NEXT
+- [x] 4.3 Products API: list with type, price, size, search and sort, one product by slug, seed from products.json, 38 tests
+- [ ] 4.4 Cart and wishlist  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

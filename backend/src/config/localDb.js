@@ -5,6 +5,7 @@
 // downloads the official build once (free, no account).
 import { existsSync, readdirSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
+import { connect } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
 // The newest MongoDB installed by the Windows installer, if any.
@@ -15,11 +16,22 @@ function installedMongo() {
   return versions.map((version) => `${root}/${version}/bin/mongod.exe`).find((file) => existsSync(file));
 }
 
-// keep: true stores the data in backend/.data (gitignored), so it survives a restart.
+const PORT = 27027;
+// Is something already listening there (the dev server's database, when the seed script runs)?
+const running = () =>
+  new Promise((done) => {
+    const socket = connect(PORT, '127.0.0.1');
+    socket.once('connect', () => done(socket.end() && true));
+    socket.once('error', () => done(false));
+  });
+
+// keep: true stores the data in backend/.data (gitignored), so it survives a restart. If that
+// database is already running (npm run dev in another window), it is used and left running.
 export async function startLocalDb({ keep = true } = {}) {
+  if (keep && (await running())) return { uri: `mongodb://127.0.0.1:${PORT}/?replicaSet=kadam`, stop: async () => {} };
   const { MongoMemoryReplSet } = await import('mongodb-memory-server');
   const systemBinary = process.env.MONGOMS_SYSTEM_BINARY ?? installedMongo();
-  const instance = { port: keep ? 27027 : undefined, storageEngine: 'wiredTiger' };
+  const instance = { port: keep ? PORT : undefined, storageEngine: 'wiredTiger' };
   if (keep) {
     instance.dbPath = fileURLToPath(new URL('../../.data/db/', import.meta.url));
     await mkdir(instance.dbPath, { recursive: true });

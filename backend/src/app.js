@@ -8,6 +8,7 @@ import { createSessions } from './services/sessions.js';
 import { checkCsrf } from './middleware/csrf.js';
 import { authRoutes } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
+import { productRoutes } from './routes/products.js';
 import { crossOrigin, headers, noStore, rejectOperators, requestId } from './middleware/security.js';
 import { everyRequest } from './middleware/rateLimits.js';
 import { handleErrors, unknownRoute } from './middleware/errors.js';
@@ -31,6 +32,7 @@ export function createApp({ env, dbReady, log = console, routes = [] }) {
   app.use(healthRoutes({ dbReady }));
   app.use('/api/auth', authRoutes({ sessions, cookies }));
   app.use('/api/me', meRoutes({ sessions, cookies }));
+  app.use('/api/products', productRoutes());
   for (const router of routes) app.use(router);
 
   app.use(unknownRoute);

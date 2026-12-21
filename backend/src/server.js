@@ -16,6 +16,16 @@ if (!uri) {
 }
 await connectDb(uri);
 
+// Development only: an empty database gets the catalogue by itself (production uses npm run seed).
+if (!isProduction) {
+  const { Product } = await import('./models/Product.js');
+  if (!(await Product.estimatedDocumentCount())) {
+    const { readCatalogue, seedProducts } = await import('./services/catalogue.js');
+    const { added } = await seedProducts(await readCatalogue());
+    console.log(`Empty database: added the ${added} shoes from products.json`);
+  }
+}
+
 const server = createServer(createApp({ env, dbReady }));
 // Slow clients cannot hold connections open forever.
 server.requestTimeout = 15_000;
