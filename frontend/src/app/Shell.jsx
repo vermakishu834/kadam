@@ -7,6 +7,7 @@ import { jumpTo, lockScroll, startSmoothScroll, unlockScroll } from '../motion/s
 import { useStage } from '../three/canvas/stage.js';
 import Cursor from '../components/cursor/Cursor.jsx';
 import ServerWake from '../components/ui/ServerWake.jsx';
+import BagChip from '../components/ui/BagChip.jsx';
 import { warmUp as wakeServer } from '../lib/wake.js';
 import Loader from '../components/loader/Loader.jsx';
 import Logo from '../components/brand/Logo.jsx';
@@ -190,6 +191,7 @@ export default function Shell() {
           onDone={() => setIntro('done')}
         />
       )}
+      <BagChip path={shown.path} hidden={intro !== 'done'} />
       <ServerWake />
       <Cursor />
     </>

@@ -202,7 +202,7 @@ function ProductPage({ product }) {
               <Link to="/" aria-label="KADAM, home" className="inline-block">
                 <Logo drawing={logo.horizontal} className="w-36 md:w-44" />
               </Link>
-              <Button to="/shop" quiet>
+              <Button to="/shop" quiet data-bag-beside>
                 All shoes
               </Button>
             </header>

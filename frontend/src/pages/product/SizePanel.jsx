@@ -36,6 +36,9 @@ function Sheet({ product, design = null, onClose }) {
   const [warn, setWarn] = useState(0); // counts the times "Add" was pressed without a size
   const [added, setAdded] = useState(false);
   const [glide, setGlide] = useState(0); // the first choice appears in place; later ones glide there
+  const [flying, setFlying] = useState(0); // pairs still in the air: the count waits for them to land
+  const sizeRow = useRef(null);
+  const bagCount = useRef(null);
   const pairs = useBag((s) => pairsIn(s.items));
   const add = useBag((s) => s.add);
   const { scrollYProgress } = useScroll({ container: scroller });
@@ -61,7 +64,49 @@ function Sheet({ product, design = null, onClose }) {
     if (!chosen) return setWarn((n) => n + 1);
     add(slug, uk, design);
     setAdded(true);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) fly(uk);
   };
+
+  // The chosen size steps into the bag: a copy of its square leaps in an arc from the size row to the
+  // bag count below, shrinking as it goes, and the count rolls on when it lands. Two layers make the
+  // arc: the outer one travels sideways at an even pace, the inner one rises, then falls.
+  // It is a child of the dialog itself (in the top layer, above the shade), placed in screen pixels.
+  const fly = (size) => {
+    const from = sizeRow.current?.querySelector(`input[value="${size}"]`)?.closest('label')?.getBoundingClientRect();
+    if (!from) return;
+    setFlying((n) => n + 1);
+    requestAnimationFrame(() => {
+      const to = bagCount.current?.getBoundingClientRect();
+      const box = dialog.current;
+      if (!to || !box) return setFlying((n) => n - 1);
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      const outer = document.createElement('span');
+      outer.setAttribute('aria-hidden', 'true');
+      outer.className = 'pointer-events-none fixed z-10 block p-[3px]';
+      Object.assign(outer.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+      const inner = document.createElement('span');
+      inner.className = 'on-rice stepped grid size-full place-items-center bg-accent text-body font-bold text-on-accent tabular-nums [--notch:6px]';
+      inner.textContent = size;
+      outer.append(inner);
+      box.append(outer);
+      const time = 650;
+      outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration: time, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' });
+      const flight = inner.animate(
+        [
+          { transform: 'translateY(0) scale(1)', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          { transform: `translateY(${Math.min(0, dy) - 56}px) scale(0.75)`, offset: 0.4, easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },
+          { transform: `translateY(${dy}px) scale(0.3)`, opacity: 0.6 },
+        ],
+        { duration: time, fill: 'forwards' },
+      );
+      flight.onfinish = () => {
+        outer.remove();
+        setFlying((n) => n - 1);
+      };
+    });
+  };
+  const shownPairs = pairs - flying;
   const hint = warn && !chosen ? 'Pick a size first.' : !chosen ? 'Pick a size to put this pair in your bag.' : chosen.stock <= FEW ? `Only ${chosen.stock} left in UK ${uk}.` : `UK ${uk} is in stock.`;
 
   return (
@@ -112,7 +157,7 @@ function Sheet({ product, design = null, onClose }) {
                 </Link>
               </legend>
               {/* A shake says "pick one first". The key restarts it on every try. */}
-              <m.div key={warn} animate={warn ? { x: [0, -10, 9, -6, 4, 0] } : {}} transition={{ duration: 0.45 }} className="relative mt-3 grid grid-cols-7">
+              <m.div ref={sizeRow} key={warn} animate={warn ? { x: [0, -10, 9, -6, 4, 0] } : {}} transition={{ duration: 0.45 }} className="relative mt-3 grid grid-cols-7">
                 {/* One mark for all sizes: it glides to the chosen one, a seventh of the row per size. */}
                 <m.span className="absolute top-0 left-0 block aspect-square w-[calc(100%/7)] p-[3px]" initial={false} animate={{ x: `${Math.max(0, place) * 100}%`, opacity: chosen ? 1 : 0 }} transition={{ x: { duration: glide, ease: STRIDE }, opacity: { duration: 0.2 } }} aria-hidden="true">
                   <span className="stepped block size-full bg-accent [--notch:6px]" />
@@ -142,22 +187,22 @@ function Sheet({ product, design = null, onClose }) {
                   </AnimatePresence>
                 </span>
               </Button>
-              {pairs > 0 && (
-                <p className="flex items-baseline gap-1.5 text-caption font-semibold" aria-live="polite">
-                  Your bag:
-                  <span className="relative inline-block overflow-hidden tabular-nums">
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <m.span key={pairs} className="inline-block" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.4, ease: STRIDE }}>
-                        {pairs}
-                      </m.span>
-                    </AnimatePresence>
-                  </span>
-                  {pairs === 1 ? 'pair' : 'pairs'}
-                  <Link to="/bag" className="ml-2 underline underline-offset-4 hover:text-mark">
-                    See your bag
-                  </Link>
-                </p>
-              )}
+              {/* Always in the layout, so the flying size has somewhere to land; shown once the bag has a pair. */}
+              <p className={`flex items-baseline gap-1.5 text-caption font-semibold transition-opacity duration-300 ${pairs > 0 ? '' : 'invisible opacity-0'}`} aria-live="polite">
+                Your bag:
+                <span ref={bagCount} className="relative inline-block overflow-hidden tabular-nums">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <m.span key={shownPairs} className="inline-block" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.4, ease: STRIDE }}>
+                      {shownPairs}
+                    </m.span>
+                  </AnimatePresence>
+                </span>
+                {shownPairs === 1 ? 'pair' : 'pairs'}
+                {/* Closes the panel first: a dialog sits above the page curtain. */}
+                <Link to="/bag" onClick={onClose} className="ml-2 underline underline-offset-4 hover:text-mark">
+                  See your bag
+                </Link>
+              </p>
             </m.div>
 
             <m.dl variants={item} className="mt-10 grid gap-5 border-t border-fg/15 pt-6 text-caption">

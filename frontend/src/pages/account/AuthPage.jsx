@@ -253,7 +253,7 @@ export default function AuthPage({ mode }) {
                             {general}
                           </p>
                         )}
-                        <Button type="submit" disabled={busy} aria-busy={busy} className="w-full [&>span]:text-center">
+                        <Button type="submit" busy={busy} className="w-full [&>span]:text-center">
                           {busy ? `${page.sending}…` : page.send}
                         </Button>
                       </div>

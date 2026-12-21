@@ -219,6 +219,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - The notice (indigo, three steps that climb, CSS only in index.css `.wake-note`) shows only while a visitor's call waits, after 0.7 s; then "Ready." for 1.6 s. Bottom left, top on phones (the bag bar is at the bottom). A separate `sr-only` `role="status"` says the words.
 - In development without the backend the console shows the knocks as 502s for 90 s; that is expected.
 
+## Micro-motion (5.6)
+- Bag chip (`src/components/ui/BagChip.jsx`, in the shell): fixed top right, shown once the bag has a pair, hidden on /bag, /checkout and during the intro. Count = this browser's pairs + a member's account pairs (account and cart code load only after the server answers). New count rolls (CSS `.count-in-*`), its three steps climb once (`.steps-climb`). A page with its own top-right link marks it `data-bag-beside`: the chip sits left of it, or under it when there is no room (phones). CSS only, no Motion in the shell.
+- Size panel: the chosen size leaps in an arc into "Your bag" (WAAPI, two layers: outer x, inner y and scale; a child of the dialog, so it is above the shade); the count waits for it (`flying`). "See your bag" closes the panel first.
+- `Button busy`: aria-busy, clicks ignored, full strength (not dimmed), three steps climb at its right (`.steps-wait`).
+
 - `StatusStairs` (`components/shop/`): four stairs placed > packed > shipped > delivered, clay up to the status, the logo's step mark on the current stair hops to the one under the pointer; `small` for list rows. `statusWord`, `placedDay` live there too. `DesignParts` lists a design's changed parts (bag and orders).
 
 ## Backend (`backend/`, Phase 4)
@@ -310,6 +315,7 @@ Data and server
 - [x] 5.3 Checkout (saved or new address, idempotent demo order, saffron fill while placing) and orders pages (list, order with status staircase, confirmation)
 - [x] 5.4 Size guide: saffron measuring tape with a slider and a typed length, the step mark springs to your UK size, chart with a sliding light, how to measure, fit per shoe type
 - [x] 5.5 Server warm-up: the site knocks on the sleeping free server when it opens, calls wait for it and retry when safe, a small climbing-steps notice while a visitor waits
-- [ ] 5.6 Micro-motion  ← NEXT
+- [x] 5.6 Micro-motion: bag chip with rolling count and climbing steps, the chosen size leaps into the bag, busy buttons. Phase 5 finished, cost ₹0
+- [ ] 6.1 Create-admin script  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

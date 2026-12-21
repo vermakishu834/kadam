@@ -79,7 +79,7 @@ export default function Order() {
           <Link to="/" aria-label="KADAM, home" className="inline-block">
             <Logo drawing={logo.horizontal} className="w-36 md:w-44" />
           </Link>
-          <Link to="/orders" className="text-caption font-bold underline underline-offset-4 hover:text-mark">
+          <Link to="/orders" data-bag-beside className="text-caption font-bold underline underline-offset-4 hover:text-mark">
             All your orders
           </Link>
         </div>
