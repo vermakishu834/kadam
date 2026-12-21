@@ -202,6 +202,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Products: `GET /api/products` (`type`, `q`, `minPrice`, `maxPrice`, `size`, `sort` featured|price-asc|price-desc|name, `page`, `perPage`) and `GET /api/products/:slug`. The database is filled from `frontend/src/data/products.json` by `cd backend && npm run seed` (keeps stock; `-- --stock` resets it); `npm run dev` seeds an empty development database by itself. Part lists per type are in `src/schemas/product.js` (`PARTS`), checked against the model JSONs by a test.
 - Cart (`/api/cart`: GET, `PUT /items {slug, uk, qty, design}` sets a line, `DELETE /items?slug&uk&design`, `POST /merge {items}` for the guest bag) and wishlist (`/api/wishlist`, `PUT`/`DELETE /:slug`). Lines are identified by slug + UK + design code (null = as made); the answer always carries today's prices, `subtotal`, `pairs`, and per line `available`/`problem`. Merge caps at the stock and lists `skipped` lines. Tests share `test/helpers.js` (`useDatabase`, `visitor`).
 - Orders (`/api/orders`): `POST {addressId} | {address}` with header `Idempotency-Key` (the browser makes one UUID per checkout attempt; the same key returns the same order, 200 instead of 201), `GET` (10 per page), `GET /:orderNo` (`KD` + 10 characters). Checkout runs in `session.withTransaction` (not Mongoose's `connection.transaction`: its retry reset fails on strict schemas). Addresses: `/api/me/addresses` (GET, POST, PATCH/DELETE `/:id`, at most 5). Every order has `demo: true`; no payment anywhere.
+- Designs (`/api/designs`: GET, `POST {slug, code, title}` (the same design again returns the saved one), `PATCH`/`DELETE /:id`) and the public `GET /api/share/:shareId` (nanoid 21; answers only slug, name, hindi, type, code: the browser turns the code into colours with `readDesign`). The code rule is `designCode` in `schemas/cart.js`, shared with the cart.
+- A POST without a CSRF token answers 403 before the login is checked; test 401 with a GET.
 - `JWT_SECRET` is required in production; empty in development means a new random one at each start (logins end on restart).
 - `npm install` blocks package install scripts (mongodb-memory-server's download is not needed).
 
@@ -267,6 +269,7 @@ Data and server
 - [x] 4.3 Products API: list with type, price, size, search and sort, one product by slug, seed from products.json, 38 tests
 - [x] 4.4 Cart and wishlist: server cart with prices looked up on every read, stock and design checks, guest bag merge, wishlist, 47 tests
 - [x] 4.5 Orders: demo checkout in one transaction, stock falls atomically, idempotency key, price copies, saved addresses, private orders, 55 tests
-- [ ] 4.6 Saved designs and share links  ← NEXT
+- [x] 4.6 Saved designs and share links: save, rename, delete, public nanoid links that show only the design, limits, 62 tests
+- [ ] 4.7 Security tests (plan list) and backend wrap-up  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

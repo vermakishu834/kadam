@@ -77,6 +77,17 @@ Demo checkout: no payment of any kind, nothing is delivered.
 | Public fields only: no database ids, user id or idempotency key in answers | `models/Order.js` (`publicOrder`) | an order |
 | Checkout limited to 10 per 15 minutes per account; at most 5 saved addresses (atomic check); Indian phone and PIN formats | `routes/orders.js`, `routes/me.js`, `schemas/order.js` | addresses |
 
+## Step 4.6: saved designs and share links (`routes/designs.js`)
+
+| Protection | Where | Test (`backend/test/designs.test.js`) |
+|---|---|---|
+| Share links are nanoid's 21 random characters (crypto random, 64^21): they cannot be guessed or counted through | `models/Design.js` | save, list, rename |
+| The public link shows only the shoe and the colour code: no title (free text), person, dates or database ids | `routes/designs.js` (`shareRoutes`) | the share link shows nothing about the person |
+| Public link lookups limited to 120 per 15 minutes per address | `routes/designs.js` | limits |
+| A design is checked against its shoe: on sale, the code's length fits the type, only swatch letters, something changed; no user id accepted | `schemas/design.js`, `routes/designs.js` | a design must fit its shoe |
+| Another visitor's design answers 404 for rename and delete; deleting a design ends its link; a shoe taken off sale ends its links | `routes/designs.js` | designs are private; a shoe taken off sale |
+| At most 50 designs per account; saving limited to 30 per 15 minutes per account | `routes/designs.js` | limits |
+
 Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
 
 Run the tests: `cd backend && npm test`.

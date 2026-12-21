@@ -8,12 +8,11 @@ export const MOST_LINES = 20;
 
 // The customizer's code: one letter per part, "." for "as made", a to p for the sixteen swatches.
 // Its exact length depends on the shoe, so the service checks that against the product.
-export const design = z
+export const designCode = z
   .string()
   .regex(/^[a-p.]{1,12}$/, 'Not a design code.')
-  .refine((code) => /[a-p]/.test(code), 'A design without changes is the shoe as made: send null.')
-  .nullable()
-  .default(null);
+  .refine((code) => /[a-p]/.test(code), 'A design without changes is the shoe as made: send null.');
+export const design = designCode.nullable().default(null);
 
 const uk = z.number().int().min(2).max(14);
 export const line = z.strictObject({ slug, uk, qty: z.number().int().min(1).max(MOST_PER_LINE), design });

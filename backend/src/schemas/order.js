@@ -14,7 +14,7 @@ export const address = z.strictObject({
 });
 export const MOST_ADDRESSES = 5;
 
-const objectId = z.string().regex(/^[0-9a-f]{24}$/, 'Not a valid id.');
+export const objectId = z.string().regex(/^[0-9a-f]{24}$/, 'Not a valid id.');
 export const addressParams = z.strictObject({ id: objectId });
 export const addressPatch = address.partial().refine((patch) => Object.keys(patch).length > 0, 'Change at least one field.');
 
