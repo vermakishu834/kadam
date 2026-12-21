@@ -19,5 +19,8 @@ reference/
 .DS_Store
 Thumbs.db
 
+# the private development database (backend/src/config/localDb.js)
+backend/.data/
+
 # downloaded source model (the pipeline fetches it again)
 scripts/model/.source/

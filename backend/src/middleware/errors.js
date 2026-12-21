@@ -1,0 +1,32 @@
+// The last two stops of every request: "no such route", and turning any error into a safe answer.
+// The visitor gets a short message and the request id; the details stay in the server log.
+import { HttpError } from '../lib/errors.js';
+
+export function unknownRoute(_req, _res, next) {
+  next(new HttpError(404, 'There is nothing at this address.'));
+}
+
+// Errors from express.json() before any route runs.
+const BODY_ERRORS = {
+  'entity.too.large': [413, 'The request is too large.'],
+  'entity.parse.failed': [400, 'The request body is not valid JSON.'],
+  'encoding.unsupported': [415, 'The request encoding is not supported.'],
+  'charset.unsupported': [415, 'The request encoding is not supported.'],
+};
+
+export const handleErrors = ({ production, log = console }) =>
+  // Express knows an error handler by its four arguments.
+  // eslint-disable-next-line no-unused-vars
+  function errorHandler(err, req, res, next) {
+    if (res.headersSent) return next(err);
+    const known = BODY_ERRORS[err.type];
+    const status = known?.[0] ?? (err instanceof HttpError ? err.status : 500);
+    const body = { error: known?.[1] ?? (err instanceof HttpError ? err.message : 'Something went wrong on our side.'), requestId: req.id };
+    if (err instanceof HttpError && err.details) body.details = err.details;
+
+    if (status >= 500) {
+      // Never the request body: it may hold a password.
+      log.error(JSON.stringify({ level: 'error', requestId: req.id, method: req.method, path: req.path, message: err.message, stack: production ? undefined : err.stack }));
+    }
+    res.status(status).json(body);
+  };

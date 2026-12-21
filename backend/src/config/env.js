@@ -1,0 +1,34 @@
+// Every setting the server reads from the environment, checked once at start.
+// A wrong or missing value stops the server with the setting's name (never its value).
+import { z } from 'zod';
+
+// An empty line in .env (`MONGODB_URI=`) means "not set".
+const optional = (schema) => z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    // Empty in development: a private local database starts by itself (see localDb.js).
+    MONGODB_URI: optional(z.string().regex(/^mongodb(\+srv)?:\/\/\S+$/, 'must start with mongodb:// or mongodb+srv://')),
+    // The only site allowed to call the API from a browser.
+    FRONTEND_ORIGIN: z.url({ protocol: /^https?$/ }).default('http://localhost:5173'),
+    // How many proxies stand in front of the server. Wrong values let anyone fake their IP address
+    // (and so dodge rate limits): 0 locally, set at deployment after checking the real headers.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(3).default(0),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+    if (!env.MONGODB_URI) ctx.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'is required in production' });
+    if (!env.FRONTEND_ORIGIN.startsWith('https://')) ctx.addIssue({ code: 'custom', path: ['FRONTEND_ORIGIN'], message: 'must use https in production' });
+  });
+
+export function readEnv(source = process.env) {
+  const result = schema.safeParse(source);
+  if (result.success) return Object.freeze(result.data);
+  const problems = result.error.issues.map(({ path, message }) => `  ${path.join('.')}: ${message}`).join('\n');
+  throw new Error(`The server settings are wrong:\n${problems}\nSee backend/.env.example.`);
+}
+
+export const env = readEnv();
+export const isProduction = env.NODE_ENV === 'production';

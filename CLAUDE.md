@@ -189,6 +189,16 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Sky colours are in `Sky.jsx`; indigo text must keep 4.5:1 on all ten (lowest now 5.2).
 - GSAP cannot animate x or y with `calc()` and CSS variables: use functions that measure.
 
+## Backend (`backend/`, Phase 4)
+- Run: `cd backend && npm install && npm run dev` → http://localhost:4000 (`/health`). The site reaches it through the Vite proxy (`/api` in `frontend/vite.config.js`), like the Vercel rewrite later. Tests: `npm test` (node:test + supertest), must pass before every backend commit.
+- Settings: `backend/.env` (gitignored), dummies in `.env.example`, checked by zod in `src/config/env.js`. With `MONGODB_URI` empty, development starts a private one-member replica set on port 27027 with the installed MongoDB (`src/config/localDb.js`, data in `backend/.data/`, gitignored). Do not touch the owner's MongoDB Windows service (27017).
+- Order in `src/app.js`: request id > helmet > no-store > CORS > rate limit > JSON (20 KB) > reject `$`/`.` keys > routes > 404 > errors. New routers go before the 404.
+- Every route uses `validate({ params, query, body })` with strict zod schemas and reads only `req.valid`; a part without a schema must be empty.
+- Mongoose `sanitizeFilter` is on: our own operators need `mongoose.trusted({ $gte: n })`, or the query is refused (fails safe).
+- Throw `HttpError(status, message)` for answers the visitor may see; anything else becomes a plain 500. Never log request bodies.
+- `SECURITY.md` lists each protection with its test; add a row with every security change.
+- `npm install` blocks package install scripts (mongodb-memory-server's download is not needed).
+
 ## Security rules
 Auth
 - bcrypt cost 12 (72-byte password max). JWT in httpOnly, secure, sameSite=strict cookies, never localStorage.
@@ -246,6 +256,7 @@ Data and server
 - [x] 3.7c Sixteen shoes in three types: four boots and four loafers, shop filter by type, product pages switch the 3D model, hotspots and AR files per type, bolder Geru
 - [x] 3.8 Customizer "Split seam": drag a seam across the live shoe to compare yours with the original, 16 colours, click a part on the shoe, share link, bag with design; size panel text per type
 - [x] 3.9 Lookbook: one day in four looks that travel sideways (pinned, scrubbed, draggable), stepped seams, giant Hindi words, pictures rendered from our own shoes. Phase 3 finished, cost ₹0
-- [ ] 4.1 Server and hardening  ← NEXT
+- [x] 4.1 Backend server and hardening: Express 5, env checks, helmet, CORS, rate limit, operator and size checks, strict validation, safe errors, local replica set for transactions, 13 tests, SECURITY.md
+- [ ] 4.2 Auth and CSRF  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
