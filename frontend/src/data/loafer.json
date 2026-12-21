@@ -1,0 +1,45 @@
+{
+  "regions": [
+    {
+      "id": "vamp",
+      "label": "Moc toe"
+    },
+    {
+      "id": "quarters",
+      "label": "Quarters"
+    },
+    {
+      "id": "strap",
+      "label": "Penny strap"
+    },
+    {
+      "id": "lining",
+      "label": "Lining"
+    },
+    {
+      "id": "insole",
+      "label": "Insole"
+    },
+    {
+      "id": "sole",
+      "label": "Sole"
+    },
+    {
+      "id": "heel",
+      "label": "Block heel"
+    }
+  ],
+  "mark": "quarters",
+  "credit": "\"Leather women's shoes\" by SUSUSUBE, CC BY 4.0, modified",
+  "presets": {
+    "original": {
+      "vamp": "#262423",
+      "quarters": "#272726",
+      "strap": "#262524",
+      "lining": "#2a2929",
+      "insole": "#292929",
+      "sole": "#292828",
+      "heel": "#282828"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "regions": [
+    {
+      "id": "leather",
+      "label": "Leather upper"
+    },
+    {
+      "id": "gore",
+      "label": "Elastic sides"
+    },
+    {
+      "id": "tabs",
+      "label": "Pull tabs"
+    },
+    {
+      "id": "collar",
+      "label": "Collar trim"
+    },
+    {
+      "id": "sole",
+      "label": "Lug sole"
+    },
+    {
+      "id": "tread",
+      "label": "Tread"
+    }
+  ],
+  "mark": "tabs",
+  "credit": "\"Chelsea Boots Lowpoly\" by MalahovaVladislava, CC BY 4.0, modified",
+  "presets": {
+    "original": {
+      "leather": "#0a0a08",
+      "gore": "#2c2f30",
+      "tabs": "#1f211e",
+      "collar": "#131716",
+      "sole": "#1e201f",
+      "tread": "#181b1a"
+    }
+  }
+}

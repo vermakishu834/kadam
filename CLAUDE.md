@@ -93,6 +93,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Toe points to +x, outer side to +z. Check changes at `/lab/model`; transparent stills for product images come from `/lab/render?shoe=raat&pose=heel` (development only), taken by `npm run products` (see Catalogue).
 - AR files: `cd scripts && npm run ar` bakes each product's colours into the texture (AR apps cannot run our shader) and writes `frontend/public/models/ar/<slug>.glb` (about 1 MB, plain glTF: no meshopt, quantization or WebP) and `<slug>.usdz` (about 2.3 MB, made in Chrome at `/lab/ar` with three's USDZExporter, textures re-encoded as JPEG, every file 64-byte aligned). Run it after changing product colours. Check them at `/lab/ar?shoe=raat` (`&turn=-1.3` for the heel).
 - Credit in footer and README: "Shoe model © 2021 Shopify, CC BY 4.0, modified."
+- **Three shoe types** (the owner chose them, December 2026): sneaker (the model above), Chelsea boot ("Chelsea Boots Lowpoly" by MalahovaVladislava) and loafer ("Leather women's shoes" by SUSUSUBE), both CC BY 4.0 from Sketchfab, credited in the footer. A Sketchfab sneaker was rejected: its textures were photos of a real brand's shoe. Check every new model's textures for brand marks before using it.
+- The owner downloads Sketchfab zips (an account is needed; never make one); they are unpacked into `scripts/model/.source/<name>/` (gitignored).
+- `cd scripts && npm run types` builds `frontend/public/models/chelsea-2k/1k.glb`, `loafer-2k/1k.glb` and `frontend/src/data/chelsea.json`, `loafer.json`. Settings per type in `scripts/model/types.mjs`: island-to-part lists, up and toe directions, where the KADAM mark goes, boxes of the artist's marks to paint out, and per part `soften` (0 = grain only from the normal map, for near-black colour textures) and `even` (evens out patchy gloss). Every model stands the same way: toe +x, sole on y = 0, 29.8 cm long.
+- `npm run islands -- <name>` draws a source model's numbered UV islands (`.source/<name>/islands.jpg`) to assign parts.
+- In the browser: `src/three/shoe/models.js` (`MODELS`: url, parts, mark colour, credit). `<ShoeModel model="chelsea" />`; the default is the sneaker. The shader darkens back faces (inside the boot, which has no insole). See them at `/lab/model?type=chelsea` and `?type=loafer`.
 - Footer: "Demo project for portfolio purposes. Not a real store. No real orders or payments."
 
 ## Catalogue
@@ -216,6 +221,8 @@ Data and server
 - [x] 3.5 Hotspots: six markers stay on the turning shoe and hide behind it, cards with the part's colour, Escape, region light
 - [x] 3.6 Glass size panel: dialog, size mark that glides, stock hints, shake without a size, guest bag in the browser
 - [x] 3.7 AR: "See it on your floor" opens Quick Look (iPhone) or Scene Viewer (Android) at real size with baked files; QR popover on computers. Not yet tried on a real phone
-- [ ] 3.8 Customizer (see PLAN)  ← NEXT
+- [x] 3.7b Chelsea boot and loafer models: built, recolourable by part, KADAM mark (boot heel, loafer insole), artist's marks painted out, credits. Shown only in /lab/model so far
+- [ ] 3.7c Catalogue with three types: products for boot and loafer, pictures, shop filter by type, product pages load the right model, hotspots, AR files, bolder sneaker colours  ← NEXT
+- [ ] 3.8 Customizer (see PLAN; layout "Split seam" was locked on the decision page, waits for 3.7c)
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

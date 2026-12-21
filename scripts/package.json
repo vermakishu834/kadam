@@ -9,7 +9,9 @@
     "products": "node products/render.mjs",
     "fonts": "node fonts/build.mjs",
     "ar": "node model/ar.mjs",
-    "logo": "node brand/export-logo.mjs && node brand/export-files.mjs"
+    "logo": "node brand/export-logo.mjs && node brand/export-files.mjs",
+    "types": "node model/buildTypes.mjs",
+    "islands": "node model/islands.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "5.3.1",

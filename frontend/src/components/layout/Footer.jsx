@@ -6,6 +6,11 @@ import StairEdge from '../motion/StairEdge.jsx';
 import Logo from '../brand/Logo.jsx';
 import logo from '../../data/logo.json';
 
+const CREDITS = [
+  { title: 'Chelsea Boots Lowpoly', url: 'https://sketchfab.com/3d-models/chelsea-boots-lowpoly-4a0b039dfd8b4cee9da09dd893d5fae1', author: 'MalahovaVladislava' },
+  { title: "Leather women's shoes", url: 'https://sketchfab.com/3d-models/leather-womens-shoes-31083c251dde4921b4ba2196698df4b0', author: 'SUSUSUBE' },
+];
+
 const LINKS = [
   ['/', 'Home'],
   ['/shop', 'Shop'],
@@ -66,6 +71,15 @@ export default function Footer({ from = 'on-rice', shoe }) {
               </a>
               , modified.
             </p>
+            {/* The two Sketchfab models: CC BY asks for the title, the author and the licence. */}
+            {CREDITS.map(({ title, url, author }) => (
+              <p key={url}>
+                <a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-mark">
+                  {title}
+                </a>{' '}
+                by {author}, CC BY 4.0, modified.
+              </p>
+            ))}
             <p>Anek and Figtree fonts, SIL Open Font License.</p>
           </div>
         </div>
