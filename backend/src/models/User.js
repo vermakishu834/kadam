@@ -12,6 +12,11 @@ const userSchema = new mongoose.Schema(
     status: { type: String, enum: ['active', 'suspended'], default: 'active' },
     passwordChangedAt: { type: Date },
     wishlist: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }], default: [] },
+    // Delivery addresses (demo: nothing is sent). Checked by schemas/order.js before they get here.
+    addresses: {
+      type: [{ name: String, phone: String, line1: String, line2: String, city: String, state: String, pin: String }],
+      default: [],
+    },
   },
   { timestamps: true, strict: 'throw' },
 );
@@ -19,3 +24,5 @@ const userSchema = new mongoose.Schema(
 export const User = mongoose.models.User ?? mongoose.model('User', userSchema);
 
 export const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt });
+
+export const publicAddress = ({ id, name, phone, line1, line2, city, state, pin }) => ({ id, name, phone, line1, line2, city, state, pin });

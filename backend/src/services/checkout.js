@@ -1,0 +1,75 @@
+// The demo checkout: the cart becomes an order in one transaction. Either everything happens (stock
+// falls for every line, the order is saved, the cart is emptied) or nothing does.
+import { randomInt } from 'node:crypto';
+import mongoose from 'mongoose';
+import { HttpError } from '../lib/errors.js';
+import { Cart } from '../models/Cart.js';
+import { Order } from '../models/Order.js';
+import { Product } from '../models/Product.js';
+import { viewCart } from './cart.js';
+
+const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const newOrderNo = () => `KD${Array.from({ length: 10 }, () => LETTERS[randomInt(LETTERS.length)]).join('')}`;
+const SHIPPING = 0; // a demo: nothing is ever sent
+
+class SoldOut extends HttpError {}
+
+// Places the order for `user` from their cart. Answers { order, created }: created is false when this
+// key already made an order (a double click, a retry after a lost answer), which is then returned again.
+export async function placeOrder(user, address, key) {
+  const earlier = await Order.findOne({ userId: user._id, idempotencyKey: key });
+  if (earlier) return { order: earlier, created: false };
+
+  const cart = await Cart.findOne({ userId: user._id });
+  const view = cart ? await viewCart(cart) : { items: [] };
+  if (!view.items.length) throw new HttpError(409, 'Your bag is empty.');
+  const problems = view.items.filter(({ available }) => !available);
+  if (problems.length) throw new HttpError(409, 'Some of your bag cannot be bought. Change it and try again.', problems.map(({ slug, uk, problem }) => ({ slug, uk, problem })));
+
+  // withTransaction runs the callback again by itself if it meets another buyer's transaction (a write
+  // conflict). Mongoose's connection.transaction() would also reset created documents before a retry,
+  // which fails on strict schemas; nothing here needs it, because every retry builds the order anew.
+  const session = await mongoose.startSession();
+  try {
+    let order;
+    await session.withTransaction(async () => {
+      const items = [];
+      for (const { product: id, uk, qty, design } of cart.items) {
+        // One conditional step: lower the stock only if there is still enough. Two buyers of the last
+        // pair cannot both succeed, and stock can never go below zero.
+        const product = await Product.findOneAndUpdate(
+          { _id: id, active: true, sizes: mongoose.trusted({ $elemMatch: { uk, stock: { $gte: qty } } }) },
+          { $inc: { 'sizes.$.stock': -qty } },
+          { session, returnDocument: 'after' },
+        );
+        if (!product) {
+          const now = await Product.findById(id).session(session);
+          const left = now?.sizes.find((s) => s.uk === uk)?.stock ?? 0;
+          throw new SoldOut(409, left ? `Only ${left} left of ${now.name} in UK ${uk}.` : `${now?.name ?? 'A shoe'} in UK ${uk} has just sold out.`);
+        }
+        items.push({ product: product._id, slug: product.slug, name: product.name, type: product.type, uk, qty, design, price: product.price, lineTotal: product.price * qty });
+      }
+      const subtotal = items.reduce((sum, { lineTotal }) => sum + lineTotal, 0);
+      const now = new Date();
+      const [created] = await Order.create(
+        [{ orderNo: newOrderNo(), userId: user._id, items, address, subtotal, shipping: SHIPPING, total: subtotal + SHIPPING, statusHistory: [{ status: 'placed', at: now }], idempotencyKey: key }],
+        { session },
+      );
+      // Only the cart as it was read: if another tab changed it meanwhile, stop and let the visitor look again.
+      const emptied = await Cart.updateOne({ _id: cart._id, __v: cart.__v }, { $set: { items: [] }, $inc: { __v: 1 } }, { session });
+      if (!emptied.modifiedCount) throw new HttpError(409, 'Your bag changed in another tab. Check it and try again.');
+      order = created;
+    });
+    return { order, created: true };
+  } catch (err) {
+    // The same key at the same moment (a double click): the other request made the order.
+    if (err.code === 11000 && err.keyPattern?.idempotencyKey) {
+      const made = await Order.findOne({ userId: user._id, idempotencyKey: key });
+      if (made) return { order: made, created: false };
+      throw new HttpError(409, 'This order is being placed. Wait a moment.');
+    }
+    throw err;
+  } finally {
+    await session.endSession();
+  }
+}

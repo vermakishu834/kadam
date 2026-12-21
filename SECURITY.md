@@ -61,6 +61,22 @@ This file lists what protects the API and the test that proves each point. Phase
 | Two tabs saving at once: the second gets a clear 409 instead of silently undoing the first (optimistic concurrency) | `models/Cart.js` | (by design) |
 | Writes limited to 150 per 15 minutes per account | `routes/cart.js`, `routes/wishlist.js` | (shared limiter, tested in 4.2) |
 
+## Step 4.5: orders and addresses (`routes/orders.js`, `services/checkout.js`, `routes/me.js`)
+
+Demo checkout: no payment of any kind, nothing is delivered.
+
+| Protection | Where | Test (`backend/test/orders.test.js`) |
+|---|---|---|
+| No price, total, shipping or user id accepted; every rupee is worked out on the server from the database | `schemas/order.js`, `services/checkout.js` | an order: money is worked out on the server |
+| Stock falls atomically inside one transaction (`$elemMatch` stock >= qty, then `$inc`): two buyers of the last pair cannot both succeed, stock never goes below zero, and a failure changes nothing | `services/checkout.js` | two buyers, one last pair |
+| Idempotency-Key header + unique index (user, key): a double click or a retry makes one order, also when both requests arrive at the same moment | `models/Order.js`, `services/checkout.js` | a double click makes one order |
+| The cart is emptied only if it is still the version that was checked (another tab's change stops the checkout) | `services/checkout.js` | (by design) |
+| Orders keep a copy of names, prices and the address, so later edits rewrite no order | `models/Order.js` | an order (price change); addresses (edited after checkout) |
+| Another user's order or address answers 404, the same as one that does not exist; order numbers grant nothing | `routes/orders.js`, `routes/me.js` | orders are private; addresses |
+| Order numbers: 10 random characters from `crypto.randomInt` (31^10), no confusable letters | `services/checkout.js` | an order |
+| Public fields only: no database ids, user id or idempotency key in answers | `models/Order.js` (`publicOrder`) | an order |
+| Checkout limited to 10 per 15 minutes per account; at most 5 saved addresses (atomic check); Indian phone and PIN formats | `routes/orders.js`, `routes/me.js`, `schemas/order.js` | addresses |
+
 Known trade-off: signup says when an email already has an account (there is no email service to hide it behind a "check your inbox" message). The signup limit makes collecting emails this way slow.
 
 Run the tests: `cd backend && npm test`.

@@ -9,7 +9,7 @@ import { readCatalogue, seedProducts } from '../src/services/catalogue.js';
 import mongoose from 'mongoose';
 
 const env = readEnv({ NODE_ENV: 'test', MONGODB_URI: 'mongodb://x', JWT_SECRET: 'k'.repeat(48) });
-export const makeApp = () => createApp({ env, dbReady: () => true, log: { error: () => {} } });
+export const makeApp = () => createApp({ env, dbReady: () => true, log: { error: (...a) => process.env.SHOW_ERRORS && console.error(...a) } });
 
 // A throwaway database with the real catalogue, for the whole test file.
 export function useDatabase() {
