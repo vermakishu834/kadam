@@ -6,6 +6,8 @@ import { transition } from '../motion/pageTransition.js';
 import { jumpTo, lockScroll, startSmoothScroll, unlockScroll } from '../motion/scroll.js';
 import { useStage } from '../three/canvas/stage.js';
 import Cursor from '../components/cursor/Cursor.jsx';
+import ServerWake from '../components/ui/ServerWake.jsx';
+import { warmUp as wakeServer } from '../lib/wake.js';
 import Loader from '../components/loader/Loader.jsx';
 import Logo from '../components/brand/Logo.jsx';
 import logo from '../data/logo.json';
@@ -143,6 +145,11 @@ export default function Shell() {
     if (location.pathname === shown.path && location.key !== shown.key) setShown({ path: location.pathname, key: location.key });
   }, [location, shown]);
 
+  // Knock on the free server once, so it is awake by the time a page needs it (lib/wake.js).
+  useEffect(() => {
+    wakeServer();
+  }, []);
+
   return (
     <>
       <div ref={page} tabIndex={-1} className="outline-none">
@@ -183,6 +190,7 @@ export default function Shell() {
           onDone={() => setIntro('done')}
         />
       )}
+      <ServerWake />
       <Cursor />
     </>
   );

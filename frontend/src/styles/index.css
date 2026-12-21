@@ -306,3 +306,51 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     clip-path: polygon(0 100%, 0 66.67%, 3vw 66.67%, 3vw 33.33%, 6vw 33.33%, 6vw 0, 100% 0, 100% 100%);
   }
 }
+
+/* Server waking notice (components/ui/ServerWake.jsx). It rises from the bottom edge (from the top on
+   phones, where the bag keeps its total at the bottom), and leaves faster than it comes. While the
+   server wakes, its three steps light one after another, climbing, like the logo's stair. */
+.wake-note {
+  --away: translateY(calc(100% + 2rem));
+  transform: var(--away);
+  opacity: 0;
+  transition:
+    transform 0.25s var(--ease-exit),
+    opacity 0.25s var(--ease-exit);
+}
+@media (max-width: 639px) {
+  .wake-note {
+    --away: translateY(calc(-100% - 1rem));
+  }
+}
+.wake-note[data-show] {
+  transform: none;
+  opacity: 1;
+  transition-duration: 0.5s, 0.3s;
+  transition-timing-function: var(--ease-stride);
+}
+.wake-step {
+  opacity: 0.25;
+  animation: wake-climb 1.5s var(--ease-stride) infinite;
+}
+.wake-step:nth-child(2) { animation-delay: 0.25s; }
+.wake-step:nth-child(3) { animation-delay: 0.5s; }
+.wake-note[data-ready] .wake-step {
+  animation: none;
+  opacity: 1;
+}
+@keyframes wake-climb {
+  0% { opacity: 0.25; transform: translateY(3px); }
+  20%, 60% { opacity: 1; transform: none; }
+  100% { opacity: 0.25; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wake-note,
+  .wake-note[data-show] {
+    transform: none;
+  }
+  .wake-step {
+    animation: none;
+    opacity: 1;
+  }
+}

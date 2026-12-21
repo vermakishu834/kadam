@@ -213,6 +213,12 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Saffron tape: a native range input over the ruler (keyboard and screen readers for free; the ticks sit inset by half its thumb so centimetres line up), a typed length (comma or point, 15 to 40 cm counts). The midnight step mark springs to the size's step (GSAP `x`/`y`, ease `spring`), the chart's light slides to its row (`y`, not a background change). Ticks draw themselves on entrance; the tape strip under the opening runs past with the scroll.
 - Linked from the footer and the size panel ("Find your size", which closes the panel first: a dialog sits above the page curtain).
 
+## Server warm-up (`src/lib/wake.js`, `src/components/ui/ServerWake.jsx`)
+- Render's free server sleeps after 15 minutes. The shell knocks on `/api/health` 1.5 s after the site opens (`warmUp`), so it wakes while the visitor looks around.
+- `api()` waits for `wake()` when a call finds the server asleep (network error, 502 to 504), then repeats the call only when that is safe: GET/PUT/PATCH/DELETE, a POST with `Idempotency-Key`, or a 502/503 (never reached the server). Other POSTs say "The server has just woken up. Try again." Knocking stops after 90 s.
+- The notice (indigo, three steps that climb, CSS only in index.css `.wake-note`) shows only while a visitor's call waits, after 0.7 s; then "Ready." for 1.6 s. Bottom left, top on phones (the bag bar is at the bottom). A separate `sr-only` `role="status"` says the words.
+- In development without the backend the console shows the knocks as 502s for 90 s; that is expected.
+
 - `StatusStairs` (`components/shop/`): four stairs placed > packed > shipped > delivered, clay up to the status, the logo's step mark on the current stair hops to the one under the pointer; `small` for list rows. `statusWord`, `placedDay` live there too. `DesignParts` lists a design's changed parts (bag and orders).
 
 ## Backend (`backend/`, Phase 4)
@@ -303,6 +309,7 @@ Data and server
 - [x] 5.2 Bag page: guest bag priced by the server, account bag with merge at login, stepper, remove with undo (Flip), sliding digits, floating total on phones
 - [x] 5.3 Checkout (saved or new address, idempotent demo order, saffron fill while placing) and orders pages (list, order with status staircase, confirmation)
 - [x] 5.4 Size guide: saffron measuring tape with a slider and a typed length, the step mark springs to your UK size, chart with a sliding light, how to measure, fit per shoe type
-- [ ] 5.5 Server warm-up  ← NEXT
+- [x] 5.5 Server warm-up: the site knocks on the sleeping free server when it opens, calls wait for it and retry when safe, a small climbing-steps notice while a visitor waits
+- [ ] 5.6 Micro-motion  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

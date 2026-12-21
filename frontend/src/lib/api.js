@@ -4,8 +4,12 @@
 // 2. The login lives in httpOnly cookies the page cannot read. When the 15-minute access cookie runs
 //    out (401), api() asks once for a new one (refresh) and repeats the call.
 // 3. Every failure becomes an ApiError with a message a visitor can read.
+// 4. A sleeping server (free hosting) is woken (lib/wake.js) and the call is tried again when that
+//    is safe: a read, a change that gives the same result twice, or one with an Idempotency-Key.
 // The site and the API share one address (/api, through the Vite proxy now and Vercel later), so
 // the cookies stay same-site and sameSite=strict works.
+import { useServer, wake, whileWaiting } from './wake.js';
+
 const BASE = '/api';
 const ASLEEP = 'The server is not answering. It may be waking up: try again in a minute.';
 const STALE_PAGE = 'This page is out of date. Reload it and try again.'; // the server's CSRF refusal
@@ -61,7 +65,25 @@ async function read(res) {
   throw new ApiError(res.status, body.error, body.details);
 }
 
-export async function api(path, { method = 'GET', body, headers = {} } = {}) {
+const isAsleep = (err) => err instanceof ApiError && err.message === ASLEEP;
+// Safe to send twice: the second time gives the same result as the first.
+const repeatable = (method, headers, status) => method !== 'POST' || 'Idempotency-Key' in headers || status === 502 || status === 503;
+
+export async function api(path, options = {}) {
+  // The server is being woken already: wait for it instead of knocking on a closed door.
+  if (useServer.getState().status === 'waking') await whileWaiting(wake);
+  try {
+    return await attempt(path, options);
+  } catch (err) {
+    if (!isAsleep(err)) throw err;
+    const up = await whileWaiting(wake);
+    if (!up) throw err;
+    if (!repeatable(options.method ?? 'GET', options.headers ?? {}, err.status)) throw new ApiError(0, 'The server has just woken up. Try again.');
+    return attempt(path, options);
+  }
+}
+
+async function attempt(path, { method = 'GET', body, headers = {} } = {}) {
   const changes = method !== 'GET';
   const send = async (freshToken = false) =>
     call(path, {
