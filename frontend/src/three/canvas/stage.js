@@ -55,16 +55,22 @@ export const useStage = create(() => ({
   active: false, // a 3D section is on screen
   wanted: false, // some page has asked for 3D, so load the canvas
   ready: false, // the shoe is loaded and compiled
+  readyModel: null, // which shoe type `ready` is about
   tier: pickTier(),
   colourway: COLOURWAYS.kesar, // the visitor's choice on the home page
   guest: null, // the colours of the product page that is open; they go before `colourway`
+  model: 'sneaker', // the guest's shoe type (src/three/shoe/models.js); the home page uses the sneaker
 }));
 
-// Shows the colours of one product without touching the visitor's own choice. null ends it.
-export function dressShoe(guest) {
+// Shows one product (its colours and its shoe type) without touching the visitor's own choice.
+// null ends it. Another type means another model: `ready` is false until that one is loaded.
+export function dressShoe(guest, model = 'sneaker') {
   stage.recolour = guest ?? useStage.getState().colourway;
-  useStage.setState({ guest });
+  useStage.setState({ guest, model: guest ? model : 'sneaker' });
 }
+
+// True when the shoe on the stage is this type and is ready to be drawn.
+export const readyFor = (model) => (s) => s.ready && s.readyModel === model;
 
 // Download and prepare the 3D shoe without showing it, because the visitor will probably need it soon.
 export const prepareStage = () => useStage.setState({ wanted: true });

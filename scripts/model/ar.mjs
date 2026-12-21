@@ -15,11 +15,15 @@ import puppeteer from 'puppeteer-core';
 import sharp from 'sharp';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
-const SOURCE = here('../../frontend/public/models/shoe-1k.glb');
 const OUT = here('../../frontend/public/models/ar/');
-const products = JSON.parse(await readFile(here('../../frontend/src/data/products.json'), 'utf8'));
-const { regions } = JSON.parse(await readFile(here('../../frontend/src/data/shoe.json'), 'utf8'));
-const MARK = regions.findIndex(({ id }) => id === 'accents'); // the heel mark takes the panels' colour
+const data = async (name) => JSON.parse(await readFile(here(`../../frontend/src/data/${name}.json`), 'utf8'));
+const products = await data('products');
+// Per shoe type: the site's small model, its parts, the part whose colour the KADAM mark takes, and the credit.
+const TYPES = {
+  sneaker: { file: 'shoe-1k.glb', ...(await data('shoe')), mark: 'accents', credit: 'Shoe model © 2021 Shopify, CC BY 4.0, modified' },
+  chelsea: { file: 'chelsea-1k.glb', ...(await data('chelsea')) },
+  loafer: { file: 'loafer-1k.glb', ...(await data('loafer')) },
+};
 const only = process.argv.slice(2);
 const chosen = products.filter(({ slug }) => !only.length || only.includes(slug));
 const FRONTEND = new URL('../../frontend/', import.meta.url);
@@ -74,24 +78,34 @@ function regionMap(prim) {
 }
 
 // The site's file stores numbers as small integers (quantization). AR apps want plain floats.
-const read = async () => {
-  const doc = await io.read(SOURCE);
+const read = async (file) => {
+  const doc = await io.read(here(`../../frontend/public/models/${file}`));
   await doc.transform(dequantize());
   return doc;
 };
-const source = await read();
-const prim = source.getRoot().listMeshes()[0].listPrimitives()[0];
-const material = source.getRoot().listMaterials()[0];
-const map = regionMap(prim);
-const detailTexture = material.getBaseColorTexture();
-const detail = await sharp(detailTexture.getImage()).resize(SIZE, SIZE).ensureAlpha().raw().toBuffer();
-// AR apps do not all read WebP: the other two textures become JPEG once, for every product.
+// AR apps do not all read WebP: the other two textures become JPEG once per type.
 const jpeg = async (texture, quality) => sharp(texture.getImage()).removeAlpha().jpeg({ quality, mozjpeg: true }).toBuffer();
-const normal = await jpeg(material.getNormalTexture(), 88);
-const orm = await jpeg(material.getMetallicRoughnessTexture(), 85);
+const prepared = {};
+async function prepare(type) {
+  if (prepared[type]) return prepared[type];
+  const { file, regions, mark } = TYPES[type];
+  const source = await read(file);
+  const prim = source.getRoot().listMeshes()[0].listPrimitives()[0];
+  const material = source.getRoot().listMaterials()[0];
+  prepared[type] = {
+    regions,
+    MARK: regions.findIndex(({ id }) => id === mark), // the KADAM mark takes this part's colour
+    map: regionMap(prim),
+    detail: await sharp(material.getBaseColorTexture().getImage()).resize(SIZE, SIZE).ensureAlpha().raw().toBuffer(),
+    normal: await jpeg(material.getNormalTexture(), 88),
+    orm: await jpeg(material.getMetallicRoughnessTexture(), 85),
+  };
+  return prepared[type];
+}
 
 await mkdir(OUT, { recursive: true });
 for (const product of chosen) {
+  const { regions, MARK, map, detail, normal, orm } = await prepare(product.type);
   const colours = regions.map(({ id }) => linearHex(product.regionColours[id]));
   const baked = Buffer.alloc(SIZE * SIZE * 3);
   for (let i = 0; i < SIZE * SIZE; i++) {
@@ -105,7 +119,7 @@ for (const product of chosen) {
     }
   }
 
-  const doc = await read();
+  const doc = await read(TYPES[product.type].file);
   const root = doc.getRoot();
   const shoe = root.listMeshes()[0].listPrimitives()[0];
   const mat = root.listMaterials()[0].setName(`kadam-${product.slug}`).setAlphaMode('OPAQUE').setBaseColorFactor([1, 1, 1, 1]);
@@ -113,10 +127,11 @@ for (const product of chosen) {
   mat.getBaseColorTexture().setImage(await sharp(baked, { raw: { width: SIZE, height: SIZE, channels: 3 } }).jpeg({ quality: 86, mozjpeg: true }).toBuffer()).setMimeType('image/jpeg').setName('colour');
   mat.getNormalTexture().setImage(normal).setMimeType('image/jpeg').setName('normal');
   mat.getMetallicRoughnessTexture().setImage(orm).setMimeType('image/jpeg').setName('orm');
+  // The boot and the loafer use the same picture for occlusion: it is the same texture object.
   // Plain glTF: no WebP, no meshopt, nothing an AR app might not know.
   root.listExtensionsUsed().forEach((e) => ['EXT_texture_webp', 'EXT_meshopt_compression', 'KHR_mesh_quantization'].includes(e.extensionName) && e.dispose());
   root.listMeshes()[0].setName(product.name);
-  root.getAsset().copyright = 'Shoe model © 2021 Shopify, CC BY 4.0, modified for KADAM';
+  root.getAsset().copyright = `${TYPES[product.type].credit} for KADAM`;
   await doc.transform(prune());
   const file = new URL(`${product.slug}.glb`, `file:///${OUT.replace(/\\/g, '/')}`);
   await writeFile(file, await io.writeBinary(doc));

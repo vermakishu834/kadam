@@ -28,7 +28,7 @@ const TAU = Math.PI * 2;
 const nearest = (target, from) => target + TAU * Math.round((from - target) / TAU);
 const degrees = (radians) => Math.round(((((radians * 180) / Math.PI) % 360) + 360) % 360);
 
-export default function Viewer({ surface, section, colours }) {
+export default function Viewer({ type, surface, section, colours }) {
   const root = useRef(null);
   const area = useRef(null);
   const panel = useRef(null);
@@ -159,7 +159,7 @@ export default function Viewer({ surface, section, colours }) {
   const openSpot = (index) => {
     setSpot(index);
     if (index === null) return;
-    fly(SPOTS[index]);
+    fly(SPOTS[type][index]);
     setChosen(null);
   };
 
@@ -197,7 +197,7 @@ export default function Viewer({ surface, section, colours }) {
         className="pointer-events-auto absolute inset-x-0 top-[34svh] bottom-[24svh] z-30 outline-none select-none focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-current landscape:top-[18svh] landscape:bottom-[10svh] landscape:left-[38vw]"
       />
 
-      <Hotspots open={spot} onOpen={openSpot} colours={colours} />
+      <Hotspots type={type} open={spot} onOpen={openSpot} colours={colours} />
 
       <div className="view-scroll absolute inset-x-0 bottom-[3svh] z-30 px-gutter landscape:right-auto landscape:bottom-[6svh] short:bottom-[3svh]">
         <div ref={panel} className={`view-rise pointer-events-auto ${PANEL[surface]} stepped inline-block bg-surface p-4 pr-10 [--notch:10px] short:p-3 short:pr-8`}>

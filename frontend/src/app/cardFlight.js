@@ -35,11 +35,16 @@ const parts = (ghost) => ({ field: ghost.children[0], shoe: ghost.children[1], s
 const fill = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
 // The ghost's field is as large as the screen. This shrinks it onto a card.
 const onto = ({ left, top, width, height }) => ({ x: left, y: top, scaleX: width / window.innerWidth, scaleY: height / window.innerHeight });
-const at = ({ left, top, width }, home) => ({ x: left, y: top, scale: width / home.width });
+// Where the ghost's picture box must be to look like `box`. The pictures are contained in their boxes;
+// a boot's box is taller than the card's 4:3 box, so it fits by height and sits in the middle.
+const at = ({ left, top, width, height }, home) => {
+  const scale = Math.min(width / home.width, height / home.height);
+  return { x: left + (width - home.width * scale) / 2, y: top + (height - home.height * scale) / 2, scale };
+};
 
 function dress(ghost, { product, start }) {
   const { field, shoe, side, pose } = parts(ghost);
-  const home = shoeBox();
+  const home = shoeBox(product.type);
   gsap.killTweensOf([ghost, field, shoe, side, pose]); // an earlier flight may have been cut short
   field.className = `${product.surface} absolute inset-0 origin-top-left bg-surface`;
   side.src = picture(product.slug);
@@ -112,7 +117,7 @@ export function finishClosing(ghost, { product }) {
     gsap.to(ghost, { opacity: 0, duration: 0.4, ease: 'none', onComplete: hide });
     return;
   }
-  const home = shoeBox();
+  const home = shoeBox(product.type);
   const box = at(rectOf(card.querySelector('[data-picture-box]')), home);
   gsap
     .timeline({ onComplete: hide })

@@ -3,13 +3,13 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import { takeOff } from '../../app/cardFlight.js';
-import { picture, pictureSet } from '../../data/catalogue.js';
+import { picture, pictureSet, sideHeight } from '../../data/catalogue.js';
 import { gsap, useGSAP, FULL_MOTION } from '../../motion/gsap.js';
 import { useTilt } from '../../motion/usePointerMotion.js';
 import StairEdge from '../../components/motion/StairEdge.jsx';
 
 export default function NextShoe({ product, from }) {
-  const { slug, name, line, surface } = product;
+  const { slug, name, type, line, surface } = product;
   const root = useRef(null);
   const tilt = useRef(null);
   const box = useRef(null);
@@ -50,7 +50,7 @@ export default function NextShoe({ product, from }) {
             <span className="next-hop block">
               <span ref={tilt} className="block">
                 <span ref={box} className="block aspect-4/3 transition-transform duration-500 ease-spring group-hover:-translate-y-3 motion-reduce:transition-none">
-                  <img src={picture(slug)} srcSet={pictureSet(slug)} sizes="(orientation: landscape) 50vw, 100vw" width="900" height="518" alt="" loading="lazy" className="size-full object-contain" />
+                  <img src={picture(slug)} srcSet={pictureSet(slug)} sizes="(orientation: landscape) 50vw, 100vw" width="900" height={sideHeight(type)} alt="" loading="lazy" className="size-full object-contain" />
                 </span>
               </span>
             </span>

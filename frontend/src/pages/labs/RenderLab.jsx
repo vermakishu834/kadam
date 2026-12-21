@@ -16,12 +16,15 @@ const POSES = {
   leap: { turn: 0.28, tilt: 0.02, roll: -0.42 },
 };
 const DISTANCE = 8; // far away with a long lens, so the shoe keeps its true shape
+// The camera looks at the middle of the shoe's height: a boot is 27 cm tall and would leave the frame.
+const AIM = { sneaker: 0, chelsea: 0.4, loafer: 0 };
 
-function Camera({ turn, tilt, roll = 0 }) {
+function Camera({ turn, tilt, roll = 0, aim }) {
   const frames = useRef(0);
   useFrame(({ camera }) => {
     camera.position.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)).multiplyScalar(DISTANCE);
-    camera.lookAt(0, 0, 0);
+    camera.position.y += aim;
+    camera.lookAt(0, aim, 0);
     camera.rotateZ(roll);
     frames.current += 1;
     if (frames.current === 20) document.documentElement.dataset.ready = 'true'; // reflections are drawn by now
@@ -31,7 +34,7 @@ function Camera({ turn, tilt, roll = 0 }) {
 
 export default function RenderLab() {
   const query = new URLSearchParams(window.location.search);
-  const { regionColours } = findProduct(query.get('shoe')) ?? PRODUCTS[0];
+  const { regionColours, type } = findProduct(query.get('shoe')) ?? PRODUCTS[0];
   const pose = POSES[query.get('pose')] ?? POSES.side;
 
   useEffect(() => {
@@ -43,10 +46,10 @@ export default function RenderLab() {
     <div className="h-svh">
       <Canvas dpr={2} gl={{ alpha: true }} camera={{ position: [0, 0, DISTANCE], fov: 18 }}>
         <Suspense fallback={null}>
-          <ShoeModel palette={regionColours} />
+          <ShoeModel model={type} palette={regionColours} />
           <StudioLight intensity={0.9} />
           <directionalLight position={[2, 4, 3]} intensity={1.8} />
-          <Camera {...pose} />
+          <Camera {...pose} aim={AIM[type]} />
         </Suspense>
       </Canvas>
     </div>

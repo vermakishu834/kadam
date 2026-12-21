@@ -1,5 +1,5 @@
-// The shop. The columns of the grid start as a staircase and level out while you scroll. Choosing a use
-// moves the remaining shoes to their new places (Flip) and rolls the last word of the title.
+// The shop. The columns of the grid start as a staircase and level out while you scroll. Choosing a type
+// (/shop?type=chelsea) moves the remaining shoes to their new places (Flip) and rolls the last word of the title.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
@@ -9,17 +9,18 @@ import { prepareStage } from '../../three/canvas/stage.js';
 import { createRipple } from '../../components/effects/pictureRipple.js';
 import Logo from '../../components/brand/Logo.jsx';
 import Footer from '../../components/layout/Footer.jsx';
-import { PRODUCTS, USES } from '../../data/catalogue.js';
+import { PRODUCTS, TYPES } from '../../data/catalogue.js';
 import logo from '../../data/logo.json';
 import ProductCard, { rippleFiles } from './ProductCard.jsx';
 
 const ALL = 'All';
-const FILTERS = [ALL, ...USES].map((name) => ({
-  name,
-  word: name === ALL ? 'pair' : name.toLowerCase(),
-  count: PRODUCTS.filter(({ use }) => name === ALL || use === name).length,
+const FILTERS = [{ id: ALL, label: ALL, word: 'pair' }, ...TYPES].map(({ id, label, word }) => ({
+  id,
+  name: label,
+  word,
+  count: PRODUCTS.filter(({ type }) => id === ALL || type === id).length,
 }));
-const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
 const RISE = { 2: 0.09, 4: 0.046 }; // how much higher each next column starts, in screen widths, by number of columns
 const isReduced = () => window.matchMedia(REDUCED).matches;
 
@@ -31,16 +32,16 @@ export default function Shop() {
   const [returning] = useState(() => transition.flight === 'close'); // back from a shoe: no entrance, the card must be there
   const stairs = useRef({ level: 0, columns: {} }); // level 0: a staircase, 1: all columns even
   const [query, setQuery] = useSearchParams();
-  const filter = FILTERS.find(({ name }) => name.toLowerCase() === query.get('use')) ?? FILTERS[0];
+  const filter = FILTERS.find(({ id }) => id === query.get('type')) ?? FILTERS[0];
   const index = FILTERS.indexOf(filter);
   // The last real filter: the tile that closes the row keeps its words while it fades out.
   const closing = useRef(filter);
   if (filter.name !== ALL) closing.current = filter;
 
-  const choose = (name) => {
+  const choose = (id) => {
     ripple.current?.hide();
     if (!isReduced()) before.current = { cards: Flip.getState(grid.current.children), height: grid.current.offsetHeight };
-    setQuery(name === ALL ? {} : { use: name.toLowerCase() }, { replace: true });
+    setQuery(id === ALL ? {} : { type: id }, { replace: true });
   };
 
   // Somebody who touches a card will probably open it: start loading the 3D shoe now.
@@ -168,13 +169,13 @@ export default function Shop() {
               </span>
             </h1>
             <div className="shop-ui max-lg:mt-6 lg:w-[34%] lg:pt-4">
-              <p className="max-w-[24rem] text-lead font-medium">One shoe in eight colours, each named after a piece of an Indian day.</p>
+              <p className="max-w-[24rem] text-lead font-medium">Sneakers, Chelsea boots and loafers. Sixteen pairs, each named after a piece of an Indian day.</p>
               <fieldset className="mt-6">
-                <legend className="sr-only">Show shoes for</legend>
+                <legend className="sr-only">Show</legend>
                 <div className="flex flex-wrap gap-x-6 gap-y-2">
-                  {FILTERS.map(({ name, count }) => (
-                    <label key={name} className="group relative cursor-pointer py-2 text-lead font-semibold">
-                      <input type="radio" name="use" checked={name === filter.name} onChange={() => choose(name)} className="peer sr-only" />
+                  {FILTERS.map(({ id, name, count }) => (
+                    <label key={id} className="group relative cursor-pointer py-2 text-lead font-semibold">
+                      <input type="radio" name="type" checked={id === filter.id} onChange={() => choose(id)} className="peer sr-only" />
                       <span className="outline-offset-4 peer-focus-visible:outline-2">
                         {name} <sup className="text-caption font-medium text-soft">{count}</sup>
                       </span>
@@ -192,7 +193,7 @@ export default function Shop() {
 
         <ul ref={grid} className="relative grid sm:grid-cols-2 lg:grid-cols-4">
           {PRODUCTS.map((product) => (
-            <ProductCard key={product.slug} product={product} hidden={filter.name !== ALL && product.use !== filter.name} ripple={ripple} />
+            <ProductCard key={product.slug} product={product} hidden={filter.id !== ALL && product.type !== filter.id} ripple={ripple} />
           ))}
           {/* Fills the rest of the row when a filter leaves it half empty. */}
           <li data-flip-id="rest" className={`${filter.name === ALL ? 'hidden' : ''} ${closing.current.count % 2 ? '' : 'sm:col-span-2'}`}>

@@ -6,21 +6,42 @@ import { useEffect, useRef } from 'react';
 import { gsap, useGSAP } from '../../motion/gsap.js';
 import { stage } from '../../three/canvas/stage.js';
 
-// point and normal (the way the surface faces) are in the shoe's own space: toe +x, top +y, outer side +z.
-// turn and tilt: the view that shows the part best (see VIEWS in Viewer.jsx).
-export const SPOTS = [
+// One list per shoe type. point and normal (the way the surface faces) are in the shoe's own space:
+// toe +x, top +y, outer side +z. They were measured on the models (the vertex of the part that faces
+// that way, nearest the part's middle). turn and tilt: the view that shows the part best (see VIEWS
+// in Viewer.jsx). Every claim must stay true to the model: the loafer's heel measures 3.9 cm.
+export const SPOTS = {
+  sneaker: [
   { region: 'upper', name: 'Knitted upper', detail: 'One piece from heel to toe. It breathes and nothing rubs.', point: [0.58, -0.16, 0.18], normal: [0.5, 0.35, 0.8], turn: -0.5, tilt: 0.2 },
   { region: 'accents', name: 'Side panels', detail: 'Two firm strips that hold the middle of your foot.', point: [0.06, -0.18, 0.31], normal: [0, 0.1, 1], turn: 0, tilt: 0.05 },
   { region: 'laces', name: 'Flat laces', detail: 'Wide and thin: the pressure spreads, so you do not feel them.', point: [0.08, 0.14, 0.05], normal: [0, 1, 0.2], turn: -0.25, tilt: 0.95 },
   { region: 'heel', name: 'KADAM mark', detail: 'Our staircase, where every step begins.', point: [-0.83, 0.12, -0.04], normal: [-1, 0.1, 0], turn: 1.95, tilt: 0.12 },
   { region: 'midsole', name: 'Foam midsole', detail: 'Soft foam that takes the hard part of every landing.', point: [-0.4, -0.42, 0.26], normal: [0, -0.2, 1], turn: 0.15, tilt: -0.15 },
   { region: 'outsole', name: 'Rubber outsole', detail: 'Fine grooves for grip on wet roads and smooth stairs.', point: [0.45, -0.5, 0.15], normal: [0, -1, 0.1], turn: 0.25, tilt: -1.2 },
-];
+  ],
+  chelsea: [
+    { region: 'leather', name: 'Leather upper', detail: 'Smooth leather in one piece over the toe, with no seams to rub.', point: [0.75, -0.01, 0.06], normal: [0.36, 0.86, 0.36], turn: -0.5, tilt: 0.35 },
+    { region: 'gore', name: 'Elastic sides', detail: 'Stretch panels on both sides: no laces, the boot just slips on.', point: [-0.41, 0.65, 0.19], normal: [0.42, 0, 0.91], turn: 0.3, tilt: 0.1 },
+    { region: 'tabs', name: 'Pull tab', detail: 'A loop at the back. Hook a finger in and pull.', point: [-0.83, 1.14, -0.04], normal: [-0.96, -0.18, 0.19], turn: 1.95, tilt: 0.25 },
+    { region: 'leather', name: 'KADAM mark', detail: 'Our staircase on the heel, in the colour of the tab.', point: [-0.89, 0.03, -0.06], normal: [-0.99, 0.09, 0.07], turn: 1.95, tilt: 0.1 },
+    { region: 'sole', name: 'Lug sole', detail: 'A thick sole with deep, square lugs. It lifts you up and holds on wet stone.', point: [0.6, -0.31, 0.35], normal: [0.44, 0.32, 0.84], turn: -0.2, tilt: -0.05 },
+    { region: 'tread', name: 'Tread', detail: 'Flower-shaped studs under the heel and the ball of the foot.', point: [0.53, -0.46, -0.02], normal: [-0.15, -0.99, 0.04], turn: 0.25, tilt: -1.2 },
+  ],
+  loafer: [
+    { region: 'vamp', name: 'Moc toe', detail: 'The top is stitched around the toe like a moccasin.', point: [0.55, -0.11, 0], normal: [0.22, 0.98, 0], turn: -0.35, tilt: 0.8 },
+    { region: 'strap', name: 'Penny strap', detail: 'The slot across the strap was made for a coin. Yours to fill.', point: [0.27, 0.02, 0.17], normal: [0.63, 0.62, 0.47], turn: -0.2, tilt: 0.45 },
+    { region: 'quarters', name: 'Polished sides', detail: 'Glossy leather that takes a shine with one wipe.', point: [-0.73, 0.01, 0.23], normal: [0.52, 0.25, 0.82], turn: 0.35, tilt: 0.1 },
+    { region: 'insole', name: 'KADAM mark', detail: 'Our staircase, stamped where your heel lands.', point: [-0.66, -0.17, 0.01], normal: [0.21, 0.98, 0], turn: 0.6, tilt: 1 },
+    { region: 'heel', name: 'Block heel', detail: 'Just under 4 cm high, and wide enough to stand steady.', point: [-0.78, -0.42, 0.22], normal: [-0.22, 0.01, 0.98], turn: 0.6, tilt: 0.05 },
+    { region: 'sole', name: 'Leather sole', detail: 'Thin and flexible, with grooves for grip.', point: [0.77, -0.44, -0.02], normal: [0.19, -0.98, 0], turn: 0.25, tilt: -1.2 },
+  ],
+};
 
 const GAP = 26; // between the marker and its card
 const clamp = gsap.utils.clamp;
 
-export default function Hotspots({ open, onOpen, colours }) {
+export default function Hotspots({ type, open, onOpen, colours }) {
+  const spots = SPOTS[type];
   const root = useRef(null);
   const card = useRef(null);
   const current = useRef(open);
@@ -30,7 +51,7 @@ export default function Hotspots({ open, onOpen, colours }) {
 
   // The chosen part lights up, the others get darker (ShoeModel.jsx).
   useEffect(() => {
-    stage.highlight = SPOTS[open]?.region ?? null;
+    stage.highlight = spots[open]?.region ?? null;
     return () => (stage.highlight = null);
   }, [open]);
 
@@ -46,10 +67,10 @@ export default function Hotspots({ open, onOpen, colours }) {
 
     const spot = { x: 0, y: 0, facing: 0 };
     const middle = { x: 0, y: 0 };
-    const seen = SPOTS.map(() => null);
+    const seen = spots.map(() => null);
     stage.onPins = (project) => {
       project([0, 0, 0], middle);
-      SPOTS.forEach(({ point, normal }, i) => {
+      spots.forEach(({ point, normal }, i) => {
         project(point, spot, normal);
         const pin = pins[i];
         // Fades out as the part turns away, and is gone (also for the keyboard) once it is behind.
@@ -104,11 +125,11 @@ export default function Hotspots({ open, onOpen, colours }) {
     { scope: root, dependencies: [open] },
   );
 
-  const spot = SPOTS[open];
+  const spot = spots[open];
 
   return (
     <div ref={root} className="spot-layer pointer-events-none absolute inset-0 z-40">
-      {SPOTS.map(({ name }, i) => (
+      {spots.map(({ name }, i) => (
         <button
           key={name}
           type="button"

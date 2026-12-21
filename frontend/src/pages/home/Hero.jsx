@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router';
 import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { enterDelay } from '../../motion/pageTransition.js';
-import { CAMERA, stage, useStage } from '../../three/canvas/stage.js';
+import { CAMERA, readyFor, stage, useStage } from '../../three/canvas/stage.js';
 import Button from '../../components/ui/Button.jsx';
 import Sky from '../../components/effects/Sky.jsx';
 import Logo from '../../components/brand/Logo.jsx';
@@ -19,7 +19,7 @@ const STAIRS = ['bg-rice', 'bg-clay', 'bg-indigo', 'bg-midnight'];
 // The entrance is here. What happens on scroll is in climb.js.
 export default function Hero({ landing, sky }) {
   const root = useRef(null);
-  const ready = useStage((s) => s.ready);
+  const ready = useStage(readyFor('sneaker'));
   const supported = useStage((s) => s.supported);
 
   useGSAP(

@@ -5,11 +5,11 @@ import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { gsap, useGSAP, ScrollTrigger, SplitText, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { enterDelay, transition } from '../../motion/pageTransition.js';
-import { CAMERA, centred, dressShoe, prepareStage, stage, useStage } from '../../three/canvas/stage.js';
+import { CAMERA, centred, dressShoe, prepareStage, readyFor, stage, useStage } from '../../three/canvas/stage.js';
 import Button from '../../components/ui/Button.jsx';
 import Logo from '../../components/brand/Logo.jsx';
 import Footer from '../../components/layout/Footer.jsx';
-import { PRODUCTS, findProduct, picture, rupees } from '../../data/catalogue.js';
+import { PRODUCTS, findProduct, picture, rupees, sideHeight } from '../../data/catalogue.js';
 import logo from '../../data/logo.json';
 import { MORNING, STAND } from '../../three/canvas/poses.js';
 import NextShoe from './NextShoe.jsx';
@@ -46,10 +46,10 @@ function Unknown() {
 }
 
 function ProductPage({ product }) {
-  const { slug, name, hindi, line, description, price, surface, regionColours } = product;
+  const { slug, name, hindi, type, line, description, price, surface, regionColours } = product;
   const root = useRef(null);
   const photo = useRef(null);
-  const ready = useStage((s) => s.ready);
+  const ready = useStage(readyFor(type)); // this page's shoe type, not the one before
   const supported = useStage((s) => s.supported);
   const [flown] = useState(() => transition.flight === 'open'); // the picture is already in its place
   const [panel, setPanel] = useState(false);
@@ -58,7 +58,7 @@ function ProductPage({ product }) {
 
   // Take over the 3D shoe. A layout effect, so that leaving is finished before the next page begins.
   useLayoutEffect(() => {
-    dressShoe(regionColours);
+    dressShoe(regionColours, type);
     Object.assign(stage, { scrolled: 0, travel: 0, dust: 0.7, glow: 0.35, follow: window.matchMedia(REDUCED).matches ? 0 : 1, spin: 0, hop: 0 });
     Object.assign(stage.camera, CAMERA);
     Object.assign(stage.light, MORNING, { seek: 0 });
@@ -79,7 +79,7 @@ function ProductPage({ product }) {
       stage.panel = 0;
       Object.assign(stage.view, { turn: 0, tilt: 0, zoom: 1 });
     };
-  }, [regionColours]);
+  }, [regionColours, type]);
 
   // The shoe steps aside while the size panel is open.
   useGSAP(() => {
@@ -100,13 +100,13 @@ function ProductPage({ product }) {
   // The picture lies exactly where the 3D shoe stands.
   useLayoutEffect(() => {
     const place = () => {
-      const { left, top, width, height } = shoeBox();
+      const { left, top, width, height } = shoeBox(type);
       Object.assign(photo.current.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, []);
+  }, [type]);
 
   // Scroll: from the whole shoe to its fabric.
   useGSAP(
@@ -195,7 +195,7 @@ function ProductPage({ product }) {
             {/* Above the 3D canvas (z-10), so it covers the first frames of the 3D shoe. It lets taps
                 through to the buttons it may overlap on tall phones. */}
             <div ref={photo} className="pointer-events-none absolute z-20">
-              <img data-shoe-picture src={picture(slug)} width="900" height="518" alt={`${name} shoe, side view`} className="size-full object-contain" />
+              <img data-shoe-picture src={picture(slug)} width="900" height={sideHeight(type)} alt={`${name} shoe, side view`} className="size-full object-contain" />
             </div>
 
             <header className="relative flex items-center justify-between px-gutter pt-8 md:pt-10 short:pt-4">
@@ -232,7 +232,7 @@ function ProductPage({ product }) {
           <div className="pointer-events-none sticky -top-px z-20 -mt-[calc(100svh+2px)] h-[calc(100svh+2px)] overflow-hidden">
             {supported && ready && (
               <Suspense fallback={null}>
-                <Viewer surface={surface} section={root} colours={regionColours} />
+                <Viewer type={type} surface={surface} section={root} colours={regionColours} />
               </Suspense>
             )}
           </div>

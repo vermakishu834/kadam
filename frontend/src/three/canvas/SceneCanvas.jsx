@@ -48,21 +48,27 @@ function CameraRig({ frame }) {
   return null;
 }
 
+// One shoe type. Mounted only once its model has loaded (Suspense), so the warm-up compiles it.
+// A new type mounts a new one: `ready` is false in between and the page keeps its picture.
+function Dressed({ model, ...props }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let alive = true;
+    warmUp(gl, scene, camera).then(() => alive && useStage.setState({ ready: true, readyModel: model }));
+    return () => {
+      alive = false;
+      useStage.setState({ ready: false, readyModel: null });
+    };
+  }, [gl, scene, camera, model]);
+  return <ShoeModel model={model} {...props} />;
+}
+
 function Shoe() {
   const group = useRef(null);
   const turn = useRef({ x: 0, y: 0 });
   const colourway = useStage((s) => s.guest ?? s.colourway);
+  const model = useStage((s) => (s.guest ? s.model : 'sneaker'));
   const [quality] = useState(() => TIERS[useStage.getState().tier].shoe); // never reload mid-visit
-  const { gl, scene, camera } = useThree();
-
-  useEffect(() => {
-    let alive = true;
-    warmUp(gl, scene, camera).then(() => alive && useStage.setState({ ready: true }));
-    return () => {
-      alive = false;
-      useStage.setState({ ready: false });
-    };
-  }, [gl, scene, camera]);
 
   const point = useRef(new Vector3());
   const normal = useRef(new Vector3());
@@ -106,7 +112,9 @@ function Shoe() {
 
   return (
     <group ref={group}>
-      <ShoeModel palette={colourway} quality={quality} />
+      <Suspense fallback={null}>
+        <Dressed key={model} model={model} palette={colourway} quality={quality} />
+      </Suspense>
     </group>
   );
 }
