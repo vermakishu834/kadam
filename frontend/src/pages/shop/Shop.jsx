@@ -10,6 +10,7 @@ import { createRipple } from '../../components/effects/pictureRipple.js';
 import Logo from '../../components/brand/Logo.jsx';
 import Footer from '../../components/layout/Footer.jsx';
 import { PRODUCTS, TYPES } from '../../data/catalogue.js';
+import { useLiveShop } from '../../stores/live.js';
 import logo from '../../data/logo.json';
 import ProductCard, { rippleFiles } from './ProductCard.jsx';
 
@@ -25,6 +26,7 @@ const RISE = { 2: 0.09, 4: 0.046 }; // how much higher each next column starts, 
 const isReduced = () => window.matchMedia(REDUCED).matches;
 
 export default function Shop() {
+  const live = useLiveShop(); // shoes an admin hid are left out (null until the server answers)
   const root = useRef(null);
   const grid = useRef(null);
   const ripple = useRef(null);
@@ -193,7 +195,7 @@ export default function Shop() {
 
         <ul ref={grid} className="relative grid sm:grid-cols-2 lg:grid-cols-4">
           {PRODUCTS.map((product) => (
-            <ProductCard key={product.slug} product={product} hidden={filter.id !== ALL && product.type !== filter.id} ripple={ripple} />
+            <ProductCard key={product.slug} product={product} hidden={(filter.id !== ALL && product.type !== filter.id) || Boolean(live && !live[product.slug])} ripple={ripple} />
           ))}
           {/* Fills the rest of the row when a filter leaves it half empty. */}
           <li data-flip-id="rest" className={`${filter.name === ALL ? 'hidden' : ''} ${closing.current.count % 2 ? '' : 'sm:col-span-2'}`}>

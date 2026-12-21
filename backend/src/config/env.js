@@ -18,9 +18,16 @@ const schema = z
     // (and so dodge rate limits): 0 locally, set at deployment after checking the real headers.
     TRUST_PROXY: z.coerce.number().int().min(0).max(3).default(0),
     // Signs the 15-minute login tokens. Long and random; never the example value.
+    // Picture uploads (admin). All three or none: without them development keeps uploads in
+    // backend/.data/uploads, and production refuses uploads. The secret never reaches the browser.
+    CLOUDINARY_CLOUD_NAME: optional(z.string().regex(/^[a-z0-9_-]{1,64}$/i)),
+    CLOUDINARY_API_KEY: optional(z.string().regex(/^\d{6,20}$/, 'must be digits')),
+    CLOUDINARY_API_SECRET: optional(z.string().min(16)),
     JWT_SECRET: optional(z.string().min(32, 'must be at least 32 characters').refine((value) => !/change|example|secret/i.test(value), 'is still an example value')),
   })
   .superRefine((env, ctx) => {
+    const cloud = [env.CLOUDINARY_CLOUD_NAME, env.CLOUDINARY_API_KEY, env.CLOUDINARY_API_SECRET].filter(Boolean).length;
+    if (cloud && cloud < 3) ctx.addIssue({ code: 'custom', path: ['CLOUDINARY_API_SECRET'], message: 'set all three CLOUDINARY_ values, or none' });
     if (env.NODE_ENV !== 'production') return;
     if (!env.JWT_SECRET) ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'is required in production' });
     if (!env.MONGODB_URI) ctx.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'is required in production' });

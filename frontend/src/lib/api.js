@@ -89,11 +89,12 @@ async function attempt(path, { method = 'GET', body, headers = {} } = {}) {
     call(path, {
       method,
       headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        // A FormData body (a file upload) sets its own type, with the boundary between its parts.
+        ...(body !== undefined && !(body instanceof FormData) && { 'Content-Type': 'application/json' }),
         ...(changes && { 'X-CSRF-Token': await token(freshToken) }),
         ...headers,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
     });
 
   let res = await send();

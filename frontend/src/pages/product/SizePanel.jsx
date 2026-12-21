@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { EASE } from '../../motion/tokens.js';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m, useScroll } from 'motion/react';
 import { useBag, pairsIn } from '../../stores/bag.js';
+import { useLiveProduct } from '../../stores/live.js';
 import { rupees, typeOf } from '../../data/catalogue.js';
 import Button from '../../components/ui/Button.jsx';
 
@@ -28,8 +29,10 @@ export default function SizePanel(props) {
 }
 
 // `design`: a code from the customizer (data/design.js). The pair goes into the bag with it.
-function Sheet({ product, design = null, onClose }) {
-  const { slug, name, price, sizes } = product;
+function Sheet({ product: made, design = null, onClose }) {
+  // Today's price and stock from the server (stores/live.js); `hidden`: an admin took it off sale.
+  const product = useLiveProduct(made);
+  const { slug, name, price, sizes, hidden } = product;
   const dialog = useRef(null);
   const scroller = useRef(null);
   const [uk, setUk] = useState(null);
@@ -61,6 +64,7 @@ function Sheet({ product, design = null, onClose }) {
   const chosen = sizes.find((size) => size.uk === uk);
   const place = sizes.findIndex((size) => size.uk === uk);
   const submit = () => {
+    if (hidden) return;
     if (!chosen) return setWarn((n) => n + 1);
     add(slug, uk, design);
     setAdded(true);
@@ -107,7 +111,7 @@ function Sheet({ product, design = null, onClose }) {
     });
   };
   const shownPairs = pairs - flying;
-  const hint = warn && !chosen ? 'Pick a size first.' : !chosen ? 'Pick a size to put this pair in your bag.' : chosen.stock <= FEW ? `Only ${chosen.stock} left in UK ${uk}.` : `UK ${uk} is in stock.`;
+  const hint = hidden ? 'This shoe is not on sale right now.' : warn && !chosen ? 'Pick a size first.' : !chosen ? 'Pick a size to put this pair in your bag.' : chosen.stock <= FEW ? `Only ${chosen.stock} left in UK ${uk}.` : `UK ${uk} is in stock.`;
 
   return (
     <dialog

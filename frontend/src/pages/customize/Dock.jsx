@@ -6,10 +6,12 @@ import { gsap, useGSAP } from '../../motion/gsap.js';
 import { rupees } from '../../data/catalogue.js';
 import { SWATCHES } from '../../data/swatches.js';
 import Button from '../../components/ui/Button.jsx';
+import { useLiveProduct } from '../../stores/live.js';
 
 const mouse = (e) => e.pointerType === 'mouse';
 
 export default function Dock({ product, parts, part, onPart, colours, onColour, onPreview, onLight, onStartOver, changed, onBag, onReach, onResize }) {
+  const { price } = useLiveProduct(product); // today's price from the server
   const root = useRef(null);
   const row = useRef(null);
   const marker = useRef(null);
@@ -113,7 +115,7 @@ export default function Dock({ product, parts, part, onPart, colours, onColour, 
         </fieldset>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:w-full max-sm:justify-between">
-          <p className="font-display text-title font-extrabold tabular-nums">{rupees(product.price)}</p>
+          <p className="font-display text-title font-extrabold tabular-nums">{rupees(price)}</p>
           <Button quiet onClick={onStartOver} disabled={!changed}>
             Start over
           </Button>

@@ -10,6 +10,7 @@ import Button from '../../components/ui/Button.jsx';
 import Logo from '../../components/brand/Logo.jsx';
 import Footer from '../../components/layout/Footer.jsx';
 import { PRODUCTS, findProduct, picture, rupees, sideHeight } from '../../data/catalogue.js';
+import { useLive, useLiveProduct } from '../../stores/live.js';
 import logo from '../../data/logo.json';
 import { MORNING, STAND } from '../../three/canvas/poses.js';
 import NextShoe from './NextShoe.jsx';
@@ -46,7 +47,11 @@ function Unknown() {
 }
 
 function ProductPage({ product }) {
-  const { slug, name, hindi, type, line, description, price, surface, regionColours } = product;
+  const { slug, name, hindi, type, surface, regionColours } = product;
+  // Today's price and line from the server (stores/live.js). The description is split into words for
+  // its scroll animation, so it keeps the text the page opened with.
+  const { line, price } = useLiveProduct(product);
+  const [description] = useState(() => useLive.getState().bySlug?.[slug]?.description ?? product.description);
   const root = useRef(null);
   const photo = useRef(null);
   const ready = useStage(readyFor(type)); // this page's shoe type, not the one before

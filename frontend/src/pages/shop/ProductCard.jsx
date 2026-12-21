@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { takeOff } from '../../app/cardFlight.js';
 import { picture, pictureSet, rupees } from '../../data/catalogue.js';
 import { useTilt } from '../../motion/usePointerMotion.js';
+import { useLiveProduct } from '../../stores/live.js';
 
 const SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw';
 const PICTURE = 'absolute inset-0 size-full object-contain transition-opacity duration-300';
@@ -14,7 +15,8 @@ const PICTURE = 'absolute inset-0 size-full object-contain transition-opacity du
 const fit = (word) => 3 / Math.max(3, word.match(/[\u0904-\u0939]/g).length);
 
 export default function ProductCard({ product, hidden, ripple }) {
-  const { slug, name, hindi, line, price, pose, surface, sizes } = product;
+  // Today's price, line and stock from the server once they arrive (stores/live.js).
+  const { slug, name, hindi, line, price, pose, surface, sizes } = useLiveProduct(product);
   const tilt = useRef(null);
   const box = useRef(null);
   const card = useRef(null);

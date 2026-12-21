@@ -227,6 +227,9 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 ## Back office (`src/pages/admin/`, `/admin`, Phase 6)
 - `useAdmin()`: guests go to `/login?next=`, customers see a plain "Not found." (no "Back office" anywhere, like the server's 404), admins the page. Every page sits in `AdminFrame` (indigo bar that compacts on scroll with full motion; tabs in `TABS`, one per step). Admins get a "Back office" link on the logged-in /login view. The bag chip is hidden under /admin.
 - Dashboard: `GET /api/admin/stats` gives counts, demo revenue (cancelled orders left out), `byStatus`, `days` (14, Indian time, empty days included), `top` (5 by pairs), `lowStock` (sizes with 3 or fewer), `recent` (6, emails masked by `maskEmail`). `DayChart.jsx`: one series, one axis, bars rise from the baseline, today in clay, tooltip on hover and focus (opens inwards near the edges), table view in a `<details>`.
+- Shoes (`/admin/products`, `/admin/products/:slug`; `routes/adminProducts.js`): list with type filter and search, edit price, line, description, the shop switch (`active`) and stock per size (exactly the shoe's UK sizes). Name, Hindi name, colours, poses and 3D pictures belong to products.json and its scripts; new shoes are not made here, hiding replaces delete. `npm run seed` overwrites admin edits to texts and prices.
+- Pictures: `POST /api/admin/products/:slug/pictures` (multer in memory, one file, 2 MB), `services/pictures.js` checks the first bytes (JPEG, PNG, WebP; never SVG), renames to `kd-` + nanoid, stores on Cloudinary (signed on the server, `CLOUDINARY_*` in .env) or, in development without them, in `backend/.data/uploads` served at `/api/uploads/<name>`; production without Cloudinary answers 503. At most 6 per shoe (checked in the update itself). `api()` sends a `FormData` body as it is.
+- The shop shows today's values: `stores/live.js` asks `GET /api/products` once per visit after the server is awake; `useLiveProduct(product)` lays price, line, description, sizes, images and `hidden` over the catalogue copy (shop cards, product page, size panel, customizer dock, lookbook prices). The product page keeps the description it opened with (SplitText has split it). Uploaded pictures are not shown on public pages yet.
 - GSAP takes the ease names (`'stride'`), never the arrays in `EASE` (those are for Motion).
 - A page whose content arrives later calls `ScrollTrigger.refresh()` when it does, or triggers measured on the short page never fire.
 
@@ -325,6 +328,7 @@ Data and server
 - [x] 5.6 Micro-motion: bag chip with rolling count and climbing steps, the chosen size leaps into the bag, busy buttons. Phase 5 finished, cost ₹0
 - [x] 6.1 Create-admin script: admin from .env, weak passwords warned (refused in production), promotes and ends old logins, 78 tests
 - [x] 6.2 Admin dashboard: ledger of four figures, 14-day chart that rises from its baseline, orders by status, best sellers, sizes running low, newest orders with masked emails; customers get Not found; 80 tests
-- [ ] 6.3 Admin products and uploads  ← NEXT
+- [x] 6.3 Admin shoes and pictures: list, edit price, texts, stock and the shop switch, uploads checked by their bytes and renamed (Cloudinary or local in development), shop reads today's values; 86 tests
+- [ ] 6.4 Admin orders and users  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

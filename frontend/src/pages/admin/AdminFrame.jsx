@@ -8,7 +8,11 @@ import Logo from '../../components/brand/Logo.jsx';
 import logo from '../../data/logo.json';
 import { useAdmin } from './useAdmin.js';
 
-const TABS = [['/admin', 'Dashboard']];
+// [address, label, also active on the pages below it]
+const TABS = [
+  ['/admin', 'Dashboard', false],
+  ['/admin/products', 'Shoes', true],
+];
 
 export default function AdminFrame({ title, children }) {
   const access = useAdmin();
@@ -40,8 +44,8 @@ export default function AdminFrame({ title, children }) {
           {access === 'admin' && <p className="font-display text-title font-bold text-mark">Back office</p>}
           {access === 'admin' && (
             <nav aria-label="Back office" className="flex gap-6 text-caption font-bold">
-              {TABS.map(([to, label]) => (
-                <NavLink key={to} to={to} end className="group relative py-2 aria-[current=page]:text-mark">
+              {TABS.map(([to, label, below]) => (
+                <NavLink key={to} to={to} end={!below} className="group relative py-2 aria-[current=page]:text-mark">
                   {label}
                   <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-mark transition-transform duration-300 ease-push group-aria-[current=page]:scale-x-100" />
                 </NavLink>

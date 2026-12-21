@@ -18,6 +18,7 @@ import { crossOrigin, headers, noStore, rejectOperators, requestId } from './mid
 import { everyRequest } from './middleware/rateLimits.js';
 import { handleErrors, unknownRoute } from './middleware/errors.js';
 import { healthRoutes } from './routes/health.js';
+import { FILE, pictureStore } from './services/pictures.js';
 
 // `routes`: extra routers, mounted before the 404 (the tests use it).
 export function createApp({ env, dbReady, log = console, routes = [] }) {
@@ -43,7 +44,17 @@ export function createApp({ env, dbReady, log = console, routes = [] }) {
   app.use('/api/orders', orderRoutes({ sessions, cookies }));
   app.use('/api/designs', designRoutes({ sessions, cookies }));
   app.use('/api/share', shareRoutes());
-  app.use('/api/admin', adminRoutes({ sessions, cookies }));
+  const pictures = pictureStore(env);
+  app.use('/api/admin', adminRoutes({ sessions, cookies, pictures }));
+  // Uploaded pictures kept on this computer (development without Cloudinary). Only names the server
+  // made itself are served, from that one folder.
+  if (pictures.mode === 'local') {
+    app.get('/api/uploads/:file', (req, res, next) => {
+      if (!FILE.test(req.params.file)) return next();
+      res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      res.sendFile(req.params.file, { root: pictures.folder, dotfiles: 'deny' }, (err) => err && next());
+    });
+  }
   for (const router of routes) app.use(router);
 
   app.use(unknownRoute);

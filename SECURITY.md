@@ -168,3 +168,14 @@ Run the tests: `cd backend && npm test`.
 | Admin lists show masked emails (`as***@example.com`), never user ids | A leaked admin screen or screenshot exposing customers' addresses | `test/adminStats.test.js` |
 | Customers who open /admin see the same "Not found." as an unknown address, and the server answers 404 | Finding out that an admin area exists, then attacking it | attack 3, manual check |
 | Stats pipelines are fixed on the server; the route takes no input | Injecting operators into admin queries | `validate()` with no schema refuses any query |
+
+## Admin shoes and uploads (step 6.3)
+
+| Protection | Attack it stops | Test |
+|---|---|---|
+| Uploads only for admins, with a CSRF token, 30 per 15 minutes | Strangers filling storage or planting files | `test/adminProducts.test.js` |
+| The file's first bytes must be JPEG, PNG or WebP; SVG is refused | A script or HTML page renamed to photo.png, an SVG with `onload` | same file |
+| At most 2 MB, read in memory (multer stops beyond it) | Filling memory or disk with one huge upload | same file (413) |
+| Renamed to `kd-` + 21 random characters; served only for names of that shape, from one folder | Overwriting files, path traversal (`../package.json`), guessing other uploads | same file |
+| Cloudinary uploads are signed on the server; the secret never reaches the browser | Anyone uploading to our Cloudinary account | env check: all three settings or none |
+| PATCH accepts only line, description, price, active and the stock of the shoe's own sizes | An admin form changing slugs, colours, pictures or order through extra fields | same file (400) |

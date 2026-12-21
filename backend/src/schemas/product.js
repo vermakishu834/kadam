@@ -66,3 +66,27 @@ export const productsQuery = z
   });
 
 export const slugParams = z.strictObject({ slug });
+
+// What an admin may change on a shoe (step 6.3). Strict: slug, type, colours, pictures and "order"
+// stay as the catalogue made them; a key that is not listed here is refused.
+// Sizes: the same UK sizes the shoe has, each with its new stock.
+export const adminProductPatch = z
+  .strictObject({
+    line: text(120).optional(),
+    description: text(600).optional(),
+    price: z.number().int().min(1).max(100_000).optional(),
+    active: z.boolean().optional(),
+    sizes: z
+      .array(z.strictObject({ uk: z.number().int().min(2).max(14), stock: z.number().int().min(0).max(10_000) }))
+      .min(1)
+      .max(15)
+      .optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, 'Change at least one thing.');
+
+export const adminProductsQuery = z.strictObject({
+  type: z.enum(TYPES).optional(),
+  q: z.string().trim().max(60).optional(),
+});
+
+export const pictureParams = z.strictObject({ slug, name: z.string().regex(/^kd-[\w-]{21}$/) });

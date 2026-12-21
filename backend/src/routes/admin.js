@@ -1,6 +1,7 @@
 // /api/admin: the shop's back office (Phase 6 adds products, orders, users and the audit log).
 // Every address here first checks the login, then the role IN THE DATABASE (requireAdmin), so a
 // demoted admin loses access with the very next request. To customers it all looks like a 404.
+//   /api/admin/products    shoes, stock and pictures (routes/adminProducts.js)
 //   GET /api/admin/stats   the dashboard: counts, demo revenue, 14 days, best sellers, low stock, recent orders
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
@@ -9,6 +10,7 @@ import mongoose from 'mongoose';
 import { Order, STATUSES } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { User } from '../models/User.js';
+import { adminProductRoutes } from './adminProducts.js';
 
 const DAYS = 14; // the dashboard's chart
 const LOW = 3; // from this many pairs down a size counts as running low
@@ -24,9 +26,10 @@ export function maskEmail(email) {
   return `${name.slice(0, 2)}***@${domain}`;
 }
 
-export function adminRoutes({ sessions, cookies }) {
+export function adminRoutes({ sessions, cookies, pictures }) {
   const router = Router();
   router.use(authenticate({ sessions, cookies }), requireAdmin);
+  router.use('/products', adminProductRoutes({ pictures }));
 
   router.get('/stats', validate(), async (_req, res) => {
     const since = new Date(Date.now() - (DAYS - 1) * 86_400_000);

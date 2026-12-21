@@ -16,12 +16,14 @@ import { findProduct, picture, pictureSet, rupees } from '../../data/catalogue.j
 import { LOOKS, lookPicture, lookSet } from '../../data/looks.js';
 import sizes from '../../data/lookPictures.json';
 import logo from '../../data/logo.json';
+import { useLiveShop } from '../../stores/live.js';
 
 // Keep in step with the `travel` variant in index.css.
 const TRAVEL = `${FULL_MOTION} and (min-width: 768px) and (min-height: 560px)`;
 const HOURS = { subah: 'morning', dopahar: 'afternoon', shaam: 'evening', raat: 'night' };
 
 function Look({ look, first }) {
+  const live = useLiveShop(); // today's prices, once the server answers
   const tilt = useRef(null);
   useTilt(tilt, 4);
   const shoe = findProduct(look.shoe);
@@ -76,7 +78,7 @@ function Look({ look, first }) {
         <p className="look-rise mt-2 text-body text-pretty text-soft">{look.text}</p>
         <div className="look-rise mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
           <Button to={`/product/${shoe.slug}`} data-cursor="View">
-            {shoe.name}, {rupees(shoe.price)}
+            {shoe.name}, {rupees(live?.[shoe.slug]?.price ?? shoe.price)}
           </Button>
           <Button quiet to={`/customize/${shoe.slug}`}>
             Make it yours
@@ -104,7 +106,7 @@ function Look({ look, first }) {
                     />
                   </span>
                   <span className="mt-2 block text-body font-bold underline-offset-4 group-hover:underline">{other.name}</span>
-                  <span className="block text-caption text-soft tabular-nums">{rupees(other.price)}</span>
+                  <span className="block text-caption text-soft tabular-nums">{rupees(live?.[other.slug]?.price ?? other.price)}</span>
                 </Link>
               </li>
             );
