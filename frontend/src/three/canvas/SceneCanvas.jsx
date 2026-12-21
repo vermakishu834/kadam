@@ -78,7 +78,11 @@ function Shoe() {
     t.y = damp(t.y, stage.pointer.x * 0.24 * stage.follow, 4, dt);
 
     const { width, height } = view(size);
-    group.current.position.set(x * width, (0.5 - ground + lift + stage.hop) * height + SOLE * scale, 0);
+    // The size panel comes from the right on wide screens and from below on narrow ones.
+    const wide = size.width > size.height;
+    const aside = wide ? -0.22 * stage.panel : 0;
+    const up = wide ? 0 : 0.3 * stage.panel;
+    group.current.position.set((x + aside) * width, (0.5 - ground + up + lift + stage.hop) * height + SOLE * scale, 0);
     group.current.rotation.set(rx + t.x + tilt, ry + t.y + stage.spin + spun, rz);
     group.current.scale.setScalar(scale);
 

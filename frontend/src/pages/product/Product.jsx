@@ -17,6 +17,9 @@ import { FACING, PHONE, layoutNow, shoeBox } from './place.js';
 
 // The viewer comes with the 3D shoe, so its drag code downloads only then.
 const Viewer = lazy(() => import('./Viewer.jsx'));
+// The size panel brings Motion with it, so it downloads when the visitor reaches for its button.
+const loadPanel = () => import('./SizePanel.jsx');
+const SizePanel = lazy(loadPanel);
 
 const BLOCK = { 'on-saffron': 'bg-clay', 'on-clay': 'bg-rice', 'on-indigo': 'bg-saffron', 'on-night': 'bg-indigo' };
 // Close to the fabric, while the description is read.
@@ -48,6 +51,8 @@ function ProductPage({ product }) {
   const ready = useStage((s) => s.ready);
   const supported = useStage((s) => s.supported);
   const [flown] = useState(() => transition.flight === 'open'); // the picture is already in its place
+  const [panel, setPanel] = useState(false);
+  const [panelWanted, setPanelWanted] = useState(false);
   const next = PRODUCTS[(PRODUCTS.indexOf(product) + 1) % PRODUCTS.length];
 
   // Take over the 3D shoe. A layout effect, so that leaving is finished before the next page begins.
@@ -58,6 +63,7 @@ function ProductPage({ product }) {
     Object.assign(stage.light, MORNING, { seek: 0 });
     Object.assign(stage.shoe, STAND[layoutNow()], { rx: 0, ry: 0, rz: 0, lift: 0 });
     Object.assign(stage.view, { turn: 0, tilt: 0, zoom: 1 });
+    stage.panel = 0;
     stage.letters.on = 0;
     useStage.setState({ active: true });
     // Straight to this address: first the words and the picture, then the heavy 3D scene.
@@ -68,9 +74,27 @@ function ProductPage({ product }) {
       dressShoe(null);
       Object.assign(stage, { spin: 0, hop: 0, follow: 1 });
       gsap.killTweensOf(stage.view);
+      gsap.killTweensOf(stage, 'panel');
+      stage.panel = 0;
       Object.assign(stage.view, { turn: 0, tilt: 0, zoom: 1 });
     };
   }, [regionColours]);
+
+  // The shoe steps aside while the size panel is open.
+  useGSAP(() => {
+    gsap.to(stage, { panel: panel ? 1 : 0, duration: window.matchMedia(REDUCED).matches ? 0 : panel ? 0.8 : 0.5, ease: 'push', overwrite: true });
+  }, [panel]);
+
+  // Fetch the panel's code in a quiet moment, so the first tap does not wait for it.
+  useLayoutEffect(() => {
+    const later = setTimeout(() => (window.requestIdleCallback ?? setTimeout)(loadPanel), 4000);
+    return () => clearTimeout(later);
+  }, []);
+
+  const reach = () => {
+    loadPanel();
+    setPanelWanted(true);
+  };
 
   // The picture lies exactly where the 3D shoe stands.
   useLayoutEffect(() => {
@@ -190,6 +214,11 @@ function ProductPage({ product }) {
               </h1>
               <p className="show-text max-w-[19rem] text-lead text-balance font-medium short:text-caption">{line}</p>
               <p className="show-text mt-4 font-display text-title font-extrabold short:mt-1">{rupees(price)}</p>
+              <div className="show-text mt-6 short:mt-2">
+                <Button onPointerEnter={reach} onFocus={reach} onClick={() => (reach(), setPanel(true))} aria-haspopup="dialog" className="short:text-caption">
+                  Choose your size
+                </Button>
+              </div>
             </div>
 
             <div className="closer-text absolute inset-x-0 bottom-[7svh] px-gutter landscape:top-0 landscape:right-auto landscape:bottom-0 motion-safe:landscape:flex landscape:w-[46vw] landscape:items-center motion-reduce:hidden">
@@ -207,6 +236,11 @@ function ProductPage({ product }) {
           {/* With reduced motion nothing is pinned, so the description follows below. */}
           <p className="hidden bg-surface px-gutter py-section font-display text-headline font-extrabold text-balance motion-reduce:block">{description}</p>
         </section>
+        {panelWanted && (
+          <Suspense fallback={null}>
+            <SizePanel open={panel} product={product} onClose={() => setPanel(false)} />
+          </Suspense>
+        )}
         <NextShoe product={next} from={surface} />
       </main>
       <Footer from={next.surface} />

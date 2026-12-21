@@ -120,6 +120,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Phones drag sideways only, so a vertical swipe still scrolls. Five views (Side, Toe, Heel, Top, Sole) take the short way round. Zoom grows the shoe from its sole and goes back to 1 when the close-up starts. The drag area is a `role="slider"` with arrow keys.
 - The viewer, its markers and cards sit in a second pinned layer in front of the 3D canvas (`z-20`, `pointer-events-none`, children opt back in). Anything inside the first pinned layer is drawn behind the shoe.
 - Hotspots (`Hotspots.jsx`, `SPOTS`): a point and a normal in the shoe's space each. `stage.onPins(project)` gives the screen place; `project(point, out, normal)` also gives `out.facing` (1 faces the camera, below 0 behind), so markers fade out behind the shoe. A click opens a card, lights the region and turns the shoe to the spot's view through the viewer (the only owner of `stage.view`). On narrow screens the card waits on the block under the shoe.
+- Size panel (`SizePanel.jsx`): a native `<dialog>` opened with `showModal()` (keyboard stays inside, Escape closes). It is in the browser's top layer, above the 3D canvas, so its `backdrop-blur` frosts the shoe. Motion animates it (`motion/react`, `LazyMotion` + `domAnimation` + `m`; `domMax` and `layoutId` would add 16 KB). Its code loads on hover, focus or 4 s after the page opens. `stage.panel` (0 to 1, tweened in Product.jsx) moves the shoe left on wide screens and up on narrow ones. The first opening has one slow frame (the browser preparing the blur).
+- Guest bag: `src/stores/bag.js` (zustand `persist`, localStorage `kadam-bag`): slug, UK size, quantity, never a price. Phase 5 shows it.
 - Lighthouse, December 2026: mobile 78-90 (single runs drop to about 62 when the 3D compile lands inside the test), desktop 100.
 
 ## 3D stage
@@ -208,6 +210,7 @@ Data and server
 - [x] 3.3 Cards open into their page and close again; full turn, scroll zoom, description word by word, next shoe
 - [x] 3.4 Viewer: drag with inertia, five views, zoom, dial, arrow keys, "Drag" cursor label
 - [x] 3.5 Hotspots: six markers stay on the turning shoe and hide behind it, cards with the part's colour, Escape, region light
-- [ ] 3.6 Glass panel (details, sizes) on the product page  ← NEXT
+- [x] 3.6 Glass size panel: dialog, size mark that glides, stock hints, shake without a size, guest bag in the browser
+- [ ] 3.7 AR (`@google/model-viewer`, see PLAN)  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
