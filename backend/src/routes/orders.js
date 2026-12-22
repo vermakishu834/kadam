@@ -2,6 +2,7 @@
 //   POST /api/orders   { addressId } or { address }   header Idempotency-Key: <uuid>
 //   GET  /api/orders[?page=2]                            newest first, 10 per page
 //   GET  /api/orders/KD7Q4M9XA2BC
+//   POST /api/orders/KD7Q4M9XA2BC/cancel                 while placed or packed; the pairs go back in stock
 // Somebody else's order answers 404, exactly like one that does not exist: an order number grants nothing.
 import { Router } from 'express';
 import { HttpError, notFound } from '../lib/errors.js';
@@ -11,6 +12,7 @@ import { authenticate } from '../middleware/auth.js';
 import { byUser } from '../middleware/rateLimits.js';
 import { checkoutBody, idempotencyKey, orderParams, ordersQuery } from '../schemas/order.js';
 import { placeOrder } from '../services/checkout.js';
+import { moveOrder } from '../services/orderStatus.js';
 
 const PER_PAGE = 10;
 
@@ -45,6 +47,11 @@ export function orderRoutes({ sessions, cookies }) {
     // Both conditions in one query: the number and the owner.
     const order = await Order.findOne({ orderNo: req.valid.params.orderNo, userId: req.user._id });
     if (!order) throw notFound('That order');
+    res.json({ order: publicOrder(order) });
+  });
+
+  router.post('/:orderNo/cancel', byUser({ minutes: 15, max: 10 }), validate({ params: orderParams }), async (req, res) => {
+    const order = await moveOrder({ orderNo: req.valid.params.orderNo, userId: req.user._id }, 'cancelled', 'customer');
     res.json({ order: publicOrder(order) });
   });
 

@@ -56,9 +56,18 @@ test("2. Another user's orders cannot be seen: 404, exactly like an order that d
   await request(makeApp()).get(`/api/orders/${order.orderNo}`).expect(401);
 });
 
-test('3. Admin routes as a normal user: 404, and the role is read from the database every time', async () => {
+test('3. Admin routes as a normal user: 404 (orders: 403), and the role is read from the database every time', async () => {
   await request(makeApp()).get('/api/admin/stats').expect(401);
   const me = await visitor();
+  // Orders answer 403 (owner's decision), and a customer changes nothing there, not even their own.
+  await me.put('/api/cart/items', { slug: 'aero', uk: 8, qty: 1, design: null }).expect(200);
+  const { order } = (await checkout(me, { address: HOME }).expect(201)).body;
+  const stock = await stockOf('aero', 8);
+  await me.get('/api/admin/orders').expect(403);
+  await me.get(`/api/admin/orders/${order.orderNo}`).expect(403);
+  for (const status of ['packed', 'cancelled']) await me.patch(`/api/admin/orders/${order.orderNo}`, { status }).expect(403);
+  assert.equal((await Order.findOne({ orderNo: order.orderNo })).status, 'placed');
+  assert.equal(await stockOf('aero', 8), stock);
   const asCustomer = await me.get('/api/admin/stats');
   assert.deepEqual(bodyOf(asCustomer), bodyOf(await me.get('/api/no-such-thing')), 'looks like an address that does not exist');
   // A token that claims to be an admin, signed with a guessed secret, is not a login at all.

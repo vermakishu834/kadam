@@ -18,7 +18,7 @@ import { adminProductPatch, adminProductsQuery, pictureParams, slugParams } from
 import { MAX_BYTES } from '../services/pictures.js';
 
 export const MAX_PICTURES = 6;
-const literal = (text) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+export const literal = (text) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 const adminProduct = (p) => ({ ...publicProduct(p), active: p.active, updatedAt: p.updatedAt });
 
 export function adminProductRoutes({ pictures }) {

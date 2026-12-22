@@ -31,7 +31,8 @@ const orderSchema = new mongoose.Schema(
     shipping: { type: Number, required: true },
     total: { type: Number, required: true },
     status: { type: String, enum: STATUSES, default: 'placed' },
-    statusHistory: { type: [{ status: { type: String, enum: STATUSES }, at: Date, _id: false }], default: [] },
+    // `by` says who made a change; the first 'placed' entry has none.
+    statusHistory: { type: [{ status: { type: String, enum: STATUSES }, at: Date, by: { type: String, enum: ['customer', 'admin'] }, _id: false }], default: [] },
     idempotencyKey: { type: String, required: true },
   },
   { timestamps: true, strict: 'throw' },
@@ -39,6 +40,7 @@ const orderSchema = new mongoose.Schema(
 // The same checkout attempt (key) of the same visitor can only ever make one order.
 orderSchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true });
 orderSchema.index({ userId: 1, createdAt: -1 });
+orderSchema.index({ createdAt: -1 }); // the admin list and dashboard: everyone's, newest first
 
 export const Order = mongoose.models.Order ?? mongoose.model('Order', orderSchema);
 

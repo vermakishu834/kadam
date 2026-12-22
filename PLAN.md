@@ -1,6 +1,6 @@
 # KADAM: plan for the remaining work
 
-Status: **waiting for the owner's OK.** Nothing below has started.
+Status: **approved by the owner (December 2026). Phase 6 in progress.**
 Written 22 December 2026, after reading `CLAUDE.md`, `docs/PLAN.md`, `SECURITY.md`, `PRODUCT.md`, the git log and the backend and admin code.
 
 - The full approved plan is [`docs/PLAN.md`](docs/PLAN.md) (section 10 lists the phases). This file only plans what is still left: Phase 6 (the rest), Phase 7 and Phase 8.
@@ -32,7 +32,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 
 ## Phase 6: back office (the rest)
 
-### [ ] 6.4a Admin orders API
+### [x] 6.4a Admin orders API
+- Done: 93 backend tests; live check passed (four cancels at once restocked once). Found by the tester, for the Phase 6 review: the 6.3 shoe edit saves stock as an absolute number, so a cancel (or checkout) between opening and saving the edit form is overwritten. Fix candidate: send the stock the admin saw and refuse with 409 if it changed (optimistic check), or save only changed sizes.
 - **Goal:** admins can list all orders, open one, and move it forward: placed > packed > shipped > delivered, or cancel it.
 - **Routes** (new file `backend/src/routes/adminOrders.js`, mounted inside `routes/admin.js`, so they are behind `authenticate` + `requireAdmin`):
   - `GET /api/admin/orders?status=&q=&page=`: 20 per page, newest first. `q` is an order number only (escaped, max 12 characters). Customer shown as a masked email.
@@ -57,12 +58,13 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Goal:** `/admin/orders` (list) and `/admin/orders/:orderNo` (detail), plus an "Orders" tab.
 - **List:** a ruled ledger like the dashboard. It has status filter chips, an order number search and pages. Each row shows the order number, date, masked customer, pairs, total and `StatusStairs small`.
 - **Detail:** items, address, totals and the status staircase. The admin moves the status by pressing the next stair. Cancel asks to confirm with a native `<dialog>`. Every number says "demo".
+- **Customer cancel button** (uses the 6.4a route `POST /api/orders/:orderNo/cancel`): on the customer's own order page (`frontend/src/pages/orders/Order.jsx`), a quiet "Cancel order" button while the order is placed or packed, with the same confirm dialog; afterwards the status staircase shows "cancelled". Small addition, no redesign of the page.
 - **Motion** (from the admin brief):
   - Entrance: short fades (0.3 s, `stride`).
   - Scroll: the bar compacts (already built in `AdminFrame`).
   - Interaction: rows tint under the pointer. The step mark hops to the new stair (GSAP, `spring`). After a cancel, the stock numbers roll back (`RollingNumber` or `Amount`).
   - Reduced motion: plain fades.
-- **Files:** `frontend/src/pages/admin/Orders.jsx`, `OrderDetail.jsx` (new), `AdminFrame.jsx` (`TABS`), `frontend/src/app/router.jsx`, maybe `components/shop/StatusStairs.jsx` (one `interactive` option only, no redesign).
+- **Files:** `frontend/src/pages/admin/Orders.jsx`, `OrderDetail.jsx` (new), `AdminFrame.jsx` (`TABS`), `frontend/src/app/router.jsx`, `frontend/src/pages/orders/Order.jsx` (cancel button only), maybe `components/shop/StatusStairs.jsx` (one `interactive` option only, no redesign).
 - **Checks:** build; Playwright desktop and phone with a seeded demo order (move it to packed, then cancel it; check the stock on `/admin/products/:slug`); keyboard-only run; a customer sees "Not found."; console clean.
 - **Agent:** ui-designer, then tester.
 

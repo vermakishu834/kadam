@@ -252,7 +252,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Orders (`/api/orders`): `POST {addressId} | {address}` with header `Idempotency-Key` (the browser makes one UUID per checkout attempt; the same key returns the same order, 200 instead of 201), `GET` (10 per page), `GET /:orderNo` (`KD` + 10 characters). Checkout runs in `session.withTransaction` (not Mongoose's `connection.transaction`: its retry reset fails on strict schemas). Addresses: `/api/me/addresses` (GET, POST, PATCH/DELETE `/:id`, at most 5). Every order has `demo: true`; no payment anywhere.
 - Designs (`/api/designs`: GET, `POST {slug, code, title}` (the same design again returns the saved one), `PATCH`/`DELETE /:id`) and the public `GET /api/share/:shareId` (nanoid 21; answers only slug, name, hindi, type, code: the browser turns the code into colours with `readDesign`). The code rule is `designCode` in `schemas/cart.js`, shared with the cart.
 - A POST without a CSRF token answers 403 before the login is checked; test 401 with a GET.
-- Admin: `routes/admin.js` guards all of `/api/admin` (authenticate + `requireAdmin`, which answers `nothingHere()`, the same 404 as an unknown address). Only `GET /stats` so far; Phase 6 adds the rest there.
+- Admin: `routes/admin.js` guards all of `/api/admin` (authenticate + `requireAdmin`, which answers `nothingHere()`, the same 404 as an unknown address), except `/orders`, which answers logged-in non-admins 403 (owner's decision). `GET /stats`, `/products`, `/orders`; Phase 6 adds the rest there.
+- Order status (step 6.4a): `routes/adminOrders.js` (list, detail, `PATCH { status }`) and `POST /api/orders/:orderNo/cancel` both go through `services/orderStatus.js`: one stair forward, cancel only from placed or packed, restock in the same transaction, cancelling twice is a 200 that changes nothing.
 - Admin account: `cd backend && npm run create-admin` reads `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` from `.env` (`src/services/admin.js`). No default password; weak ones (`weaknesses()`) warn in development and are refused in production. Re-running promotes the account, changes its password and ends its logins. It never prints the password.
 - `test/security/attacks.test.js` holds the brief's nine attacks; keep it passing and add new attacks there. `SHOW_ERRORS=1 npm test` prints the server's errors behind a 500.
 - `JWT_SECRET` is required in production; empty in development means a new random one at each start (logins end on restart).
@@ -331,6 +332,7 @@ Data and server
 - [x] 6.1 Create-admin script: admin from .env, weak passwords warned (refused in production), promotes and ends old logins, 78 tests
 - [x] 6.2 Admin dashboard: ledger of four figures, 14-day chart that rises from its baseline, orders by status, best sellers, sizes running low, newest orders with masked emails; customers get Not found; 80 tests
 - [x] 6.3 Admin shoes and pictures: list, edit price, texts, stock and the shop switch, uploads checked by their bytes and renamed (Cloudinary or local in development), shop reads today's values; 86 tests
-- [ ] 6.4 Admin orders and users  ← NEXT
+- [x] 6.4a Admin orders API: list, detail, one-stair status moves, atomic idempotent cancel with restock (admin and customer), 93 tests
+- [ ] 6.4b Admin orders pages  ← NEXT
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

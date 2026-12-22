@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (71 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (93 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -15,7 +15,7 @@ account, no order, no stock).
 |---|---|---|---|
 | 1 | **Tampered checkout price.** Edit the request so the shoes cost ₹1. | The checkout and the cart accept no money fields at all (strict schemas). The server looks every price up in the database and adds up the total itself. | 400, and no order. |
 | 2 | **Viewing another user's orders.** Change the order number in the address. | Orders are fetched by number AND by the owner from the login, in one query. | 404, word for word the same as for an order that does not exist, so they cannot even learn that it exists. |
-| 3 | **Admin route as a normal user.** Call `/api/admin/stats` while logged in as a customer, or with a forged "admin" token. | Every admin address checks the login, then the role in the database on every request; the token carries no role. Forged tokens fail the signature check. | 404, identical to an address that does not exist; 401 for a forged token. A demoted admin loses access with the very next request. |
+| 3 | **Admin route as a normal user.** Call `/api/admin/stats` while logged in as a customer, or with a forged "admin" token. | Every admin address checks the login, then the role in the database on every request; the token carries no role. Forged tokens fail the signature check. | 404, identical to an address that does not exist (order routes: 403, owner's choice); 401 for a forged token. A demoted admin loses access with the very next request. |
 | 4 | **NoSQL injection in login.** Send `{"email": {"$ne": null}}` so the database matches any account. | Keys starting with `$` are refused before any route; the schema wants plain text; Mongoose's `sanitizeFilter` would neutralise an operator even if one got through. | 400, no login cookie. |
 | 5 | **Login brute force.** Try thousands of passwords. | 8 wrong passwords per account per 15 minutes (counted by email, so changing IP does not help), and 30 tries per address. After the limit even the right password is refused, so a guesser cannot tell when they found it. bcrypt (cost 12) makes every try slow. | 429. |
 | 6 | **Signup with `role: "admin"`.** Add extra fields to the signup form. | The signup schema allows only name, email and password; any other field refuses the whole request. The role is set by the server: always "customer". The same holds for `PATCH /api/me`. | 400, and no account is made. |
@@ -27,7 +27,7 @@ account, no order, no stock).
 different 404 message than an address that does not exist, which showed that the admin area exists;
 `/api/me` returned the database user id, which the browser never needs.
 
-Not covered yet: the admin back office (Phase 6), the site's own CSP in `vercel.json` (Phase 8), and
+Not covered yet: the rest of the admin back office (Phase 6), the site's own CSP in `vercel.json` (Phase 8), and
 the full OWASP Top 10 audit (Phase 7).
 
 ## Step 4.1: server hardening (`backend/src/app.js`)
@@ -64,7 +64,7 @@ the full OWASP Top 10 audit (Phase 7).
 | Changing the password needs the current one and ends every other login | `routes/auth.js` | changing the password logs out every other device |
 | CSRF: every change needs the `X-CSRF-Token` header equal to our httpOnly cookie (constant-time compare) | `middleware/csrf.js` | changes need the CSRF token |
 | Rate limits: signup 10 per hour per IP, login 30 per 15 min per IP and 8 failures per 15 min per email, refresh 60, password change 6 per account | `routes/auth.js`, `middleware/rateLimits.js` | guessing one account is limited |
-| User id only from the token; admin role read from the database; admin routes answer 404 to others | `middleware/auth.js` | admin routes look missing to customers |
+| User id only from the token; admin role read from the database; admin routes answer 404 to others (order routes: 403, step 6.4a) | `middleware/auth.js` | admin routes look missing to customers |
 
 ## Step 4.3: products (`routes/products.js`)
 
@@ -119,7 +119,7 @@ Demo checkout: no payment of any kind, nothing is delivered.
 
 | Protection | Where | Test (`backend/test/security/attacks.test.js`) |
 |---|---|---|
-| Every `/api/admin` address checks the login, then the role in the database; to anyone else it answers exactly like an unknown address | `routes/admin.js`, `middleware/auth.js` (`requireAdmin`, `nothingHere`) | 3. admin routes as a normal user |
+| Every `/api/admin` address checks the login, then the role in the database; to anyone else it answers exactly like an unknown address (except `/api/admin/orders`: 403 to logged-in non-admins, owner's choice) | `routes/admin.js`, `middleware/auth.js` (`requireAdmin`, `nothingHere`) | 3. admin routes as a normal user |
 | Account answers carry no database id | `models/User.js` (`publicUser`) | 7. no answer contains a user id |
 
 ## Step 5.1: login pages (`frontend/src/lib/api.js`, `stores/account.js`, `routes/auth.js`)
@@ -179,3 +179,16 @@ Run the tests: `cd backend && npm test`.
 | Renamed to `kd-` + 21 random characters; served only for names of that shape, from one folder | Overwriting files, path traversal (`../package.json`), guessing other uploads | same file |
 | Cloudinary uploads are signed on the server; the secret never reaches the browser | Anyone uploading to our Cloudinary account | env check: all three settings or none |
 | PATCH accepts only line, description, price, active and the stock of the shoe's own sizes | An admin form changing slugs, colours, pictures or order through extra fields | same file (400) |
+
+## Admin orders and cancel (step 6.4a)
+
+| Protection | Attack it stops | Test (`backend/test/adminOrders.test.js`) |
+|---|---|---|
+| Order routes need a login (401) and the admin role read from the database (403) | A customer reading or changing other people's orders | only admins, only the status; attack 3 |
+| By the owner's decision these routes answer **403** to a logged-in non-admin, so they do reveal that an admin area exists; stats and products still answer 404 | (a trade-off, not a protection) | only admins, only the status |
+| PATCH accepts `status` and nothing else; CSRF token; 120 per 15 minutes | Changing totals, items or the owner of an order through extra fields | only admins, only the status |
+| One stair forward only; cancel only from placed or packed; the change is conditional on the current status | Skipping or undoing a step, cancelling a parcel already sent, two admins clicking at once | one stair forward only; two admins press "packed" at once |
+| Status change and restock happen in one transaction; cancelling a cancelled order changes nothing | Cancelling twice (or twice at once) to invent stock | admin cancel puts the pairs back once; two cancels at the same moment |
+| A customer's cancel looks the order up by number AND owner (404 otherwise); 10 per 15 minutes | Cancelling someone else's order | a customer cancels only their own order |
+| Admin answers show a masked email, no database ids or idempotency key | A leaked admin screen exposing customers | list, filter, search, pages |
+| Search accepts only capital letters and digits (12 at most), matched as plain text | Regex injection, slow patterns | list, filter, search, pages |

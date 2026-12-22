@@ -1,5 +1,6 @@
 // Addresses and checkout. Demo data: nothing is ever delivered, but the rules are real ones.
 import { z } from 'zod';
+import { STATUSES } from '../models/Order.js';
 
 const text = (max) => z.string().trim().min(1).max(max);
 
@@ -30,3 +31,12 @@ export const idempotencyKey = z.string().regex(/^[\w-]{16,64}$/, 'Send an Idempo
 export const orderNo = z.string().regex(/^KD[2-9A-HJKMNP-Z]{10}$/, 'Not an order number.');
 export const orderParams = z.strictObject({ orderNo });
 export const ordersQuery = z.strictObject({ page: z.coerce.number().int().min(1).max(100).default(1) });
+
+// Admin list: q is part of an order number, so only its capital letters and digits are accepted.
+export const adminOrdersQuery = z.strictObject({
+  status: z.enum(STATUSES).optional(),
+  q: z.string().regex(/^[A-Z0-9]{1,12}$/, 'Search by order number: capital letters and digits, at most 12.').optional(),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+});
+// The status and nothing else: no money, items or owner can be changed.
+export const adminOrderPatch = z.strictObject({ status: z.enum(STATUSES) });

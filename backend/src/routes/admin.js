@@ -1,6 +1,8 @@
 // /api/admin: the shop's back office (Phase 6 adds products, orders, users and the audit log).
 // Every address here first checks the login, then the role IN THE DATABASE (requireAdmin), so a
-// demoted admin loses access with the very next request. To customers it all looks like a 404.
+// demoted admin loses access with the very next request. To customers it all looks like a 404,
+// except the order routes, which answer them 403 (owner's decision).
+//   /api/admin/orders      all orders and their status (routes/adminOrders.js)
 //   /api/admin/products    shoes, stock and pictures (routes/adminProducts.js)
 //   GET /api/admin/stats   the dashboard: counts, demo revenue, 14 days, best sellers, low stock, recent orders
 import { Router } from 'express';
@@ -11,6 +13,11 @@ import { Order, STATUSES } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { User } from '../models/User.js';
 import { adminProductRoutes } from './adminProducts.js';
+import { adminOrderRoutes } from './adminOrders.js';
+import { HttpError } from '../lib/errors.js';
+import { maskEmail } from '../lib/maskEmail.js';
+
+export { maskEmail };
 
 const DAYS = 14; // the dashboard's chart
 const LOW = 3; // from this many pairs down a size counts as running low
@@ -19,16 +26,14 @@ const ZONE = 'Asia/Kolkata';
 // "2026-12-22" for a moment, as the calendar reads in India.
 const dayIn = (timeZone, date) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 
-// Admin lists never show a whole email: "as***@example.com" is enough to tell customers apart.
-export function maskEmail(email) {
-  if (!email) return 'Deleted account';
-  const [name, domain] = email.split('@');
-  return `${name.slice(0, 2)}***@${domain}`;
-}
+// The order routes say "forbidden" instead. The role comes from the database (req.user) here too.
+const forbidOthers = (req, _res, next) => next(req.user.role === 'admin' ? undefined : new HttpError(403, 'Only admins can do this.'));
 
 export function adminRoutes({ sessions, cookies, pictures }) {
   const router = Router();
-  router.use(authenticate({ sessions, cookies }), requireAdmin);
+  router.use(authenticate({ sessions, cookies }));
+  router.use('/orders', forbidOthers, adminOrderRoutes()); // before requireAdmin, which would answer 404
+  router.use(requireAdmin);
   router.use('/products', adminProductRoutes({ pictures }));
 
   router.get('/stats', validate(), async (_req, res) => {
