@@ -2,6 +2,9 @@
 // forms use productInput; the shop's routes use productsQuery and slugParams.
 import { z } from 'zod';
 
+// Text to search for. Control characters are refused: MongoDB cannot take a NUL in a pattern.
+export const search = (max) => z.string().trim().max(max).regex(/^[^\u0000-\u001F\u007F]*$/, 'Search with ordinary characters.');
+
 // The parts of each 3D model, in the same order as frontend/src/data/{shoe,chelsea,loafer}.json.
 // A test checks that they still match.
 export const PARTS = {
@@ -52,7 +55,7 @@ const whole = (min, max) => z.coerce.number().int().min(min).max(max);
 export const productsQuery = z
   .strictObject({
     type: z.enum(TYPES).optional(),
-    q: z.string().trim().min(1).max(40).optional(), // search in name, Hindi name, line, description, use
+    q: search(40).min(1).optional(), // search in name, Hindi name, line, description, use
     minPrice: whole(0, 100_000).optional(),
     maxPrice: whole(0, 100_000).optional(),
     size: whole(2, 14).optional(), // only shoes with this UK size in stock
@@ -89,7 +92,7 @@ export const adminProductPatch = z
 
 export const adminProductsQuery = z.strictObject({
   type: z.enum(TYPES).optional(),
-  q: z.string().trim().max(60).optional(),
+  q: search(60).optional(),
 });
 
 export const pictureParams = z.strictObject({ slug, name: z.string().regex(/^kd-[\w-]{21}$/) });

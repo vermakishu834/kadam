@@ -89,3 +89,13 @@ test('wrong settings stop the server and name only the setting', () => {
   assert.throws(() => readEnv({ MONGODB_URI: 'postgres://user:hunter2@x' }), (err) => !err.message.includes('hunter2'));
   assert.equal(readEnv({ MONGODB_URI: '' }).MONGODB_URI, undefined);
 });
+
+test('bad input in the address or a search is the visitor\'s mistake, never a 500', async () => {
+  const app = make();
+  for (const path of ['/api/products/%ZZ', '/api/share/%E0%A4%A']) {
+    const res = await request(app).get(path).expect(400);
+    assert.equal(res.body.error, 'That address is not valid.');
+    assert.ok(!res.text.includes('%'), 'the input is not repeated');
+  }
+  await request(app).get('/api/products?q=%00').expect(400);
+});

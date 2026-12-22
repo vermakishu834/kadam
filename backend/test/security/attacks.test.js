@@ -56,7 +56,7 @@ test("2. Another user's orders cannot be seen: 404, exactly like an order that d
   await request(makeApp()).get(`/api/orders/${order.orderNo}`).expect(401);
 });
 
-test('3. Admin routes as a normal user: 404 (orders: 403), and the role is read from the database every time', async () => {
+test('3. Admin routes as a normal user: 404 (orders and users: 403), and the role is read from the database every time', async () => {
   await request(makeApp()).get('/api/admin/stats').expect(401);
   const me = await visitor();
   // Orders answer 403 (owner's decision), and a customer changes nothing there, not even their own.
@@ -68,6 +68,12 @@ test('3. Admin routes as a normal user: 404 (orders: 403), and the role is read 
   for (const status of ['packed', 'cancelled']) await me.patch(`/api/admin/orders/${order.orderNo}`, { status }).expect(403);
   assert.equal((await Order.findOne({ orderNo: order.orderNo })).status, 'placed');
   assert.equal(await stockOf('aero', 8), stock);
+  // Accounts too: a customer can neither list them nor suspend anyone.
+  const other = await visitor();
+  const target = await User.findOne({ email: other.email });
+  await me.get('/api/admin/users').expect(403);
+  await me.patch(`/api/admin/users/${target.id}/status`, { status: 'suspended' }).expect(403);
+  assert.equal((await User.findById(target.id)).status, 'active');
   const asCustomer = await me.get('/api/admin/stats');
   assert.deepEqual(bodyOf(asCustomer), bodyOf(await me.get('/api/no-such-thing')), 'looks like an address that does not exist');
   // A token that claims to be an admin, signed with a guessed secret, is not a login at all.
@@ -124,6 +130,12 @@ test('6. Signup with role=admin is refused, and every new account is a customer'
   const me = await visitor();
   await me.patch('/api/me', { name: 'Me', role: 'admin' }).expect(400);
   assert.equal((await User.findOne({ email: me.email })).role, 'customer');
+  // Not through the back office either: even a real admin has no way to set a role.
+  const boss = await visitor();
+  await User.updateOne({ email: boss.email }, { role: 'admin' });
+  const target = await User.findOne({ email: me.email });
+  for (const body of [{ role: 'admin' }, { status: 'active', role: 'admin' }]) await boss.patch(`/api/admin/users/${target.id}/status`, body).expect(400);
+  assert.equal((await User.findById(target.id)).role, 'customer');
 });
 
 test('7. No answer ever contains a password hash, a token or a user id', async () => {

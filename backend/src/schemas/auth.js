@@ -1,5 +1,6 @@
 // What the account routes accept. Strict: any other field (role, status, isAdmin, ...) is refused.
 import { z } from 'zod';
+import { search } from './product.js';
 
 export const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address.'));
 
@@ -26,3 +27,13 @@ export const loginBody = z.strictObject({ email, password: z.string().min(1).max
 export const changePasswordBody = z.strictObject({ currentPassword: z.string().min(1).max(200), newPassword });
 
 export const updateMeBody = z.strictObject({ name });
+
+// Admin customers list. The status is the only thing an admin may change on an account.
+export const adminUsersQuery = z.strictObject({
+  q: search(40).optional(),
+  status: z.enum(['active', 'suspended']).optional(),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+});
+export const adminUserPatch = z.strictObject({ status: z.enum(['active', 'suspended']) });
+// Any text here: a malformed id must answer 404 like an unknown one, so the route checks its shape.
+export const adminUserParams = z.strictObject({ id: z.string() });

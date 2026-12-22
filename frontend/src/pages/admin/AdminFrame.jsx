@@ -13,6 +13,7 @@ const TABS = [
   ['/admin', 'Dashboard', false],
   ['/admin/products', 'Shoes', true],
   ['/admin/orders', 'Orders', true],
+  ['/admin/users', 'Customers', true],
 ];
 
 export default function AdminFrame({ title, children }) {

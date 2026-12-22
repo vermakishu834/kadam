@@ -50,3 +50,20 @@ One entry per step, written right after the step is committed: what was built, h
 
 1. **Why use a native `<dialog>` with `showModal()`?** It gives a focus trap, Escape to close and a top layer without extra code or libraries.
 2. **The page only shows the next stair as a button. Why must the server still check the move?** Anyone can send a request without the page, and the order may have changed since it loaded. The server is the real guard.
+
+## 6.4c Admin customers
+
+- Built: a Customers page where an admin can see accounts, search them, and suspend or reactivate one.
+- The server sends masked emails (`as***@example.com`), so a screenshot gives nobody away.
+- The only thing the API can change is `status`. No request can make someone an admin.
+- Suspending also ends every login of that user, so they are out at once on every device.
+- Admin accounts cannot be suspended, so one admin cannot lock out another.
+- A badly written address or search answers 400 (your mistake), never 500 (server broke).
+- The page keeps the filter, search and page number in the address, like the orders page.
+- After a change the row updates in place and the keyboard focus goes to the message.
+- Run: `cd backend && npm run dev`, then `cd frontend && npm run dev`, log in as admin, open /admin/users.
+
+### Interview questions
+
+1. **Why must suspending end sessions in the database and not only set a flag?** Login tokens already given out stay usable until something rejects them. Ending the sessions stops them, and old logins stay dead even after reactivating.
+2. **Why should bad input answer 400 and not 500?** 400 says the request was wrong, 500 says the server failed. If junk input can cause 500s, anyone can fill the logs with errors and hide real bugs.

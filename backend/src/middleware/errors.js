@@ -25,8 +25,12 @@ export const handleErrors = ({ production, log = console }) =>
     if (res.headersSent) return next(err);
     // Two requests raced to create the same unique thing (an email, an order number).
     const known = BODY_ERRORS[err.type] ?? (err.code === 11000 ? [409, 'That already exists.'] : undefined);
-    const status = known?.[0] ?? (err instanceof HttpError ? err.status : 500);
-    const body = { error: known?.[1] ?? (err instanceof HttpError ? err.message : 'Something went wrong on our side.'), requestId: req.id };
+    // The router and body parser mark the visitor's own mistakes with a 4xx status, e.g. a URIError
+    // for "%ZZ" in the address. Their messages can repeat the input, so ours is used.
+    const theirs = err.status ?? err.statusCode;
+    const bad = theirs >= 400 && theirs < 500 ? [theirs, err instanceof URIError ? 'That address is not valid.' : 'That request is not valid.'] : undefined;
+    const [status, message] = known ?? (err instanceof HttpError ? [err.status, err.message] : bad ?? [500, 'Something went wrong on our side.']);
+    const body = { error: message, requestId: req.id };
     if (err instanceof HttpError && err.details) body.details = err.details;
 
     if (status >= 500) {

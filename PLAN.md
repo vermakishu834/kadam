@@ -1,13 +1,11 @@
 # KADAM: plan for the remaining work
 
-Status: **approved by the owner (December 2026). Phase 6 in progress, paused on 22 December 2026 (owner's battery).**
+Status: **approved by the owner (December 2026). Phase 6 in progress (resumed after the pause of 22 December 2026).**
 
-**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. **Resume at 6.4c.** Its API is commit `cd55eb2` on the local branch `wip/6.4c`; see that step. Then 6.5, 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
+**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c is done. Then 6.5, 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
 
-**Not yet in `CLAUDE.md`:** its Progress list still shows `- [ ] 6.4b Admin orders pages  ← NEXT`. The agents did not edit `CLAUDE.md` on an agent's request, so the owner or the main session should apply this:
-- Replace that line with `- [x] 6.4b Admin orders pages: list with status filter, number search and pages; order page moves one stair at a time and cancels with a confirm dialog; customers can cancel their own order while placed or packed`, then add `- [ ] 6.4c Admin customers  ← NEXT (API on local branch wip/6.4c, page not built yet)`.
-- Add to "Back office": "Orders (`/admin/orders`, `/admin/orders/:orderNo`): ledger with status, number search and page in the address; the next stair of `StatusStairs` is the move button (`onMove`, `busy`); cancel asks in `ConfirmDialog` (`components/ui`, also on the customer's order page). A 409 shows the server's reason and reads the order again. `StatusStairs` plays its entrance once; a new status only fills the new stair and hops the mark."
-- `SECURITY.md` and `LEARNING.md` are up to date for 6.4b, which had no security change.
+**CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
+
 Written 22 December 2026, after reading `CLAUDE.md`, `docs/PLAN.md`, `SECURITY.md`, `PRODUCT.md`, the git log and the backend and admin code.
 
 - The full approved plan is [`docs/PLAN.md`](docs/PLAN.md) (section 10 lists the phases). This file only plans what is still left: Phase 6 (the rest), Phase 7 and Phase 8.
@@ -81,13 +79,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Checks:** build; Playwright desktop and phone with a seeded demo order (move it to packed, then cancel it; check the stock on `/admin/products/:slug`); keyboard-only run; a customer sees "Not found."; console clean.
 - **Agent:** ui-designer, then tester.
 
-### [ ] 6.4c Admin customers (API and page)  ← RESUME HERE
-- **State (paused 22 December 2026, owner's battery):** the API part is built and passed its tests: 101 backend tests, `adminUsers.js`, the 403 mount in `admin.js`, the search schemas, and the `errors.js` fix so bad input never becomes a 500. It is saved as a commit on the local branch **`wip/6.4c`**, not on main.
-- **To resume:**
-  1. `git switch main && git merge --squash wip/6.4c` (or cherry-pick it); `cd backend && npm test` must pass.
-  2. Add its docs. `SECURITY.md` gets the "Admin customers (step 6.4c)" section with the coder's table, including the "bad input never becomes a 500" row; change the 6.2 row "never user ids" to say ids appear only in the admin customer list. `CLAUDE.md` gets the Back office lines, and the out-of-date "Admin: only GET /stats" line in its Backend section needs fixing. Add a `LEARNING.md` entry.
-  3. Build the page (`/admin/users`, "Customers" tab; ui-designer). Reuse `ConfirmDialog` from 6.4b.
-  4. Run the tester, then commit "step 6.4c" on main, then delete the branch.
+### [x] 6.4c Admin customers (API and page)
+- Done: 101 backend tests; page passed the tester at 1440 and 390. Minor, for the Phase 6 review (`Users.jsx`): after reactivating in the `?status=suspended` filter the row and count stay until reload; Ctrl/Cmd-click within 300 ms of typing drops the pending search; while one row saves, other rows' buttons ignore clicks silently.
 - **Goal:** a customer list, and suspending or reactivating an account.
 - **API:**
   - `GET /api/admin/users?q=&page=`: masked email, name, joined date, orders count, status, role. `q` searches name or email (escaped, max 40 characters).
@@ -214,6 +207,10 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Also:**
   - The og:image, og:url and canonical tags get the full site address from one build-time setting (for example `VITE_SITE_URL`, public and not a secret). Social sites cannot read `/social.png` without it.
   - Check the backend's production settings: `FRONTEND_ORIGIN`, `TRUST_PROXY` for the Vercel to Render hop, `__Host-` cookie names, a Node version in `engines`, and the health check path.
+  - **Direct calls to Render** (found while drafting DEPLOY.md): the Render address is public, so a caller can skip Vercel and send a fake `X-Forwarded-For`. A `TRUST_PROXY` value that is right for the Vercel path could then let them change the IP the rate limits see. Decide a safe design, for example a shared secret header that Vercel adds and the API requires in production. A secret in `vercel.json` would be public, so check what Vercel rewrites can do for free, and keep per-email and per-account limits as the main guard. Add a test.
+  - Confirm `bcrypt` installs on Render with install scripts blocked (it should use its bundled prebuilt binary).
+  - Add `.claude/worktrees/` to `.gitignore`. Agent worktrees live there and show as untracked folders on main.
+- **Drafts ready:** `README.md` and `docs/DEPLOY.md` are drafted on the local branch `worktree-agent-abbb3d419197d4b9c` (commit `75c75b6`). They are finished in 8.1, 8.3 and 8.6: real screenshots, the status section, and the final 8.2 details.
 - **Checks:** build; `vercel.json` checked with a local test of the CSP on `npm run preview` (no Vercel account needed); backend tests.
 - **Agent:** coder, then tester.
 

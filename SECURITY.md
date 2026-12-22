@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (96 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (101 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -165,7 +165,7 @@ Run the tests: `cd backend && npm test`.
 
 | Protection | Attack it stops | Test |
 |---|---|---|
-| Admin lists show masked emails (`as***@example.com`), never user ids | A leaked admin screen or screenshot exposing customers' addresses | `test/adminStats.test.js` |
+| Admin lists show masked emails (`as***@example.com`); a user id appears only in the admin customer list, to name the account being suspended | A leaked admin screen or screenshot exposing customers' addresses | `test/adminStats.test.js` |
 | Customers who open /admin see the same "Not found." as an unknown address, and the server answers 404 | Finding out that an admin area exists, then attacking it | attack 3, manual check |
 | Stats pipelines are fixed on the server; the route takes no input | Injecting operators into admin queries | `validate()` with no schema refuses any query |
 
@@ -199,3 +199,17 @@ Run the tests: `cd backend && npm test`.
 | A customer's cancel looks the order up by number AND owner (404 otherwise); 10 per 15 minutes | Cancelling someone else's order | a customer cancels only their own order |
 | Admin answers show a masked email, no database ids or idempotency key | A leaked admin screen exposing customers | list, filter, search, pages |
 | Search accepts only capital letters and digits (12 at most), matched as plain text | Regex injection, slow patterns | list, filter, search, pages |
+
+## Admin customers (step 6.4c)
+
+| Protection | Attack it stops | Test (`backend/test/adminUsers.test.js`) |
+|---|---|---|
+| Guests get 401 and logged-in non-admins 403, with the role read from the database; changes need the CSRF token | A customer or another site listing or suspending accounts | customers get 403, guests 401; attack 3 |
+| The only writable field is `status`; `role`, `isAdmin`, `email`, `password` and `name` are refused, and no API changes a role | Making yourself admin or taking over an account through the back office | only the status, never an admin; attack 6 |
+| Admin accounts cannot be suspended here (409, yourself included) | One stolen admin login locking out the other admins | only the status, never an admin |
+| Suspending ends every login at once, and reactivating does not bring old logins back | A blocked user carrying on with a token already held | suspend ends every login at once |
+| The list shows masked emails, never password hashes, tokens, addresses or wishlists | A leaked admin screen exposing customers | list: masked emails only |
+| The database id appears only in admin answers; a malformed or unknown id is 404 | Using ids to probe accounts or crash the server | only the status, never an admin, never an unknown id |
+| Search is at most 40 characters, matched as plain text | Regex injection and slow patterns | list: masked emails only |
+| Bad input never becomes a 500: a badly encoded address answers 400 without repeating it, and searches refuse control characters (all routes, not only admin) | Crashing requests and filling the server log with junk input | `app.test.js`: bad input in the address or a search; `adminUsers.test.js`: list, only the status |
+| Status changes are rate limited per admin (120 per 15 minutes) | A script suspending accounts in bulk | not tested |
