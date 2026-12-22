@@ -28,8 +28,10 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Max 2 WebGL contexts. DPR capped at 2. Self-host fonts, HDRIs and decoders (no CDN defaults from drei).
 
 ## Rule 3: how to work
-- ONE step at a time, then wait for "next". Small targeted edits. Commit after each step. Update Progress below.
-- After each step: explanation under ~10 lines naming the motion techniques, how to run, 2 interview questions with short answers.
+- Owner's rule (December 2026, replaces "wait for next"): work through a whole phase step by step without waiting. Small targeted edits. Commit after each step (never push). Update Progress below and `PLAN.md`.
+- After each step: add to `LEARNING.md` the step's name, a simple explanation of up to 10 lines (what was built, how it works, how to run it) and 2 interview questions with short answers. In chat, give the owner only a one-line update.
+- Stop and ask the owner only: at the end of a phase, when a decision is the owner's, when anything could cost money, or when something still fails after 3 tries.
+- At the end of a phase: a short summary of the phase, "Cost check: ₹0 ✅", and what was added to `LEARNING.md`.
 - Check each visual step with Playwright at 3–4 scroll positions, desktop and mobile, and read the console.
 - Measure speed in a headless browser: a minimised or covered test window draws only 1 frame per second, and someone may have zoomed or scrolled it.
 - Never deploy, sign up, create accounts or enter payment details. Ask before pushing to GitHub.

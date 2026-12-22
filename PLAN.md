@@ -1,0 +1,259 @@
+# KADAM: plan for the remaining work
+
+Status: **waiting for the owner's OK.** Nothing below has started.
+Written 22 December 2026, after reading `CLAUDE.md`, `docs/PLAN.md`, `SECURITY.md`, `PRODUCT.md`, the git log and the backend and admin code.
+
+- The full approved plan is [`docs/PLAN.md`](docs/PLAN.md) (section 10 lists the phases). This file only plans what is still left: Phase 6 (the rest), Phase 7 and Phase 8.
+- Done: steps 0.1 to 6.3 (last commit `79067d3`, "Add admin shoes and picture uploads"). Backend tests: 86.
+- Progress is still recorded in the Progress list in `CLAUDE.md`. Tick a box here AND there.
+
+## Goal
+
+Finish the back office (orders, customers, audit log). Then quality: speed, accessibility, security and the OWASP audit. Then get it ready to ship: README, cost checklist, secret scan, GitHub push and a deployment guide the owner follows himself.
+
+## Stack (no changes)
+
+React 19.3 + Vite + Tailwind 4 + three 0.183.2 / R3F / GSAP / Lenis / Motion / Zustand in `frontend/`. Express 5 + Mongoose + zod + JWT + bcrypt in `backend/`. Do not bump `three` or React. No new paid package or service. Any new free package gets a cost check first (free? card needed? can it ever charge?).
+
+## How every step runs (Rule 3)
+
+1. One step at a time. The orchestrator gives the step to one agent with everything it needs (goal, files, rules, how to check).
+2. **tester** checks it: `cd frontend && npm run build` must pass. For backend changes, `cd backend && npm test` must pass. For visual steps, Playwright at 3 or 4 scroll positions, desktop and phone, with the console read. If it fails, the exact error goes back to the builder. After 3 failed tries, stop and ask the owner.
+3. When it passes: tick it here, update the `CLAUDE.md` Progress list (and the matching `CLAUDE.md` section), add rows to `SECURITY.md` for any security change, and make one local commit. **Never push** without the owner's OK.
+4. Add the step to `LEARNING.md`: its name, a simple explanation of up to 10 lines (what was built, how it works, how to run it), and 2 interview questions with short answers. Give the owner a one-line update in chat.
+5. Go straight on to the next step of the phase (owner's rule, December 2026). Stop and ask only at the end of a phase, when a decision is the owner's, when anything could cost money, or when something still fails after 3 tries. At the end of a phase: a short summary, "Cost check: ₹0 ✅", and what was added to `LEARNING.md`.
+6. New UI follows the installed skills **impeccable** and **emil-design-eng** (load both first) and the brief in `.impeccable/surfaces/frontend-src-pages-admin.md`. Do not redesign sections that are already built.
+7. The owner's email is private. Never put it in a file, a commit message, a test or a request.
+8. The **reviewer** checks all changes at the end of each phase. Every MUST FIX item gets fixed and tested again before the next phase.
+
+Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-designer** (pages, layout, motion), **tester** (build, tests, browser checks), **reviewer** (review and audits, changes nothing).
+
+---
+
+## Phase 6: back office (the rest)
+
+### [ ] 6.4a Admin orders API
+- **Goal:** admins can list all orders, open one, and move it forward: placed > packed > shipped > delivered, or cancel it.
+- **Routes** (new file `backend/src/routes/adminOrders.js`, mounted inside `routes/admin.js`, so they are behind `authenticate` + `requireAdmin`):
+  - `GET /api/admin/orders?status=&q=&page=`: 20 per page, newest first. `q` is an order number only (escaped, max 12 characters). Customer shown as a masked email.
+  - `GET /api/admin/orders/:orderNo`: the full order with its status history. An unknown number answers 404.
+  - `PATCH /api/admin/orders/:orderNo` with body `{ status }` and nothing else (strict zod).
+  - **Owner's decision:** a logged-in user who is not an admin gets **403** from these order routes (a guest without a login still gets 401). The older admin routes (stats, products) answer 404; keep them as they are and note the difference in SECURITY.md.
+- **Customer cancel (owner's decision):** `POST /api/orders/:orderNo/cancel` lets a customer cancel only their own order (someone else's or an unknown number: 404, as everywhere), with the same rules and the same transaction as the admin cancel. Admins can cancel any order.
+- **Rules:**
+  - The status only moves one stair forward. It never goes back, and a delivered order never changes.
+  - Cancel is allowed only from placed or packed (owner approved).
+  - Cancel puts every pair back into stock (`$inc` per item, also for a shoe that is now hidden) and sets the status, in ONE transaction (`session.withTransaction`).
+  - The change is conditional on the status the admin saw (`findOneAndUpdate` on `{ orderNo, status: from }`). Two admins clicking at once cannot cancel twice or restock twice. The loser gets 409.
+  - **Cancel is idempotent (owner's rule):** cancelling an order that is already cancelled answers 200 with the order as it is and puts nothing back in stock; the restock happens only together with the status change, in the same transaction.
+  - Every change adds a row to `statusHistory`. Prices and totals never change.
+  - Answers are built field by field: no database ids, no idempotency key.
+  - Rate limit with `byUser` (like 6.3).
+- **Files:** `routes/adminOrders.js` (new), `routes/admin.js`, a new admin schema file or `schemas/order.js`, `models/Order.js` (only if the public answer needs an admin version), `test/adminOrders.test.js` (new), `SECURITY.md`.
+- **Tests:** list, filter and page; detail; each allowed move; refused moves (backwards, skip a stair, change a delivered order, cancel a shipped order); cancel restores the exact stock; a double cancel (one after the other and two at once) restocks once; extra fields (`total`, `userId`, `items`) give 400; customer gets 403 on admin order routes; a customer can cancel their own order but gets 404 for someone else's; no CSRF token gets 403; no internals in answers. Add the admin-orders case to `test/security/attacks.test.js` (attack 3).
+- **Agent:** coder, then tester.
+
+### [ ] 6.4b Admin orders pages
+- **Goal:** `/admin/orders` (list) and `/admin/orders/:orderNo` (detail), plus an "Orders" tab.
+- **List:** a ruled ledger like the dashboard. It has status filter chips, an order number search and pages. Each row shows the order number, date, masked customer, pairs, total and `StatusStairs small`.
+- **Detail:** items, address, totals and the status staircase. The admin moves the status by pressing the next stair. Cancel asks to confirm with a native `<dialog>`. Every number says "demo".
+- **Motion** (from the admin brief):
+  - Entrance: short fades (0.3 s, `stride`).
+  - Scroll: the bar compacts (already built in `AdminFrame`).
+  - Interaction: rows tint under the pointer. The step mark hops to the new stair (GSAP, `spring`). After a cancel, the stock numbers roll back (`RollingNumber` or `Amount`).
+  - Reduced motion: plain fades.
+- **Files:** `frontend/src/pages/admin/Orders.jsx`, `OrderDetail.jsx` (new), `AdminFrame.jsx` (`TABS`), `frontend/src/app/router.jsx`, maybe `components/shop/StatusStairs.jsx` (one `interactive` option only, no redesign).
+- **Checks:** build; Playwright desktop and phone with a seeded demo order (move it to packed, then cancel it; check the stock on `/admin/products/:slug`); keyboard-only run; a customer sees "Not found."; console clean.
+- **Agent:** ui-designer, then tester.
+
+### [ ] 6.4c Admin customers (API and page)
+- **Goal:** a customer list, and suspending or reactivating an account.
+- **API:**
+  - `GET /api/admin/users?q=&page=`: masked email, name, joined date, orders count, status, role. `q` searches name or email (escaped, max 40 characters).
+  - `PATCH /api/admin/users/:id/status` with body `{ status: 'active' | 'suspended' }`. The strict schema refuses everything else.
+- **Rules:**
+  - **No API can ever change a role.** `role`, `isAdmin`, `email` or `password` in the body give 400. Admins are made only by `npm run create-admin`.
+  - An admin cannot suspend himself or another admin. That gives 400 or 404, with no hint about who is an admin.
+  - Suspending ends every login of that user at once (`endAllFor(userId, 'suspended')`).
+  - The id is the database id, shown only inside admin answers. A malformed id gives 404, never 500.
+- **Page:** `/admin/users`, a "Customers" tab, a ledger list. There is a Suspend / Reactivate button, and a confirm dialog before suspending.
+- **Files:** `routes/adminUsers.js` (new), `routes/admin.js`, a schema, `services/sessions.js` (export `endAllFor` if needed), `test/adminUsers.test.js` (new), `frontend/src/pages/admin/Users.jsx` (new), `AdminFrame.jsx`, `router.jsx`, `SECURITY.md`. Update the 6.2 row in `SECURITY.md` that says "never user ids" so it stays true.
+- **Tests:** list with masked emails only; suspend ends the sessions (the next request gets 401) and login answers "suspended"; reactivate works; role change refused; self and admin suspension refused; customer gets 404; CSRF needed. Browser check as in 6.4b.
+- **Agent:** coder (API), then ui-designer (page), then tester.
+
+### [ ] 6.5 Audit log
+- **Goal:** every admin change leaves a record that the app only ever adds to, and admins can read it.
+- **Model:** `AuditLog` with adminId, action (`product.update`, `picture.add`, `picture.remove`, `order.status`, `user.status`), targetType, targetId (slug, order number or user), `changes` (before and after of the allowed fields only, never secrets or passwords), and `createdAt`. No update or delete route.
+- **Writing:** the 6.3 product routes and the 6.4 order and user routes write their log row. Where a transaction exists, the row goes inside it.
+- **Reading:** `GET /api/admin/audit?action=&page=` shows admins as masked emails. Add an "Audit log" tab and the page `/admin/audit`, a ledger with a "what changed" column.
+- **Files:** `models/AuditLog.js` (new), `services/audit.js` (new), `routes/adminProducts.js`, `adminOrders.js`, `adminUsers.js`, a new route, `test/audit.test.js`, `frontend/src/pages/admin/Audit.jsx`, `AdminFrame.jsx`, `router.jsx`, `SECURITY.md`.
+- **Tests:** each admin action writes exactly one row; a refused action writes none; the log route takes only its strict query; there is no way to change or delete a row through the API; customer gets 404.
+- **Agent:** coder, then ui-designer (page), then tester.
+
+### [ ] 6.6 Saved designs, share page and wishlist in the site (owner said YES)
+- **Why:** the backend already has saved designs, share links (`/api/share/:shareId`) and the wishlist (steps 4.4 and 4.6). But no page uses them. `docs/PLAN.md` lists a `/d/:shareId` page. The login page already promises "your saved designs are waiting". That promise is not true yet (PRODUCT.md: "honest demo").
+- **Owner's words:** keep it simple and reuse the components already built. Share links use a random nanoid of 21+ characters, and the shared page shows nothing about the user.
+- **Build:**
+  - A "Save design" button in the customizer dock, for members (guests go to log in).
+  - A small "Saved" area on the logged-in `/login` view: designs and wishlist, with rename and delete.
+  - A `/d/:shareId` page that opens the customizer with the shared design.
+  - A heart button on the product page.
+- **Files (if yes):** `pages/customize/` (dock only), `pages/account/AuthPage.jsx`, a new `pages/share/Share.jsx`, `router.jsx`, `stores/` (a small designs store). No backend change is expected.
+- **Agent:** ui-designer, then tester. Phase 6 ends with the reviewer over all Phase 6 changes.
+
+---
+
+## Phase 7: quality
+
+### [ ] 7.1 Designed 404 page
+- **Goal:** unknown addresses (and unknown product, order or share links that end up "Not found") show a designed KADAM page: "Wrong step." and a way back to the shop and home. It has motion: entrance, scroll and interaction (for example the step mark missing a stair and climbing back). It ends with the Footer.
+- **Files:** `frontend/src/pages/notfound/NotFound.jsx` (new); `router.jsx` (catch-all `*` route inside the Shell, and an `errorElement` so a crashed page shows a calm message, not a blank screen).
+- **Checks:** build; Playwright on `/nope`, desktop and phone, with reduced motion; Back still works; console clean. Admin pages keep their own plain "Not found." for customers.
+- **Agent:** ui-designer, then tester.
+
+### [ ] 7.2 Fix the ScrollTrigger error in /brand
+- **Goal:** switching reduced motion on or off while scrolled deep in `/brand` once threw a ScrollTrigger error. Reproduce it, find the cause, fix it with a small targeted change.
+- **Files:** probably a section in `frontend/src/pages/brand/` or a shared hook in `src/motion/`. The researcher finds it first.
+- **Checks:** Playwright `emulateMedia({ reducedMotion })` toggled at 3 scroll depths, on `/brand` and on the other long pages (home, shop, lookbook); console clean.
+- **Agent:** researcher (find the cause), coder (fix), tester.
+
+### [ ] 7.3 Performance pass
+- **Goal:** measure every public page on the **production build** (`npm run build && npm run preview`, headless browser, mobile and desktop Lighthouse). Compare with the previous commit, not with old numbers. Fix the biggest losses without removing motion. Targets from the plan: mobile about 80, desktop 100.
+- **Also check:**
+  - Bundle sizes per page (the admin, Flip, Draggable and Motion code must not load on the home page).
+  - The 2-WebGL-context limit.
+  - DPR cap 2.
+  - Self-hosted fonts and decoders (no CDN requests).
+  - Image sizes.
+- **Files:** depends on findings.
+- **Checks:** the measured numbers before and after, written into the `CLAUDE.md` Lighthouse notes.
+- **Agent:** tester (measure), coder (fixes), tester again.
+
+### [ ] 7.4 Accessibility (WCAG 2.2 AA) and reduced motion
+- **Goal:** every page passes WCAG 2.2 AA. The pass covers:
+  - Contrast on every surface.
+  - Full keyboard use and visible focus.
+  - Focus not hidden under the sticky bar, the bag chip or the phone bag bar (2.4.11).
+  - Targets at least 24 px (2.5.8).
+  - Labels and `role="status"` messages.
+  - `lang="hi"` on Hindi text.
+  - Dialogs and popovers that trap and return focus.
+  - Reduced motion that removes no content, on every page.
+- **Tool:** `@axe-core/playwright` as a dev tool (MIT, free, no account; a cost check is done before adding it), plus a manual keyboard run and a screen-reader spot check of headings and landmarks.
+- **Rule:** fix accessibility bugs only. No redesign of built sections.
+- **Agent:** tester (audit), ui-designer (fixes), tester again.
+
+### [ ] 7.5 Full security run
+- **Goal:** every backend test passes. `npm audit` runs in `frontend/`, `backend/` and `scripts/`. High and critical problems are fixed without bumping the pinned `three` or React; anything that cannot be fixed is explained.
+- **More checks:**
+  - `attacks.test.js` covers the new admin routes (orders, users, audit) and a role sent in any body.
+  - Headers are checked on a running server.
+  - The `SECURITY.md` test count and the "Not covered yet" line are brought up to date.
+- **Agent:** coder, then tester.
+
+### [ ] 7.6 OWASP Top 10 audit (report only), then WAIT
+- **Goal:** the reviewer audits the whole app against the latest OWASP Top 10, list by list (access control, misconfiguration, supply chain, cryptography, injection, insecure design, authentication, integrity, logging and alerting, error handling).
+- **Output:** a list of issues sorted by severity, each with the file, the line, the risk in plain words and the suggested fix.
+- Nothing is changed in this step.
+- **OWNER APPROVES** which fixes to make (a choice point in `CLAUDE.md`).
+- **Agent:** reviewer.
+
+### [ ] 7.7 OWASP fixes (only the ones the owner approved)
+- **Goal:** each approved fix gets a test and a `SECURITY.md` row. One commit, or one per group if there are many.
+- **Agent:** coder, then tester. Phase 7 ends with the reviewer over all Phase 7 changes and "Cost check: ₹0".
+- Optional, owner's choice: a 5-minute real-phone check with `npm run phone` (AR, touch, smoothness). Steps 1.7, 2.6 and 3.7 were never tried on a real phone, and Playwright cannot test AR or real smoothness.
+
+---
+
+## Phase 8: ship
+
+### [ ] 8.1 README and SECURITY.md
+- **Goal:** a `README.md` for recruiters:
+  - What KADAM is, with the demo notice.
+  - Screenshots from the existing review images.
+  - Features and the techniques behind them.
+  - The stack.
+  - How to run the frontend, the backend, the tests and the scripts.
+  - Credits: "Shoe model © 2021 Shopify, CC BY 4.0, modified.", the two Sketchfab models (CC BY 4.0), fonts (OFL).
+  - Cost: ₹0.
+- `SECURITY.md` gets its final pass.
+- **Agent:** coder (writing), reviewer (checks every claim is true).
+
+### [ ] 8.2 Deployment files (nothing is deployed)
+- **Goal:** `frontend/vercel.json`, which:
+  - Rewrites `/api/*` to the Render address (a placeholder until the owner has one), so login cookies stay first-party.
+  - Sends every other path to the page (SPA fallback).
+  - Sets a strict CSP: `wasm-unsafe-eval` for the model decoder, `img-src` including `https://res.cloudinary.com`, self-hosted fonts.
+  - Sets security headers.
+  - Sets long cache times for `/models`, `/products`, `/looks`, `/story` and hashed assets.
+- **Also:**
+  - The og:image, og:url and canonical tags get the full site address from one build-time setting (for example `VITE_SITE_URL`, public and not a secret). Social sites cannot read `/social.png` without it.
+  - Check the backend's production settings: `FRONTEND_ORIGIN`, `TRUST_PROXY` for the Vercel to Render hop, `__Host-` cookie names, a Node version in `engines`, and the health check path.
+- **Checks:** build; `vercel.json` checked with a local test of the CSP on `npm run preview` (no Vercel account needed); backend tests.
+- **Agent:** coder, then tester.
+
+### [ ] 8.3 Cost checklist
+- **Goal:** a short section in the README (or `docs/DEPLOY.md`). For each service (Vercel Hobby, Render free, MongoDB Atlas M0, Cloudinary free, GitHub) it gives the free limit, what happens at the limit, and the rule.
+- The rules, in bold: **never add a card** (Render bills extra bandwidth only with a card); choose Free/M0 only; Vercel Hobby is non-commercial.
+- **Agent:** coder.
+
+### [ ] 8.4 Secret scan and audit before pushing
+- **Goal:**
+  - Confirm `.env`, `reference/`, `backend/.data/`, `.playwright-mcp/` and `scripts/model/.source/` are ignored and were **never** committed (check the whole history, not just today's files).
+  - Scan every committed file and the history for keys, passwords, tokens and connection strings.
+  - Confirm `.env.example` holds only dummies.
+  - Run `npm audit` again.
+  - Decide what to do with the untracked `.impeccable/` folder (see question 3).
+- **Tool:** git commands and pattern searches. A free scanner such as gitleaks only after a cost and safety check, and only if the owner agrees.
+- **Agent:** coder (scan), reviewer (second look).
+
+### [ ] 8.5 Push to a new public GitHub repo "kadam": WAIT for approval
+- **Before asking:** show the scan result. Remind the owner that **the email address in every commit becomes public** once the repo is public. He can keep it, or switch to GitHub's private "noreply" address. Switching for old commits means rewriting the history, which is a destructive step that needs his separate OK.
+- **Only after the owner says yes:** create the repo with `gh repo create kadam --public` (gh is already logged in on this computer), add it as `origin`, push `main`. No deploy.
+- **Agent:** orchestrator runs git, after the owner's OK.
+
+### [ ] 8.6 Deployment guide for the owner (`docs/DEPLOY.md`)
+- **Goal:** a step-by-step guide the owner follows himself. Claude never signs up, never deploys, never enters payment details.
+  1. **MongoDB Atlas (M0 free, no card):**
+     - A cluster.
+     - A database user with **readWrite on the `kadam` database only**.
+     - Network access: Render's free plan has no fixed outgoing address, so Atlas needs `0.0.0.0/0`. The guide explains why that is acceptable here (strong generated password, readWrite-only user) and what it risks.
+     - Copy the connection string into Render only.
+  2. **Cloudinary (free, no card):** copy the cloud name, API key and secret into Render only (never into a `VITE_` variable).
+  3. **Render (free web service, NO card):**
+     - Root `backend`, build `npm install`, start `npm start`, health check `/health`.
+     - Every environment variable listed (`NODE_ENV`, `MONGODB_URI`, `JWT_SECRET` (how to make one), `FRONTEND_ORIGIN`, `TRUST_PROXY`, `CLOUDINARY_*`).
+     - Run `npm run seed` and `npm run create-admin` once against Atlas from his own computer.
+     - The note that the server sleeps after 15 minutes.
+  4. **Vercel (Hobby, non-commercial):**
+     - Root `frontend`.
+     - Put the Render address into `vercel.json`'s rewrite.
+     - Set `VITE_SITE_URL` to the Vercel address and rebuild, so og:image works.
+  5. **After it is live:**
+     - A smoke test checklist: signup, login, bag, demo order, admin, AR link, share link.
+     - Lighthouse on the live site.
+     - Check that rate limits see the real visitor address.
+     - Check that cookies work through the rewrite.
+- **Agent:** coder (writing), reviewer (checks every step against today's free plans and that no step asks for a card).
+
+### [ ] 8.7 Final review and report
+- The reviewer goes over all changes since 6.3. Every MUST FIX is fixed and tested.
+- `CLAUDE.md` Progress is complete.
+- The owner gets the final summary: what was built, what was tested, what is left, and the exact commands.
+- "Cost check: ₹0 ✅".
+
+### Later (not planned in detail)
+- The redesign pass of the sections built before the design skills were added. `CLAUDE.md` plans it for after the site is complete, and the owner decides when.
+
+---
+
+## Owner's answers (December 2026)
+
+1. Step 6.6: yes, build saved designs, the share page and the wishlist screens. Simple, reuse built components, nanoid 21+, no user data on the shared page.
+2. Cancel rule approved: only while placed or packed, pairs go back to stock, status never goes back. Also: cancel is idempotent (stock comes back once), the restock is atomic, a customer can cancel only their own order, an admin any order.
+3. `.impeccable/`: commit the design briefs; screenshots, mocks and logs are in `.gitignore`.
+4. At the push (8.5): use GitHub's noreply email.
+5. Admin orders API: only admins; any other logged-in user gets 403.
+6. New way of working: see "How every step runs" (no waiting for "next" inside a phase; `LEARNING.md` after each step).
+
+The fixed choice points stay: the OWASP fixes (7.6) and the GitHub push (8.5).

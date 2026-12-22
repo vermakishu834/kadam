@@ -12,6 +12,11 @@ coverage/
 # inspiration only: never upload
 reference/
 
+# Impeccable: commit the design briefs (.impeccable/surfaces), never its screenshots, mocks or logs
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+
 # tools and OS
 .playwright-mcp/
 .claude/settings.local.json
