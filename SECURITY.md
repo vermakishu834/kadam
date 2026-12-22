@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (101 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (108 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -15,7 +15,7 @@ account, no order, no stock).
 |---|---|---|---|
 | 1 | **Tampered checkout price.** Edit the request so the shoes cost ₹1. | The checkout and the cart accept no money fields at all (strict schemas). The server looks every price up in the database and adds up the total itself. | 400, and no order. |
 | 2 | **Viewing another user's orders.** Change the order number in the address. | Orders are fetched by number AND by the owner from the login, in one query. | 404, word for word the same as for an order that does not exist, so they cannot even learn that it exists. |
-| 3 | **Admin route as a normal user.** Call `/api/admin/stats` while logged in as a customer, or with a forged "admin" token. | Every admin address checks the login, then the role in the database on every request; the token carries no role. Forged tokens fail the signature check. | 404, identical to an address that does not exist (order routes: 403, owner's choice); 401 for a forged token. A demoted admin loses access with the very next request. |
+| 3 | **Admin route as a normal user.** Call `/api/admin/stats` while logged in as a customer, or with a forged "admin" token. | Every admin address checks the login, then the role in the database on every request; the token carries no role. Forged tokens fail the signature check. | 404, identical to an address that does not exist (order, customer and audit log routes: 403, owner's choice); 401 for a forged token. A demoted admin loses access with the very next request. |
 | 4 | **NoSQL injection in login.** Send `{"email": {"$ne": null}}` so the database matches any account. | Keys starting with `$` are refused before any route; the schema wants plain text; Mongoose's `sanitizeFilter` would neutralise an operator even if one got through. | 400, no login cookie. |
 | 5 | **Login brute force.** Try thousands of passwords. | 8 wrong passwords per account per 15 minutes (counted by email, so changing IP does not help), and 30 tries per address. After the limit even the right password is refused, so a guesser cannot tell when they found it. bcrypt (cost 12) makes every try slow. | 429. |
 | 6 | **Signup with `role: "admin"`.** Add extra fields to the signup form. | The signup schema allows only name, email and password; any other field refuses the whole request. The role is set by the server: always "customer". The same holds for `PATCH /api/me`. | 400, and no account is made. |
@@ -213,3 +213,13 @@ Run the tests: `cd backend && npm test`.
 | Search is at most 40 characters, matched as plain text | Regex injection and slow patterns | list: masked emails only |
 | Bad input never becomes a 500: a badly encoded address answers 400 without repeating it, and searches refuse control characters (all routes, not only admin) | Crashing requests and filling the server log with junk input | `app.test.js`: bad input in the address or a search; `adminUsers.test.js`: list, only the status |
 | Status changes are rate limited per admin (120 per 15 minutes) | A script suspending accounts in bulk | not tested |
+
+## Audit log (step 6.5)
+
+| Protection | Attack it stops | Test (`backend/test/audit.test.js`) |
+|---|---|---|
+| Every admin change (shoe, picture, order status, account status) writes one row: who, what, before and after | An admin, or someone using a stolen admin login, changing things without a trace | a shoe edit logs only what changed; a picture added or removed; order moves; suspend and reactivate |
+| The change and its row are saved in one transaction: if the row cannot be written, nothing changes and the request fails | Changes slipping through while the log is broken | if the row cannot be written, the change is rolled back |
+| Append-only: no route changes or deletes a row, and the model refuses updates and deletes from our own code (not from someone holding the database password) | Covering one's tracks through the app | only admins read it, and nothing can change or delete a row |
+| Only the changed, allowed fields; accounts are named by masked email; never passwords, tokens, hashes or full emails | The log itself becoming a source of leaked data | each test above scans its row |
+| Guests 401, logged-in non-admins 403; strict query (`action`, `page`); masked admin emails and no database ids in answers | A customer reading what admins did, or probing with ids and operators | the list; only admins read it; attack 3 |

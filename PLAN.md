@@ -2,7 +2,7 @@
 
 Status: **approved by the owner (December 2026). Phase 6 in progress (resumed after the pause of 22 December 2026).**
 
-**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c is done. Then 6.5, 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
+**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c (`9960a02`) and 6.5 are done. 7.2 and 7.1 are tested in worktrees and go onto main next. Then 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -99,13 +99,14 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
   - A checkout already past the login check can still finish just after the user is suspended (`placeOrder` does not re-check `status`). The window is tiny.
   - Emails with a one- or two-letter name show in full in `maskEmail`.
 
-### [ ] 6.5 Audit log
+### [x] 6.5 Audit log
+- Done: 108 backend tests; parallel probes (10 price edits, 6 stale stock edits, 10 uploads, 5 deletes, 8 suspends) gave no 500 and one audit row per real change. Minor, for the Phase 6 review: at 320 px the admin header wraps to about 190 px tall and `/admin` overflows by 1 px; a 140-character unbroken word leaves the arrow alone on its line; the upload `catch` could delete a file if a commit result is unknown (very unlikely); no test for parallel product edits.
 - **Goal:** every admin change leaves a record that the app only ever adds to, and admins can read it.
 - **Model:** `AuditLog` with adminId, action (`product.update`, `picture.add`, `picture.remove`, `order.status`, `user.status`), targetType, targetId (slug, order number or user), `changes` (before and after of the allowed fields only, never secrets or passwords), and `createdAt`. No update or delete route.
 - **Writing:** the 6.3 product routes and the 6.4 order and user routes write their log row. Where a transaction exists, the row goes inside it.
 - **Reading:** `GET /api/admin/audit?action=&page=` shows admins as masked emails. Add an "Audit log" tab and the page `/admin/audit`, a ledger with a "what changed" column.
 - **Files:** `models/AuditLog.js` (new), `services/audit.js` (new), `routes/adminProducts.js`, `adminOrders.js`, `adminUsers.js`, a new route, `test/audit.test.js`, `frontend/src/pages/admin/Audit.jsx`, `AdminFrame.jsx`, `router.jsx`, `SECURITY.md`.
-- **Tests:** each admin action writes exactly one row; a refused action writes none; the log route takes only its strict query; there is no way to change or delete a row through the API; customer gets 404.
+- **Tests:** each admin action writes exactly one row; a refused action writes none; the log route takes only its strict query; there is no way to change or delete a row through the API; customer gets 403, guest 401 (like the other new admin routes); no-ops (same values, a second cancel or suspend) and customer cancels write no row.
 - **Agent:** coder, then ui-designer (page), then tester.
 
 ### [ ] 6.6 Saved designs, share page and wishlist in the site (owner said YES)
@@ -124,6 +125,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 ## Phase 7: quality
 
 ### [ ] 7.1 Designed 404 page
+- Decided: unknown product, order and share links keep their own in-page messages ("We have no shoe with that name." with "See all shoes"; the order page's "Not found."), because they keep the visitor in context. The designed page is for unknown addresses (`*`).
 - **Goal:** unknown addresses (and unknown product, order or share links that end up "Not found") show a designed KADAM page: "Wrong step." and a way back to the shop and home. It has motion: entrance, scroll and interaction (for example the step mark missing a stair and climbing back). It ends with the Footer.
 - **Files:** `frontend/src/pages/notfound/NotFound.jsx` (new); `router.jsx` (catch-all `*` route inside the Shell, and an `errorElement` so a crashed page shows a calm message, not a blank screen).
 - **Checks:** build; Playwright on `/nope`, desktop and phone, with reduced motion; Back still works; console clean. Admin pages keep their own plain "Not found." for customers.
@@ -136,6 +138,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Agent:** researcher (find the cause), coder (fix), tester.
 
 ### [ ] 7.3 Performance pass
+- **Zero cost (owner's reminder):** measure only with free local tools (Chrome's built-in Lighthouse or the `lighthouse` npm package, MIT, no account). Do the cost check before installing anything: is it free, does it need a card, can it ever charge? No paid or online services.
 - **Goal:** measure every public page on the **production build** (`npm run build && npm run preview`, headless browser, mobile and desktop Lighthouse). Compare with the previous commit, not with old numbers. Fix the biggest losses without removing motion. Targets from the plan: mobile about 80, desktop 100.
 - **Also check:**
   - Bundle sizes per page (the admin, Flip, Draggable and Motion code must not load on the home page).
@@ -148,6 +151,9 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Agent:** tester (measure), coder (fixes), tester again.
 
 ### [ ] 7.4 Accessibility (WCAG 2.2 AA) and reduced motion
+- **Zero cost:** `@axe-core/playwright` / `axe-core` only after the cost check (MPL-2.0, free, no account, runs locally). Never an online or paid scanner.
+- **Look into (found by the 7.2 tester):** on `/brand` with full motion, some upper headings ("The brand", "Three equal steps", "Two angles") read as hidden (opacity or visibility) once you are at the bottom. Check that this is a deliberate scrubbed exit and that screen readers still get them (CLAUDE.md says to hide with opacity or masks, never `visibility`). After switching to reduced motion mid-page, headings further down stay hidden until scrolled to. Reduced motion should show them at once.
+- `once: true` is still used on plain tweens in `CountUp`, `RevealText`, `RollingNumber`, `brand/Type.jsx` and `home/StoryStills.jsx`. Run the same reduced-motion toggle test on `/` (home) as well.
 - **Goal:** every page passes WCAG 2.2 AA. The pass covers:
   - Contrast on every surface.
   - Full keyboard use and visible focus.
@@ -186,6 +192,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 ## Phase 8: ship
 
 ### [ ] 8.1 README and SECURITY.md
+- **Owner's reminder (zero cost is the main goal):** the README gets a clear "₹0 cost checklist" section: only free tiers that need no card, never add a card anywhere, what each service's free plan is.
 - **Goal:** a `README.md` for recruiters:
   - What KADAM is, with the demo notice.
   - Screenshots from the existing review images.
@@ -235,6 +242,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Agent:** orchestrator runs git, after the owner's OK.
 
 ### [ ] 8.6 Deployment guide for the owner (`docs/DEPLOY.md`)
+- **Owner's reminder:** only Atlas M0, Render free (never add a card: with one, extra bandwidth is billed), Vercel Hobby (non-commercial) and Cloudinary free. At EVERY place where a site might ask for a card, a clear warning "Stop and pick the free option.", and a general note "If you see a payment screen, stop."
 - **Goal:** a step-by-step guide the owner follows himself. Claude never signs up, never deploys, never enters payment details.
   1. **MongoDB Atlas (M0 free, no card):**
      - A cluster.

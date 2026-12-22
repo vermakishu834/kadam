@@ -16,6 +16,7 @@ import { validate } from '../middleware/validate.js';
 import { byUser } from '../middleware/rateLimits.js';
 import { adminProductPatch, adminProductsQuery, pictureParams, slugParams } from '../schemas/product.js';
 import { MAX_BYTES } from '../services/pictures.js';
+import { inTransaction, record } from '../services/audit.js';
 
 export const MAX_PICTURES = 6;
 export const literal = (text) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -40,7 +41,10 @@ export function adminProductRoutes({ pictures }) {
       next(new HttpError(400, 'Send one picture in the field "picture".'));
     });
 
-  const find = async (slug) => (await Product.findOne({ slug })) ?? Promise.reject(notFound('That shoe'));
+  const find = async (slug, session = null) => (await Product.findOne({ slug }).session(session)) ?? Promise.reject(notFound('That shoe'));
+  const log = (req, action, product, before, after, session) =>
+    record({ admin: req.user, action, targetType: 'product', target: product.slug, targetId: product._id, changes: { before, after } }, { session });
+  const fileName = (url) => url.split('/').pop();
 
   router.get('/', validate({ query: adminProductsQuery }), async (req, res) => {
     const { type, q } = req.valid.query;
@@ -56,53 +60,82 @@ export function adminProductRoutes({ pictures }) {
   });
 
   router.patch('/:slug', changes, validate({ params: slugParams, body: adminProductPatch }), async (req, res) => {
-    const product = await find(req.valid.params.slug);
     const { sizes = [], ...rest } = req.valid.body;
-    const have = product.sizes.map(({ uk }) => uk);
-    if (sizes.some(({ uk }) => !have.includes(uk))) throw new HttpError(400, `This shoe comes only in UK ${have.join(', ')}.`);
-    // One conditional update: it matches only while every changed size still has the stock the admin
-    // saw, so a checkout or cancel made in between is never overwritten. All of it saves, or nothing.
-    const filter = { _id: product._id };
-    const options = { returnDocument: 'after', runValidators: true };
-    const $set = { ...rest };
-    if (sizes.length) {
-      filter.sizes = mongoose.trusted({ $all: sizes.map(({ uk, was }) => ({ $elemMatch: { uk, stock: was } })) });
-      options.arrayFilters = sizes.map(({ uk }, i) => ({ [`s${i}.uk`]: uk }));
-      sizes.forEach(({ stock }, i) => ($set[`sizes.$[s${i}].stock`] = stock));
-    }
-    const saved = await Product.findOneAndUpdate(filter, { $set }, options);
-    if (!saved) {
-      const now = (await find(product.slug)).sizes.map(({ uk, stock }) => ({ uk, stock }));
-      throw new HttpError(409, 'Stock changed since you opened this shoe. Check the new numbers and try again.', now);
-    }
+    const saved = await inTransaction(async (session) => {
+      const product = await find(req.valid.params.slug, session);
+      const have = product.sizes.map(({ uk }) => uk);
+      if (sizes.some(({ uk }) => !have.includes(uk))) throw new HttpError(400, `This shoe comes only in UK ${have.join(', ')}.`);
+      // One conditional update: it matches only while every changed size still has the stock the admin
+      // saw, so a checkout or cancel made in between is never overwritten. All of it saves, or nothing.
+      const filter = { _id: product._id };
+      const options = { returnDocument: 'after', runValidators: true, session };
+      const $set = { ...rest };
+      if (sizes.length) {
+        filter.sizes = mongoose.trusted({ $all: sizes.map(({ uk, was }) => ({ $elemMatch: { uk, stock: was } })) });
+        options.arrayFilters = sizes.map(({ uk }, i) => ({ [`s${i}.uk`]: uk }));
+        sizes.forEach(({ stock }, i) => ($set[`sizes.$[s${i}].stock`] = stock));
+      }
+      const updated = await Product.findOneAndUpdate(filter, { $set }, options);
+      if (!updated) {
+        const now = product.sizes.map(({ uk, stock }) => ({ uk, stock }));
+        throw new HttpError(409, 'Stock changed since you opened this shoe. Check the new numbers and try again.', now);
+      }
+      // The log keeps only what really changed; saving the same values again writes no row.
+      const before = {};
+      const after = {};
+      for (const key of Object.keys(rest)) {
+        if (product[key] === updated[key]) continue;
+        before[key] = product[key];
+        after[key] = updated[key];
+      }
+      const moved = sizes.filter(({ stock, was }) => stock !== was);
+      if (moved.length) {
+        before.sizes = moved.map(({ uk, was }) => ({ uk, stock: was }));
+        after.sizes = moved.map(({ uk, stock }) => ({ uk, stock }));
+      }
+      if (Object.keys(after).length) await log(req, 'product.update', product, before, after, session);
+      return updated;
+    });
     res.json({ product: adminProduct(saved) });
   });
 
   router.post('/:slug/pictures', uploads, receive, validate({ params: slugParams }), async (req, res) => {
     if (!req.file) throw new HttpError(415, 'Use a JPEG, PNG or WebP picture.');
+    const full = () => new HttpError(409, `A shoe has at most ${MAX_PICTURES} pictures. Remove one first.`);
     const product = await find(req.valid.params.slug);
-    if (product.images.length >= MAX_PICTURES) throw new HttpError(409, `A shoe has at most ${MAX_PICTURES} pictures. Remove one first.`);
+    if (product.images.length >= MAX_PICTURES) throw full();
     const url = await pictures.save(req.file.buffer);
-    // Added only if there is still room, in one step, so two uploads at once cannot pass the limit.
-    const saved = await Product.findOneAndUpdate(
-      { _id: product._id, [`images.${MAX_PICTURES - 1}`]: mongoose.trusted({ $exists: false }) },
-      { $push: { images: url } },
-      { new: true },
-    );
-    if (!saved) {
-      await pictures.remove(url);
-      throw new HttpError(409, `A shoe has at most ${MAX_PICTURES} pictures. Remove one first.`);
+    let saved;
+    try {
+      saved = await inTransaction(async (session) => {
+        // Added only if there is still room, in one step, so two uploads at once cannot pass the limit.
+        const updated = await Product.findOneAndUpdate(
+          { _id: product._id, [`images.${MAX_PICTURES - 1}`]: mongoose.trusted({ $exists: false }) },
+          { $push: { images: url } },
+          { returnDocument: 'after', session },
+        );
+        if (!updated) throw full();
+        await log(req, 'picture.add', product, {}, { picture: fileName(url) }, session);
+        return updated;
+      });
+    } catch (err) {
+      await pictures.remove(url); // nothing was saved, so the file must not stay
+      throw err;
     }
     res.status(201).json({ product: adminProduct(saved) });
   });
 
   router.delete('/:slug/pictures/:name', changes, validate({ params: pictureParams }), async (req, res) => {
     const { slug, name } = req.valid.params;
-    const product = await find(slug);
-    const url = product.images.find((image) => image.split('/').pop().startsWith(`${name}.`) || image.split('/').pop() === name);
-    if (!url) throw notFound('That picture');
-    product.images = product.images.filter((image) => image !== url);
-    await product.save();
+    const { product, url } = await inTransaction(async (session) => {
+      const found = await find(slug, session);
+      const image = found.images.find((each) => fileName(each).startsWith(`${name}.`) || fileName(each) === name);
+      if (!image) throw notFound('That picture');
+      found.images = found.images.filter((each) => each !== image);
+      await found.save();
+      await log(req, 'picture.remove', found, { picture: fileName(image) }, {}, session);
+      return { product: found, url: image };
+    });
     await pictures.remove(url);
     res.json({ product: adminProduct(product) });
   });

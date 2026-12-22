@@ -51,7 +51,7 @@ export function adminOrderRoutes() {
   });
 
   router.patch('/:orderNo', changes, validate({ params: orderParams, body: adminOrderPatch }), async (req, res) => {
-    const order = await moveOrder({ orderNo: req.valid.params.orderNo }, req.valid.body.status, 'admin');
+    const order = await moveOrder({ orderNo: req.valid.params.orderNo }, req.valid.body.status, 'admin', req.user);
     res.json({ order: adminOrder(await order.populate('userId', 'email')) });
   });
 

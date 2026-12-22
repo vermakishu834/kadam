@@ -13,6 +13,7 @@ import { validate } from '../middleware/validate.js';
 import { byUser } from '../middleware/rateLimits.js';
 import { adminUserParams, adminUserPatch, adminUsersQuery } from '../schemas/auth.js';
 import { literal } from './adminProducts.js';
+import { inTransaction, record } from '../services/audit.js';
 
 const PER_PAGE = 20;
 
@@ -46,13 +47,21 @@ export function adminUserRoutes({ sessions }) {
   router.patch('/:id/status', changes, validate({ params: adminUserParams, body: adminUserPatch }), async (req, res) => {
     const { id } = req.valid.params;
     const { status } = req.valid.body;
-    const target = isObjectIdOrHexString(id) ? await User.findById(id) : null;
-    if (!target) throw notFound('That user');
-    if (target.role !== 'customer') throw new HttpError(409, 'Admins cannot be suspended here.');
-    // A login that slipped in while the account was being suspended must not come back with it.
-    if (target.status === 'suspended' && status === 'active') await sessions.endAllFor(target._id, 'suspended');
-    target.status = status;
-    await target.save();
+    if (!isObjectIdOrHexString(id)) throw notFound('That user');
+    const target = await inTransaction(async (session) => {
+      const found = await User.findById(id).session(session);
+      if (!found) throw notFound('That user');
+      if (found.role !== 'customer') throw new HttpError(409, 'Admins cannot be suspended here.');
+      const was = found.status;
+      // A login that slipped in while the account was being suspended must not come back with it.
+      if (was === 'suspended' && status === 'active') await sessions.endAllFor(found._id, 'suspended');
+      if (was === status) return found; // nothing changes, so no audit row
+      found.status = status;
+      await found.save();
+      const changes = { before: { status: was }, after: { status } };
+      await record({ admin: req.user, action: 'user.status', targetType: 'user', target: maskEmail(found.email), targetId: found._id, changes }, { session });
+      return found;
+    });
     // After the save, so no new login can start in between. Repeating it is harmless.
     if (status === 'suspended') await sessions.endAllFor(target._id, 'suspended');
     const [user] = await orderCounts([target]);

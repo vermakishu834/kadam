@@ -1,9 +1,10 @@
 // /api/admin: the shop's back office (Phase 6 adds products, orders, users and the audit log).
 // Every address here first checks the login, then the role IN THE DATABASE (requireAdmin), so a
 // demoted admin loses access with the very next request. To customers it all looks like a 404,
-// except the order and user routes, which answer them 403 (owner's decision).
+// except the order, user and audit routes, which answer them 403 (owner's decision).
 //   /api/admin/orders      all orders and their status (routes/adminOrders.js)
 //   /api/admin/users       accounts: list, suspend, reactivate (routes/adminUsers.js)
+//   /api/admin/audit       what admins changed, read only (routes/adminAudit.js)
 //   /api/admin/products    shoes, stock and pictures (routes/adminProducts.js)
 //   GET /api/admin/stats   the dashboard: counts, demo revenue, 14 days, best sellers, low stock, recent orders
 import { Router } from 'express';
@@ -16,6 +17,7 @@ import { User } from '../models/User.js';
 import { adminProductRoutes } from './adminProducts.js';
 import { adminOrderRoutes } from './adminOrders.js';
 import { adminUserRoutes } from './adminUsers.js';
+import { adminAuditRoutes } from './adminAudit.js';
 import { HttpError } from '../lib/errors.js';
 import { maskEmail } from '../lib/maskEmail.js';
 
@@ -28,7 +30,7 @@ const ZONE = 'Asia/Kolkata';
 // "2026-12-22" for a moment, as the calendar reads in India.
 const dayIn = (timeZone, date) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 
-// The order and user routes say "forbidden" instead. The role comes from the database (req.user) here too.
+// The order, user and audit routes say "forbidden" instead. The role comes from the database (req.user) here too.
 const forbidOthers = (req, _res, next) => next(req.user.role === 'admin' ? undefined : new HttpError(403, 'Only admins can do this.'));
 
 export function adminRoutes({ sessions, cookies, pictures }) {
@@ -36,6 +38,7 @@ export function adminRoutes({ sessions, cookies, pictures }) {
   router.use(authenticate({ sessions, cookies }));
   router.use('/orders', forbidOthers, adminOrderRoutes()); // before requireAdmin, which would answer 404
   router.use('/users', forbidOthers, adminUserRoutes({ sessions }));
+  router.use('/audit', forbidOthers, adminAuditRoutes());
   router.use(requireAdmin);
   router.use('/products', adminProductRoutes({ pictures }));
 

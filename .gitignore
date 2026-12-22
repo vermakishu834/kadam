@@ -29,3 +29,6 @@ backend/.data/
 
 # downloaded source model (the pipeline fetches it again)
 scripts/model/.source/
+
+# agent worktrees, local only
+.claude/worktrees/

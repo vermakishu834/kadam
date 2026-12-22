@@ -14,6 +14,7 @@ const TABS = [
   ['/admin/products', 'Shoes', true],
   ['/admin/orders', 'Orders', true],
   ['/admin/users', 'Customers', true],
+  ['/admin/audit', 'Audit log', true],
 ];
 
 export default function AdminFrame({ title, children }) {
@@ -39,13 +40,13 @@ export default function AdminFrame({ title, children }) {
     <div ref={root} className="on-rice min-h-svh bg-surface text-fg">
       <title>{access === 'not-admin' ? 'Not found, KADAM' : `${title}, KADAM back office`}</title>
       <header className="ad-bar on-indigo sticky top-0 z-30 bg-surface text-fg will-change-transform">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-gutter pt-7 pb-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-gutter pt-7 pb-4 sm:gap-x-8">
           <Link to="/" aria-label="KADAM, home" className="ad-logo block origin-left">
             <Logo drawing={logo.horizontal} className="w-32" />
           </Link>
-          {access === 'admin' && <p className="font-display text-title font-bold text-mark">Back office</p>}
+          {access === 'admin' && <p className="font-display text-lead font-bold text-mark sm:text-title">Back office</p>}
           {access === 'admin' && (
-            <nav aria-label="Back office" className="flex gap-6 text-caption font-bold">
+            <nav aria-label="Back office" className="flex flex-wrap gap-x-2 gap-y-1 max-lg:order-last max-lg:w-full max-sm:justify-between sm:gap-x-6 text-caption font-bold">
               {TABS.map(([to, label, below]) => (
                 <NavLink key={to} to={to} end={!below} className="group relative py-2 aria-[current=page]:text-mark">
                   {label}

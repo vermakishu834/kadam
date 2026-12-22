@@ -67,3 +67,19 @@ One entry per step, written right after the step is committed: what was built, h
 
 1. **Why must suspending end sessions in the database and not only set a flag?** Login tokens already given out stay usable until something rejects them. Ending the sessions stops them, and old logins stay dead even after reactivating.
 2. **Why should bad input answer 400 and not 500?** 400 says the request was wrong, 500 says the server failed. If junk input can cause 500s, anyone can fill the logs with errors and hide real bugs.
+
+## 6.5 Audit log
+
+- Built: a record of every admin change, and a page at /admin/audit to read it.
+- A row says who (masked email), what, on which shoe, order or account, and the value before and after.
+- The change and its row are saved in one transaction: both happen, or neither does.
+- The app only adds rows. There is no route to edit or delete one, and the model refuses it too.
+- Passwords, tokens and full emails are never written into the log.
+- The page filters by kind and keeps the filter and page number in the address.
+- Motion: GSAP fades the rows up once; CSS tints a row and moves its arrow under the pointer.
+- Run: `cd backend && npm run dev`, then `cd frontend && npm run dev`, log in as admin, open /admin/audit.
+
+### Interview questions
+
+1. **Why write the audit row in the same transaction as the change?** If they were saved separately, a crash between the two could leave a change with no record, or a record of a change that never happened.
+2. **What does "append-only" mean here, and what are its limits?** The app can add rows but has no way to change or delete them. It does not stop someone who holds the database password; that needs database permissions or a copy of the log kept elsewhere.
