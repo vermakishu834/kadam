@@ -2,9 +2,9 @@
 
 Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 under way.**
 
-**Resumed 22 December 2026.** On main (all tested, not pushed): 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 (this commit). The owner approved the recommended 7.6 set (K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header; K-08 and K-10 accepted; K-17 at 8.5). Running: 7.4 audit, 7.7 fixes, 8.6 guide (review). `wip/8.1-8.6-drafts` holds the old drafts until 8.6 lands.
+**Resumed 22 December 2026.** On main (all tested, not pushed): 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6. The owner approved the recommended 7.6 set (K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header; K-08 and K-10 accepted; K-17 at 8.5). Running: 7.4 audit, 7.7 fixes.
 
-**Where we are:** Phase 6 is done (6.4a to 6.8 on main). Phase 7: 7.1, 7.2, 7.5 and 7.6 done; 7.4 and 7.7 running; 7.3 after them. Phase 8: 8.1, 8.2, 8.2b done; 8.6 in review; then 8.3, 8.4, and 8.5 waits for the owner.
+**Where we are:** Phase 6 is done (6.4a to 6.8 on main). Phase 7: 7.1, 7.2, 7.5 and 7.6 done; 7.4 and 7.7 running; 7.3 after them. Phase 8: 8.1, 8.2, 8.2b, 8.6 done; then 8.3, 8.4, and 8.5 waits for the owner.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -261,7 +261,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Only after the owner says yes:** create the repo with `gh repo create kadam --public` (gh is already logged in on this computer), add it as `origin`, push `main`. No deploy.
 - **Agent:** orchestrator runs git, after the owner's OK.
 
-### [ ] 8.6 Deployment guide for the owner (`docs/DEPLOY.md`)
+### [x] 8.6 Deployment guide for the owner (`docs/DEPLOY.md`)
 - **Owner's reminder:** only Atlas M0, Render free (never add a card: with one, extra bandwidth is billed), Vercel Hobby (non-commercial) and Cloudinary free. At EVERY place where a site might ask for a card, a clear warning "Stop and pick the free option.", and a general note "If you see a payment screen, stop."
 - **Goal:** a step-by-step guide the owner follows himself. Claude never signs up, never deploys, never enters payment details.
   1. **MongoDB Atlas (M0 free, no card):**
@@ -286,6 +286,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
      - Check that cookies work through the rewrite.
 - Use the 8.2 notes: two secrets (JWT_SECRET, ORIGIN_SECRET) from `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`; Render free: root backend, build `npm ci --omit=dev`, start `npm start`, health path /health, vars NODE_ENV, MONGODB_URI, FRONTEND_ORIGIN, TRUST_PROXY=1, JWT_SECRET, ORIGIN_SECRET, all or none of CLOUDINARY_*; replace `<your-render-service>` in vercel.json; Vercel Hobby: root frontend, vars ORIGIN_SECRET and VITE_SITE_URL; after-deploy checks (Render /health 200 and /api/health 403; site /api/health 200; X-Real-IP rate-limit check); drop the draft's NODE_VERSION note; if Vercel asks for a card, stop.
 - **Agent:** coder (writing), reviewer (checks every step against today's free plans and that no step asks for a card).
+- Unverified until the owner deploys: exact menu names, Vercel's Sensitive/Secret env type with the header transform, Render passing X-Real-IP, bcrypt install on Render.
 
 ### [ ] 8.7 Final review and report
 - The reviewer goes over all changes since 6.3. Every MUST FIX is fixed and tested.

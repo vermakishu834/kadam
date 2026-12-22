@@ -143,7 +143,7 @@ The scripts that rebuild models, pictures, logo and fonts are in [`scripts/packa
 
 ## Deployment
 
-The step-by-step guide will be in [docs/DEPLOY.md](docs/DEPLOY.md) (step 8.6).
+₹0. Only free packages and free tiers that need no card. To put it online yourself, follow the [deployment guide](docs/DEPLOY.md).
 
 ## Credits
 

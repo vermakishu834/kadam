@@ -376,5 +376,6 @@ Data and server
 - [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
 - [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
 - [x] 8.1 README: pitch, demo notice, 8 screenshots in docs/screenshots, features, stack, security summary, ₹0 checklist, how to run, credits, status. Live address and licence still to fill
-- [ ] In progress (22 December 2026): 7.4 accessibility, 7.7 approved OWASP fixes, 8.6 deployment guide; then 7.3, 8.3, 8.4, 8.5 (push, owner approves), 8.7. Details: top of PLAN.md
+- [x] 8.6 Deployment guide: docs/DEPLOY.md, the owner's own steps (Atlas M0, optional Cloudinary, Render free, Vercel Hobby, no card anywhere) with checks after deploying and troubleshooting; nothing deployed
+- [ ] In progress (22 December 2026): 7.4 accessibility, 7.7 approved OWASP fixes, then 7.3, 8.3, 8.4, 8.5 (push, owner approves), 8.7. Details: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

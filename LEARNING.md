@@ -215,3 +215,22 @@ Run: npm test in backend, then npm run dev in backend and frontend.
 An element with any transform, even a zero one, becomes the containing block for its absolute children.
 2. Why is deleting something that is already gone treated as success?
 The user wanted it gone, and it is. The result is the same, so an error would only confuse.
+
+## 8.6 Deployment guide
+
+I wrote `docs/DEPLOY.md`, the steps to put KADAM online for ₹0.
+The database goes on MongoDB Atlas, the server on Render, the website on Vercel.
+Cloudinary is optional and stores uploaded pictures.
+Secrets are typed into each service's settings, never into git.
+The website passes `/api` calls on to the server, so login cookies stay on one site.
+After deploying, you check status codes, security headers and the rate limit.
+Never enter a card. If a payment screen appears, stop.
+To use it: follow the guide from top to bottom.
+
+### Interview questions
+
+1. **Why does the server refuse requests that skip Vercel?**
+   Its address is public. Vercel adds a secret header, so the server knows the request came through the site and can trust the visitor's IP address.
+
+2. **Why does Atlas allow every IP address here, and what protects the data?**
+   Render's free plan has no fixed IP. A long random password and a user limited to reading and writing one database protect it. A real store would restrict the network too.
