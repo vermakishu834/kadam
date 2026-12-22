@@ -1,6 +1,13 @@
 # KADAM: plan for the remaining work
 
-Status: **approved by the owner (December 2026). Phase 6 in progress.**
+Status: **approved by the owner (December 2026). Phase 6 in progress, paused on 22 December 2026 (owner's battery).**
+
+**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. **Resume at 6.4c.** Its API is commit `cd55eb2` on the local branch `wip/6.4c`; see that step. Then 6.5, 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
+
+**Not yet in `CLAUDE.md`:** its Progress list still shows `- [ ] 6.4b Admin orders pages  ← NEXT`. The agents did not edit `CLAUDE.md` on an agent's request, so the owner or the main session should apply this:
+- Replace that line with `- [x] 6.4b Admin orders pages: list with status filter, number search and pages; order page moves one stair at a time and cancels with a confirm dialog; customers can cancel their own order while placed or packed`, then add `- [ ] 6.4c Admin customers  ← NEXT (API on local branch wip/6.4c, page not built yet)`.
+- Add to "Back office": "Orders (`/admin/orders`, `/admin/orders/:orderNo`): ledger with status, number search and page in the address; the next stair of `StatusStairs` is the move button (`onMove`, `busy`); cancel asks in `ConfirmDialog` (`components/ui`, also on the customer's order page). A 409 shows the server's reason and reads the order again. `StatusStairs` plays its entrance once; a new status only fills the new stair and hops the mark."
+- `SECURITY.md` and `LEARNING.md` are up to date for 6.4b, which had no security change.
 Written 22 December 2026, after reading `CLAUDE.md`, `docs/PLAN.md`, `SECURITY.md`, `PRODUCT.md`, the git log and the backend and admin code.
 
 - The full approved plan is [`docs/PLAN.md`](docs/PLAN.md) (section 10 lists the phases). This file only plans what is still left: Phase 6 (the rest), Phase 7 and Phase 8.
@@ -60,7 +67,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Files:** `backend/src/routes/adminProducts.js`, `backend/src/schemas/product.js`, `backend/test/adminProducts.test.js`, `frontend/src/pages/admin/ProductEdit.jsx` (send changed sizes, handle 409), `SECURITY.md`, `CLAUDE.md`, `LEARNING.md`.
 - **Agent:** coder, then tester. This runs in parallel with 6.4b (no shared files), with its own commit.
 
-### [ ] 6.4b Admin orders pages
+### [x] 6.4b Admin orders pages
 - **Goal:** `/admin/orders` (list) and `/admin/orders/:orderNo` (detail), plus an "Orders" tab.
 - **List:** a ruled ledger like the dashboard. It has status filter chips, an order number search and pages. Each row shows the order number, date, masked customer, pairs, total and `StatusStairs small`.
 - **Detail:** items, address, totals and the status staircase. The admin moves the status by pressing the next stair. Cancel asks to confirm with a native `<dialog>`. Every number says "demo".
@@ -74,20 +81,30 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Checks:** build; Playwright desktop and phone with a seeded demo order (move it to packed, then cancel it; check the stock on `/admin/products/:slug`); keyboard-only run; a customer sees "Not found."; console clean.
 - **Agent:** ui-designer, then tester.
 
-### [ ] 6.4c Admin customers (API and page)
+### [ ] 6.4c Admin customers (API and page)  ← RESUME HERE
+- **State (paused 22 December 2026, owner's battery):** the API part is built and passed its tests: 101 backend tests, `adminUsers.js`, the 403 mount in `admin.js`, the search schemas, and the `errors.js` fix so bad input never becomes a 500. It is saved as a commit on the local branch **`wip/6.4c`**, not on main.
+- **To resume:**
+  1. `git switch main && git merge --squash wip/6.4c` (or cherry-pick it); `cd backend && npm test` must pass.
+  2. Add its docs. `SECURITY.md` gets the "Admin customers (step 6.4c)" section with the coder's table, including the "bad input never becomes a 500" row; change the 6.2 row "never user ids" to say ids appear only in the admin customer list. `CLAUDE.md` gets the Back office lines, and the out-of-date "Admin: only GET /stats" line in its Backend section needs fixing. Add a `LEARNING.md` entry.
+  3. Build the page (`/admin/users`, "Customers" tab; ui-designer). Reuse `ConfirmDialog` from 6.4b.
+  4. Run the tester, then commit "step 6.4c" on main, then delete the branch.
 - **Goal:** a customer list, and suspending or reactivating an account.
 - **API:**
   - `GET /api/admin/users?q=&page=`: masked email, name, joined date, orders count, status, role. `q` searches name or email (escaped, max 40 characters).
   - `PATCH /api/admin/users/:id/status` with body `{ status: 'active' | 'suspended' }`. The strict schema refuses everything else.
 - **Rules:**
   - **No API can ever change a role.** `role`, `isAdmin`, `email` or `password` in the body give 400. Admins are made only by `npm run create-admin`.
-  - An admin cannot suspend himself or another admin. That gives 400 or 404, with no hint about who is an admin.
+  - An admin cannot suspend himself or another admin. That gives 409 "Admins cannot be suspended here." (the admin already sees roles in the list, so no hint is lost).
   - Suspending ends every login of that user at once (`endAllFor(userId, 'suspended')`).
+  - Access like the admin order routes (owner's rule for the new admin routes): guest 401, logged-in non-admin 403. Stats and products keep their 404.
   - The id is the database id, shown only inside admin answers. A malformed id gives 404, never 500.
 - **Page:** `/admin/users`, a "Customers" tab, a ledger list. There is a Suspend / Reactivate button, and a confirm dialog before suspending.
 - **Files:** `routes/adminUsers.js` (new), `routes/admin.js`, a schema, `services/sessions.js` (export `endAllFor` if needed), `test/adminUsers.test.js` (new), `frontend/src/pages/admin/Users.jsx` (new), `AdminFrame.jsx`, `router.jsx`, `SECURITY.md`. Update the 6.2 row in `SECURITY.md` that says "never user ids" so it stays true.
-- **Tests:** list with masked emails only; suspend ends the sessions (the next request gets 401) and login answers "suspended"; reactivate works; role change refused; self and admin suspension refused; customer gets 404; CSRF needed. Browser check as in 6.4b.
+- **Tests:** list with masked emails only; suspend ends the sessions (the next request gets 401) and login answers "suspended"; reactivate works; role change refused; self and admin suspension refused (409); customer gets 403, guest 401; CSRF needed; badly encoded ids and control characters in search answer 4xx, never 500. Browser check as in 6.4b.
 - **Agent:** coder (API), then ui-designer (page), then tester.
+- **For the Phase 6 review (found by the tester, minor):**
+  - A checkout already past the login check can still finish just after the user is suspended (`placeOrder` does not re-check `status`). The window is tiny.
+  - Emails with a one- or two-letter name show in full in `maskEmail`.
 
 ### [ ] 6.5 Audit log
 - **Goal:** every admin change leaves a record that the app only ever adds to, and admins can read it.
