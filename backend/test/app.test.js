@@ -7,9 +7,11 @@ import { readEnv } from '../src/config/env.js';
 import { createApp } from '../src/app.js';
 
 const quiet = { error: () => {} };
+// In production every call but /health also needs Vercel's secret header (see below).
+const SECRET = 's'.repeat(32);
 const make = ({ up = true, production = false, routes } = {}) =>
   createApp({
-    env: readEnv({ NODE_ENV: production ? 'production' : 'test', MONGODB_URI: 'mongodb://x', JWT_SECRET: 'k'.repeat(48), FRONTEND_ORIGIN: production ? 'https://kadam.example' : 'http://localhost:5173' }),
+    env: readEnv({ NODE_ENV: production ? 'production' : 'test', MONGODB_URI: 'mongodb://x', JWT_SECRET: 'k'.repeat(48), ORIGIN_SECRET: production ? SECRET : '', FRONTEND_ORIGIN: production ? 'https://kadam.example' : 'http://localhost:5173' }),
     dbReady: () => up,
     log: quiet,
     routes,
@@ -71,7 +73,7 @@ test('a crash inside a route shows a plain message in production', async () => {
   const boom = Router().get('/boom', () => {
     throw new Error('secret detail');
   });
-  const res = await request(make({ production: true, routes: [boom] })).get('/boom').expect(500);
+  const res = await request(make({ production: true, routes: [boom] })).get('/boom').set('X-Origin-Secret', SECRET).expect(500);
   assert.equal(res.body.error, 'Something went wrong on our side.');
   assert.doesNotMatch(JSON.stringify(res.body), /secret detail|stack/);
 });
@@ -82,6 +84,21 @@ test('the rate limit answers 429 with a wait hint', async () => {
   for (let i = 0; i < 601; i++) last = await request(app).get('/health');
   assert.equal(last.status, 429);
   assert.ok(last.headers['ratelimit-policy'] || last.headers.ratelimit);
+});
+
+test('in production only Vercel gets in, and its visitor address is the one limited', async () => {
+  const app = make({ production: true });
+  await request(app).get('/api/health').expect(403);
+  await request(app).get('/api/health').set('X-Origin-Secret', 'x'.repeat(32)).set('X-Forwarded-For', '203.0.113.7').expect(403);
+  await request(app).get('/health').expect(200); // Render's own check has no secret
+  const left = async (visitor, forged) => {
+    const res = await request(app).get('/api/health').set('X-Origin-Secret', SECRET).set('X-Real-IP', visitor).set('X-Forwarded-For', forged).expect(200);
+    return Number(/r=(\d+)/.exec(res.headers.ratelimit)[1]);
+  };
+  const first = await left('198.51.100.1', '203.0.113.7');
+  assert.equal(await left('198.51.100.1', '203.0.113.8'), first - 1, 'a new forwarded address is not a new visitor');
+  assert.equal(await left('198.51.100.2', '203.0.113.8'), 599, 'another visitor has their own count');
+  assert.throws(() => readEnv({ NODE_ENV: 'production' }), /ORIGIN_SECRET/);
 });
 
 test('wrong settings stop the server and name only the setting', () => {

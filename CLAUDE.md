@@ -279,7 +279,14 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Admin account: `cd backend && npm run create-admin` reads `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` from `.env` (`src/services/admin.js`). No default password; weak ones (`weaknesses()`) warn in development and are refused in production. Re-running promotes the account, changes its password and ends its logins. It never prints the password.
 - `test/security/attacks.test.js` holds the brief's nine attacks; keep it passing and add new attacks there. `SHOW_ERRORS=1 npm test` prints the server's errors behind a 500.
 - `JWT_SECRET` is required in production; empty in development means a new random one at each start (logins end on restart).
-- `npm install` blocks package install scripts (mongodb-memory-server's download is not needed).
+- mongodb-memory-server's install script is not needed: use `npm ci --ignore-scripts` if it hangs.
+
+## Deployment (step 8.2, nothing deployed)
+- `frontend/vercel.json`: `/api` goes to Render with the secret header (`routes` transform, `ORIGIN_SECRET`; `routes` may sit next to `rewrites` and `headers`), SPA fallback (not for assets, models, products, looks, story), security and cache headers. `<your-render-service>` is still a placeholder.
+- Site CSP has no `unsafe-inline`: `blob:` in connect-src is for model textures, the style hash is Motion's empty `<style>`. A new outside source or a library that injects styles needs a check against the built site with these headers.
+- In production the API needs `ORIGIN_SECRET` (403 without it, except `/health`); per-IP limits count `X-Real-IP` only after the secret matches. `TRUST_PROXY=1`.
+- `VITE_SITE_URL` (public) makes og:image absolute at build time; a value that is not an http(s) address stops the build. No og:url or canonical: one index.html serves every route. Node 24.x in both `engines`.
+- Models and pictures are cached for 7 days under fixed names.
 
 ## Security rules
 Auth
@@ -363,4 +370,5 @@ Data and server
 - [x] 6.7 Phase 6 review fixes: shoe edits send only changed fields, short emails stay masked, suspended checkout refused, Indian time on orders, admin page fixes, 111 tests
 - [x] 7.1 Designed 404 page: "Wrong step." with a missing stair you can put back, the step mark falls and climbs again; a calm reload page if a page crashes
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
+- [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

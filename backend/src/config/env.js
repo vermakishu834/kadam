@@ -17,6 +17,9 @@ const schema = z
     // How many proxies stand in front of the server. Wrong values let anyone fake their IP address
     // (and so dodge rate limits): 0 locally, set at deployment after checking the real headers.
     TRUST_PROXY: z.coerce.number().int().min(0).max(3).default(0),
+    // The same value is set on Vercel, which adds it to every /api request it passes on. In
+    // production the API refuses requests without it, so nobody can skip Vercel and fake an address.
+    ORIGIN_SECRET: optional(z.string().min(32, 'must be at least 32 characters')),
     // Signs the 15-minute login tokens. Long and random; never the example value.
     // Picture uploads (admin). All three or none: without them development keeps uploads in
     // backend/.data/uploads, and production refuses uploads. The secret never reaches the browser.
@@ -30,6 +33,7 @@ const schema = z
     if (cloud && cloud < 3) ctx.addIssue({ code: 'custom', path: ['CLOUDINARY_API_SECRET'], message: 'set all three CLOUDINARY_ values, or none' });
     if (env.NODE_ENV !== 'production') return;
     if (!env.JWT_SECRET) ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'is required in production' });
+    if (!env.ORIGIN_SECRET) ctx.addIssue({ code: 'custom', path: ['ORIGIN_SECRET'], message: 'is required in production' });
     if (!env.MONGODB_URI) ctx.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'is required in production' });
     if (!env.FRONTEND_ORIGIN.startsWith('https://')) ctx.addIssue({ code: 'custom', path: ['FRONTEND_ORIGIN'], message: 'must use https in production' });
   });

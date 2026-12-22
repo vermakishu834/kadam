@@ -160,6 +160,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - Order page: a cancelled order opened from its confirmation still shows the heading 'Order placed.' (pages/orders/Order.jsx, state.placed)
 - Saved designs: renaming a design to exactly an automatic name such as 'Kesar design (2)' gives two rows the same name (labelled() in pages/account/Saved.jsx)
 - At 390 px the product page buttons wrap ('Make it yours' on its own line)
+- OPTIONS on any path answers 204 without the origin secret (CORS runs first; no data reached)
+- /checkout with an empty bag warns `GSAP target .co-ledger not found.`
 - checkout.js reads the user inside the transaction; a suspension committed after the snapshot could still let one order through (narrow race, accepted for the demo)
 - **Goal:** every page passes WCAG 2.2 AA. The pass covers:
   - Contrast on every surface.
@@ -211,7 +213,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - `SECURITY.md` gets its final pass.
 - **Agent:** coder (writing), reviewer (checks every claim is true).
 
-### [ ] 8.2 Deployment files (nothing is deployed)
+### [x] 8.2 Deployment files (nothing is deployed)
 - **Goal:** `frontend/vercel.json`, which:
   - Rewrites `/api/*` to the Render address (a placeholder until the owner has one), so login cookies stay first-party.
   - Sends every other path to the page (SPA fallback).
@@ -271,6 +273,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
      - Lighthouse on the live site.
      - Check that rate limits see the real visitor address.
      - Check that cookies work through the rewrite.
+- Use the 8.2 notes: two secrets (JWT_SECRET, ORIGIN_SECRET) from `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`; Render free: root backend, build `npm ci --omit=dev`, start `npm start`, health path /health, vars NODE_ENV, MONGODB_URI, FRONTEND_ORIGIN, TRUST_PROXY=1, JWT_SECRET, ORIGIN_SECRET, all or none of CLOUDINARY_*; replace `<your-render-service>` in vercel.json; Vercel Hobby: root frontend, vars ORIGIN_SECRET and VITE_SITE_URL; after-deploy checks (Render /health 200 and /api/health 403; site /api/health 200; X-Real-IP rate-limit check); drop the draft's NODE_VERSION note; if Vercel asks for a card, stop.
 - **Agent:** coder (writing), reviewer (checks every step against today's free plans and that no step asks for a card).
 
 ### [ ] 8.7 Final review and report

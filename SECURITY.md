@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (111 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (112 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -27,8 +27,7 @@ account, no order, no stock).
 different 404 message than an address that does not exist, which showed that the admin area exists;
 `/api/me` returned the database user id, which the browser never needs.
 
-Not covered yet: the rest of the admin back office (Phase 6), the site's own CSP in `vercel.json` (Phase 8), and
-the full OWASP Top 10 audit (Phase 7).
+Not covered yet: the rest of the admin back office (Phase 6) and the full OWASP Top 10 audit (Phase 7).
 
 ## Step 4.1: server hardening (`backend/src/app.js`)
 
@@ -226,3 +225,24 @@ Run the tests: `cd backend && npm test`.
 | Append-only: no route changes or deletes a row, and the model refuses updates and deletes from our own code (not from someone holding the database password) | Covering one's tracks through the app | only admins read it, and nothing can change or delete a row |
 | Only the changed, allowed fields; accounts are named by name and masked email; never passwords, tokens, hashes or full emails | The log itself becoming a source of leaked data | each test above scans its row |
 | Guests 401, logged-in non-admins 403; strict query (`action`, `page`); masked admin emails and no database ids in answers | A customer reading what admins did, or probing with ids and operators | the list; only admins read it; attack 3 |
+
+## Step 8.2: deployment (`frontend/vercel.json`, `backend/src/middleware/security.js`)
+
+Nothing is deployed yet. The Vercel part is checked against Vercel's documentation and a local copy of
+the headers, not against a live project.
+
+| Protection | Where | Test |
+|---|---|---|
+| The Render address is public, so in production the API refuses (403) every request without the secret header `X-Origin-Secret`. Vercel adds it from the project's `ORIGIN_SECRET` variable and replaces any value the visitor sent; the secret is in no file. `/health` stays open for Render | `vercel.json` (`routes` transform), `middleware/security.js` (`onlyThroughVercel`) | `app.test.js`: in production only Vercel gets in |
+| Per-address limits count `X-Real-IP`, which Vercel sets, and only after the secret matched: a forged `X-Forwarded-For` changes nothing | same | same |
+| Production does not start without an `ORIGIN_SECRET` of 32+ characters (a missing variable on Vercel sends the text `$ORIGIN_SECRET`, which never matches) | `config/env.js` | same |
+| Site CSP: only our own files; no `unsafe-inline`, no `unsafe-eval`, no wildcard. `wasm-unsafe-eval` for the model decoder, the hash of an empty `<style>` (Motion adds one, then fills it through the CSSOM), `blob:` for textures unpacked from the models, `data:`/`blob:` pictures, Cloudinary pictures | `vercel.json` | browser check against the built site |
+| No framing (`frame-ancestors 'none'`), no plugins, nosniff, HSTS, short referrer, camera, microphone and location off | `vercel.json` | browser check |
+
+Known limits:
+- Whether Render passes `X-Real-IP` through unchanged is checked after deploying (see the deployment
+  guide). If it does not, visitors who come through the same Vercel server share one per-address count:
+  stricter than wanted, not weaker. The per-email and per-account limits are unaffected.
+- Anyone who learns `ORIGIN_SECRET` can call Render directly and name any address. Then change it on
+  both services. The per-email and per-account limits still hold.
+- A request refused for a missing secret is not rate limited (it does no work beyond one hash).

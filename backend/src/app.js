@@ -1,6 +1,6 @@
 // The Express app, without starting it: server.js starts it, the tests call it directly.
 // The order matters. Each request passes, top to bottom:
-//   id > security headers > CORS > rate limit > JSON body (20 KB max) > operator check > cookies > CSRF > routes > 404 > errors
+//   id > security headers > CORS > only via Vercel > rate limit > JSON body (20 KB max) > operator check > cookies > CSRF > routes > 404 > errors
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { cookieSettings } from './config/auth.js';
@@ -14,7 +14,7 @@ import { wishlistRoutes } from './routes/wishlist.js';
 import { orderRoutes } from './routes/orders.js';
 import { designRoutes, shareRoutes } from './routes/designs.js';
 import { adminRoutes } from './routes/admin.js';
-import { crossOrigin, headers, noStore, rejectOperators, requestId } from './middleware/security.js';
+import { crossOrigin, headers, noStore, onlyThroughVercel, rejectOperators, requestId } from './middleware/security.js';
 import { everyRequest } from './middleware/rateLimits.js';
 import { handleErrors, unknownRoute } from './middleware/errors.js';
 import { healthRoutes } from './routes/health.js';
@@ -27,7 +27,7 @@ export function createApp({ env, dbReady, log = console, routes = [] }) {
   app.set('trust proxy', env.TRUST_PROXY); // see env.js before changing
   app.set('query parser', 'simple'); // ?a[b]=1 stays a plain string, never an object
 
-  app.use(requestId, headers, noStore, crossOrigin(env.FRONTEND_ORIGIN), everyRequest());
+  app.use(requestId, headers, noStore, crossOrigin(env.FRONTEND_ORIGIN), onlyThroughVercel(env.ORIGIN_SECRET), everyRequest());
   // Only JSON bodies, and small ones. Anything else arrives as no body and fails validation.
   app.use(express.json({ limit: '20kb', strict: true, type: 'application/json' }));
   app.use(rejectOperators);

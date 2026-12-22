@@ -1,7 +1,8 @@
 // Headers and checks every request passes before it reaches a route.
 import helmet from 'helmet';
 import cors from 'cors';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
 import mongoSanitize from 'express-mongo-sanitize';
 import { HttpError } from '../lib/errors.js';
 
@@ -39,6 +40,25 @@ export const crossOrigin = (origin) =>
     allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Idempotency-Key'],
     maxAge: 600,
   });
+
+// The Render address is public, but only Vercel knows ORIGIN_SECRET (vercel.json adds it, replacing
+// anything the visitor sent). So a request that carries it came through Vercel, and its X-Real-IP
+// is the visitor's address as Vercel saw it: the rate limits count that, whatever TRUST_PROXY says.
+// /health stays open for Render's own health check. Without a secret (development) nothing changes.
+const sha256 = (text) => createHash('sha256').update(text).digest();
+
+export function onlyThroughVercel(secret) {
+  const expected = secret && sha256(secret);
+  return (req, _res, next) => {
+    if (!expected || req.path === '/health') return next();
+    if (!timingSafeEqual(sha256(req.get('x-origin-secret') ?? ''), expected)) {
+      return next(new HttpError(403, 'Please use the website.'));
+    }
+    const visitor = req.get('x-real-ip');
+    if (isIP(visitor ?? '')) Object.defineProperty(req, 'ip', { value: visitor });
+    next();
+  };
+}
 
 // Keys that start with $ or contain a dot are MongoDB operators or paths ({ "email": { "$ne": "" } }).
 // No route ever needs one, so the whole request is refused. (The package's own middleware rewrites

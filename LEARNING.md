@@ -142,3 +142,17 @@ Run: cd backend && npm run dev, then cd frontend && npm run dev, and open /custo
 ### Interview questions
 1. What is an optimistic update, and what can go wrong? The screen changes before the server answers. If the request fails or answers arrive out of order it can show the wrong thing, so I send requests one after another and fall back to the server's last answer.
 2. Why is a share link safe without a login? The id is 21 random characters, too many to guess, lookups are rate-limited, and the answer holds only the shoe and colour code. Deleting the design ends the link.
+
+## 8.2 Deployment files
+We wrote the settings the hosts will read; nothing is online yet.
+`vercel.json` passes `/api` to Render, so the browser sees one site and strict cookies work.
+Every other address gets `index.html`, and React shows the right page.
+A Content Security Policy tells the browser which files it may load, so injected scripts are blocked.
+Files with a hash in their name are cached for a year, because a change gives them a new name.
+Render's address is public, so Vercel adds a secret header and the API refuses calls without it.
+The build writes the full address of the share picture from `VITE_SITE_URL`.
+Run it: `cd frontend && npm run build`, and `cd backend && npm test`.
+
+### Interview questions
+1. Why not call Render straight from the browser? It is a different site, so SameSite=Strict cookies would not be sent. A rewrite keeps everything first-party.
+2. Why can't the API just trust `X-Forwarded-For`? Any caller can write that header. Trust it only when you know who added it, here proven by the secret.
