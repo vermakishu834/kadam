@@ -2,7 +2,7 @@
 
 Status: **approved by the owner (December 2026). Phase 6 in progress (resumed after the pause of 22 December 2026).**
 
-**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c (`9960a02`) and 6.5 are done. 7.2 is done. 7.1 is being re-tested in its worktree; 6.6 is being built in its worktree. Then 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
+**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c (`9960a02`) and 6.5 are done. 7.2 is done. 7.1 is done; 6.6 is being built in its worktree. Then 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -124,7 +124,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 
 ## Phase 7: quality
 
-### [ ] 7.1 Designed 404 page
+### [x] 7.1 Designed 404 page
 - Decided: unknown product, order and share links keep their own in-page messages ("We have no shoe with that name." with "See all shoes"; the order page's "Not found."), because they keep the visitor in context. The designed page is for unknown addresses (`*`).
 - **Goal:** unknown addresses (and unknown product, order or share links that end up "Not found") show a designed KADAM page: "Wrong step." and a way back to the shop and home. It has motion: entrance, scroll and interaction (for example the step mark missing a stair and climbing back). It ends with the Footer.
 - **Files:** `frontend/src/pages/notfound/NotFound.jsx` (new); `router.jsx` (catch-all `*` route inside the Shell, and an `errorElement` so a crashed page shows a calm message, not a blank screen).

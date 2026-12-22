@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import Home from '../pages/home/Home.jsx';
 import Shell from './Shell.jsx';
+import Crash from '../pages/notfound/Crash.jsx';
 
 const page = (path, load) => ({
   path,
@@ -28,6 +29,6 @@ const bare = import.meta.env.DEV
   : [];
 
 export const router = createBrowserRouter([
-  { element: <Shell />, HydrateFallback: () => null, children: [{ path: '/', element: <Home /> }, page('/shop', () => import('../pages/shop/Shop.jsx')), page('/product/:slug', () => import('../pages/product/Product.jsx')), page('/customize/:slug?', () => import('../pages/customize/Customize.jsx')), page('/lookbook', () => import('../pages/lookbook/Lookbook.jsx')), page('/brand', () => import('../pages/brand/Brand.jsx')), page('/size-guide', () => import('../pages/size/SizeGuide.jsx')), page('/bag', () => import('../pages/bag/Bag.jsx')), page('/checkout', () => import('../pages/checkout/Checkout.jsx')), page('/orders', () => import('../pages/orders/Orders.jsx')), page('/orders/:orderNo', () => import('../pages/orders/Order.jsx')), page('/login', () => import('../pages/account/Login.jsx')), page('/signup', () => import('../pages/account/Signup.jsx')), page('/admin', () => import('../pages/admin/Dashboard.jsx')), page('/admin/products', () => import('../pages/admin/Products.jsx')), page('/admin/products/:slug', () => import('../pages/admin/ProductEdit.jsx')), page('/admin/orders', () => import('../pages/admin/Orders.jsx')), page('/admin/orders/:orderNo', () => import('../pages/admin/OrderDetail.jsx')), page('/admin/users', () => import('../pages/admin/Users.jsx')), page('/admin/audit', () => import('../pages/admin/Audit.jsx')), ...labs] },
+  { element: <Shell />, errorElement: <Crash />, HydrateFallback: () => null, children: [{ path: '/', element: <Home /> }, page('/shop', () => import('../pages/shop/Shop.jsx')), page('/product/:slug', () => import('../pages/product/Product.jsx')), page('/customize/:slug?', () => import('../pages/customize/Customize.jsx')), page('/lookbook', () => import('../pages/lookbook/Lookbook.jsx')), page('/brand', () => import('../pages/brand/Brand.jsx')), page('/size-guide', () => import('../pages/size/SizeGuide.jsx')), page('/bag', () => import('../pages/bag/Bag.jsx')), page('/checkout', () => import('../pages/checkout/Checkout.jsx')), page('/orders', () => import('../pages/orders/Orders.jsx')), page('/orders/:orderNo', () => import('../pages/orders/Order.jsx')), page('/login', () => import('../pages/account/Login.jsx')), page('/signup', () => import('../pages/account/Signup.jsx')), page('/admin', () => import('../pages/admin/Dashboard.jsx')), page('/admin/products', () => import('../pages/admin/Products.jsx')), page('/admin/products/:slug', () => import('../pages/admin/ProductEdit.jsx')), page('/admin/orders', () => import('../pages/admin/Orders.jsx')), page('/admin/orders/:orderNo', () => import('../pages/admin/OrderDetail.jsx')), page('/admin/users', () => import('../pages/admin/Users.jsx')), page('/admin/audit', () => import('../pages/admin/Audit.jsx')), ...labs, page('*', () => import('../pages/notfound/NotFound.jsx'))] },
   ...bare,
 ]);

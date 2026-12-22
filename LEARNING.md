@@ -97,3 +97,18 @@ One entry per step, written right after the step is committed: what was built, h
 
 1. **What does `gsap.matchMedia()` do?** It runs animation code only while a media query matches, and undoes it when the query stops matching.
 2. **Why can removing items from a list while looping over it cause a bug?** The positions shift, so the loop can skip items or read past the end and get `undefined`.
+
+## 7.1 Designed 404 page
+
+- We made a page for addresses that do not exist. In the router, the path `*` means "anything else", so it goes last.
+- The page shows a staircase with one stair missing. The logo's step mark walks up, falls in the gap and climbs back.
+- A button puts the stair back, and the mark hops to the top.
+- The hop looks like a curve because one box moves sideways while a box inside it moves up and down.
+- Scrolling pulls the two words of the headline apart. With reduced motion nothing travels: things only fade or change at once.
+- We also added an `errorElement`: if a page crashes, the visitor sees "Something broke." and a Reload button.
+- Run: `cd frontend && npm run dev`, then open http://localhost:5173/nope
+
+### Interview questions
+
+1. **How does React Router show a page for an unknown address?** A route with `path: '*'` matches whatever no other route matched. It sits inside the shell, so the page transition still works.
+2. **Why does the crash page use no animation library or shared components?** It appears when something has already broken. The fewer things it depends on, the less likely it is to break too.

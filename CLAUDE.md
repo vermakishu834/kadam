@@ -157,6 +157,12 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Layers of a picture, one motion each: drift (scroll) > wipe (entrance clip-path) > tilt > float > img (CSS hover zoom).
 - A `containerAnimation` trigger that is already passed at the top of the page never fires: the first look plays on a delay instead.
 
+## 404 and crash page (`src/pages/notfound/`)
+- `NotFound.jsx` is the `*` route (keep it last in the Shell children). One stair is missing: the logo's step mark walks up, falls and climbs back; "Put it back" fills the stair and the mark hops to the top. Mark layers: `.nf-walker` (x) > `.nf-lift` (y, the arc) > svg (squash, wobble). Stair layers: `.nf-stair` (layout) > `.nf-climb` (entrance) > `.nf-press` (pointer). Only `to` tweens in `hop`, so a walk can be interrupted.
+- The page is one screen (the staircase takes the leftover height, two columns under `short:`); the words and tape scrub within the first 140px; a resize never cuts the entrance walk.
+- `Crash.jsx` is the Shell route's `errorElement`: no GSAP and no shared components, because they may be what broke.
+- Unknown product, order and share links keep their own in-page messages; this page is for unknown addresses.
+
 ## 3D stage
 - One canvas for the whole site: `src/three/canvas/SceneCanvas.jsx`, rendered by the shell, loaded only when a page calls `showStage(true)`. Never add another full-screen canvas to a public page.
 - `stage` in `stage.js` holds plain numbers (shoe position, turn, lights). GSAP tweens them, `useFrame` reads them. `useStage` holds only what must re-render (active, ready, tier, colourway).
@@ -344,6 +350,6 @@ Data and server
 - [x] 6.4c Admin customers: list with masked emails, search and status filter, suspend (ends every login) and reactivate, no role changes through the API, bad input never a 500; 101 tests
 - [x] 6.5 Audit log: every admin change (shoes, pictures, orders, customers) saved in the same transaction as a row nobody can edit or delete; /admin/audit shows what changed; 108 tests
 - [ ] 6.6 Saved designs, share page and wishlist  ← NEXT. Then the Phase 6 review
+- [x] 7.1 Designed 404 page: "Wrong step." with a missing stair you can put back, the step mark falls and climbs again; a calm reload page if a page crashes
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
-- [ ] Phase 7 notes: needs a designed 404 page (7.1, built and being tested)
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
