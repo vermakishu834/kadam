@@ -287,6 +287,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - In production the API needs `ORIGIN_SECRET` (403 without it, except `/health`); per-IP limits count `X-Real-IP` only after the secret matches. `TRUST_PROXY=1`.
 - `VITE_SITE_URL` (public) makes og:image absolute at build time; a value that is not an http(s) address stops the build. No og:url or canonical: one index.html serves every route. Node 24.x in both `engines`.
 - Models and pictures are cached for 7 days under fixed names.
+- `backend/test/vercelConfig.test.js` guards vercel.json (secret only as `$ORIGIN_SECRET`, header name matches the backend, SPA fallback skips asset folders, CSP essentials). Vercel allows `routes` next to `rewrites`/`headers` (docs, October 2026); with both, `src` matching is case-sensitive.
 
 ## Security rules
 Auth
@@ -371,4 +372,5 @@ Data and server
 - [x] 7.1 Designed 404 page: "Wrong step." with a missing stair you can put back, the step mark falls and climbs again; a calm reload page if a page crashes
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
 - [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
+- [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

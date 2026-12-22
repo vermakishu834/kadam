@@ -156,3 +156,16 @@ Run it: `cd frontend && npm run build`, and `cd backend && npm test`.
 ### Interview questions
 1. Why not call Render straight from the browser? It is a different site, so SameSite=Strict cookies would not be sent. A rewrite keeps everything first-party.
 2. Why can't the API just trust `X-Forwarded-For`? Any caller can write that header. Trust it only when you know who added it, here proven by the secret.
+
+## 8.2b A test that guards vercel.json
+A small test reads `frontend/vercel.json` and checks the parts that must never break.
+It checks that the secret header gets its value from `$ORIGIN_SECRET`, so no secret is ever written in the file.
+It checks that the header name is the one the backend expects.
+It checks that the page fallback skips the asset folders, so models and pictures are never answered with HTML.
+It checks the security policy still blocks inline scripts and other sites framing the page.
+Vercel's docs say `routes` may sit next to `rewrites` and `headers`, so the file keeps that shape.
+Run it: `cd backend && npm test`.
+
+### Interview questions
+1. Why test a config file? A typo there breaks the live site, and no other test would notice. A test makes the mistake fail on your computer first.
+2. Why keep secrets as `$ORIGIN_SECRET` in vercel.json? The file is public in the repo; the host fills in the value from its private settings at request time.

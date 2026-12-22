@@ -214,6 +214,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Agent:** coder (writing), reviewer (checks every claim is true).
 
 ### [x] 8.2 Deployment files (nothing is deployed)
+- [x] 8.2b guard test for vercel.json (Vercel docs Oct 2026 allow routes with rewrites/headers; checked)
 - **Goal:** `frontend/vercel.json`, which:
   - Rewrites `/api/*` to the Render address (a placeholder until the owner has one), so login cookies stay first-party.
   - Sends every other path to the page (SPA fallback).
