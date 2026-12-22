@@ -334,6 +334,7 @@ Data and server
 - [x] 6.3 Admin shoes and pictures: list, edit price, texts, stock and the shop switch, uploads checked by their bytes and renamed (Cloudinary or local in development), shop reads today's values; 86 tests
 - [x] 6.4a Admin orders API: list, detail, one-stair status moves, atomic idempotent cancel with restock (admin and customer), 93 tests
 - [x] 6.3b Stock edits can no longer overwrite newer stock (changed sizes only, checked against the stock seen, 409 if it moved), 96 tests
-- [ ] 6.4b Admin orders pages  ← NEXT
+- [x] 6.4b Admin orders pages: list with status filter, number search and pages; order page moves one stair at a time and cancels with a confirm dialog; customers can cancel their own order while placed or packed
+- [ ] 6.4c Admin customers  ← NEXT (paused 22 December 2026: the API is built and tested on the local branch `wip/6.4c`, the page is not built yet; resume steps in PLAN.md). Then 6.5 audit log, 6.6 saved designs, share page and wishlist, the Phase 6 review
 - [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
