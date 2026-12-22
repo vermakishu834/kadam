@@ -215,7 +215,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 
 ## Phase 8: ship
 
-### [ ] 8.1 README and SECURITY.md
+### [x] 8.1 README and SECURITY.md
+- Final pass in 8.7: remove 'Review fixes for designs and the wishlist' and the OWASP fixes from the README status once merged; fix the docs/DEPLOY.md link when 8.6 lands; retake `phones.webp` (third phone caught mid-transition) and `admin-dashboard.webp` (tidier demo data over several days); SECURITY.md still says 'The full OWASP Top 10 audit is step 7.6'.
 - **Owner's reminder (zero cost is the main goal):** the README gets a clear "₹0 cost checklist" section: only free tiers that need no card, never add a card anywhere, what each service's free plan is.
 - **Goal:** a `README.md` for recruiters:
   - What KADAM is, with the demo notice.

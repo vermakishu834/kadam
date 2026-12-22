@@ -182,3 +182,20 @@ Run it: `cd backend && npm test`, and `npm audit` in backend, frontend and scrip
 ### Interview questions
 1. What does `npm audit` check, and what does it miss? It checks installed package versions against known advisories. It cannot find bugs in our own code or holes nobody has reported yet.
 2. Why search the whole git history for secrets, not just the current files? A secret deleted later is still in old commits, and anyone who clones the repo can read it.
+
+## 8.1 README
+
+- Built: the project's front page, `README.md`, with screenshots.
+- It answers a recruiter fast: what it is, how it looks, what is hard about it.
+- It says clearly that this is a demo: no real orders or payments.
+- Screenshots come from the production build in a headless browser.
+- They are saved as WebP so the page loads quickly.
+- It has a ₹0 checklist: if any site asks for a card, stop.
+- Credits are there because CC BY 4.0 requires them.
+- It has no fixed test count, so it does not go stale.
+- Run: open `README.md` on GitHub or in a Markdown preview.
+
+### Interview questions
+
+1. **What belongs at the top of a portfolio README?** One line on what it is, an honest note that it is a demo, a live link and pictures. Readers decide in seconds.
+2. **Why credit the 3D models?** CC BY 4.0 lets you use and change them only if you name the author and the licence, and say that you changed them.
