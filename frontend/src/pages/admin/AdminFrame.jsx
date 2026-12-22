@@ -12,6 +12,7 @@ import { useAdmin } from './useAdmin.js';
 const TABS = [
   ['/admin', 'Dashboard', false],
   ['/admin/products', 'Shoes', true],
+  ['/admin/orders', 'Orders', true],
 ];
 
 export default function AdminFrame({ title, children }) {

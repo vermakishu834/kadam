@@ -34,3 +34,19 @@ One entry per step, written right after the step is committed: what was built, h
 
 1. **Why not read the stock, compare in JavaScript, then save?** A checkout can happen between the read and the save. Putting the old value in the update's filter makes the database do both as one step.
 2. **Optimistic or pessimistic locking?** Pessimistic locks the record while someone edits it. Optimistic lets everyone edit and refuses a save made from old data. It suits web forms, which can stay open for hours.
+
+## 6.4b Admin orders pages
+
+- Built: a list of all demo orders for admins, a page for one order, and a Cancel button for customers.
+- The filter, search and page number are kept in the address, so Back and reload keep them.
+- To move an order you press the next stair. The server allows only one step forward.
+- Cancel opens a native `<dialog>`, which keeps the keyboard inside and closes on Escape.
+- If someone else changed the order first, the server answers 409 and the page reads it again.
+- Cancelling puts the pairs back in stock, and the number on the page rolls up.
+- Motion: GSAP hops the step mark; CSS opens the dialog from the button you pressed.
+- Run: `cd backend && npm run dev`, then `cd frontend && npm run dev`, log in as admin, open /admin/orders.
+
+### Interview questions
+
+1. **Why use a native `<dialog>` with `showModal()`?** It gives a focus trap, Escape to close and a top layer without extra code or libraries.
+2. **The page only shows the next stair as a button. Why must the server still check the move?** Anyone can send a request without the page, and the order may have changed since it loaded. The server is the real guard.

@@ -1,9 +1,9 @@
 // One order: where it is (the status staircase), its pairs, the address it keeps its own copy of,
 // and the totals the server worked out. Right after checkout a saffron block says it is placed,
-// and the order number climbs onto it letter by letter.
+// and the order number climbs onto it letter by letter. While placed or packed it can be cancelled.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
+import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { enterDelay } from '../../motion/pageTransition.js';
 import { api } from '../../lib/api.js';
 import { findProduct, picture, pictureSet, rupees, typeOf } from '../../data/catalogue.js';
@@ -11,6 +11,7 @@ import { useMember } from '../account/useMember.js';
 import { useCart } from '../../stores/cart.js';
 import Logo from '../../components/brand/Logo.jsx';
 import Button from '../../components/ui/Button.jsx';
+import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Footer from '../../components/layout/Footer.jsx';
 import StatusStairs, { placedDay, statusWord } from '../../components/shop/StatusStairs.jsx';
 import DesignParts from '../../components/shop/DesignParts.jsx';
@@ -24,6 +25,46 @@ export default function Order() {
   const root = useRef(null);
   const [order, setOrder] = useState(null);
   const [missing, setMissing] = useState('');
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(''); // why a cancel did not happen
+  const [said, setSaid] = useState('');
+  const news = useRef(null);
+  const problem = useRef(null);
+  const focusNext = useRef(null); // news or problem: where the focus goes once that has been drawn
+
+  const cancel = async () => {
+    setBusy(true);
+    setFailed('');
+    try {
+      const { order: now } = await api(`/orders/${order.orderNo}/cancel`, { method: 'POST' });
+      setOrder(now);
+      setSaid('Order cancelled. The pairs are back in stock.');
+      setAsking(false);
+      focusNext.current = news;
+    } catch (err) {
+      setFailed(err.message);
+      // Otherwise the dialog stays open with the error inside, and the focus stays there.
+      focusNext.current = err.status === 409 ? problem : null;
+      // 409: it moved on (shipped, say) since this page was opened. Show where it is now.
+      if (err.status === 409) {
+        setAsking(false);
+        api(`/orders/${order.orderNo}`).then(({ order: now }) => setOrder(now), () => {});
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+  const open = order && (order.status === 'placed' || order.status === 'packed');
+
+  // The button that had the focus is gone once the order cannot be cancelled: go to the news, or to
+  // the reason it was refused.
+  useEffect(() => {
+    if (asking || !focusNext.current) return;
+    ScrollTrigger.refresh();
+    focusNext.current.current?.focus();
+    focusNext.current = null;
+  }, [said, failed, asking]);
 
   // The server emptied the bag when it took the order: forget the old copy (not before now, or
   // checkout would show "loading" while the curtain was still covering it).
@@ -111,7 +152,7 @@ export default function Order() {
                     </span>
                   ))}
                 </p>
-                <p className="od-placed-line mt-5 max-w-lg text-body">This is a demo: nothing was charged and nothing will arrive. The pairs below were taken off the stock all the same.</p>
+                <p className="od-placed-line mt-5 max-w-lg text-body">This is a demo: nothing was charged and nothing will arrive. {order.status === 'cancelled' ? 'You cancelled it, and the pairs are back in stock.' : 'The pairs below were taken off the stock all the same.'}</p>
               </section>
             )}
 
@@ -125,6 +166,22 @@ export default function Order() {
 
             <div className="od-rise mt-10">
               <StatusStairs status={order.status} history={order.statusHistory} />
+              <p ref={news} role="status" tabIndex={-1} className={`font-semibold ${said ? 'mt-6' : 'sr-only'}`}>
+                {said}
+              </p>
+              {failed && !asking && (
+                <p ref={problem} role="alert" tabIndex={-1} className="mt-4 max-w-xl font-semibold text-alert">
+                  {failed}
+                </p>
+              )}
+              {open && (
+                <Button quiet onClick={() => (setFailed(''), setAsking(true))} className="mt-4">
+                  Cancel order
+                </Button>
+              )}
+              <ConfirmDialog open={asking} title="Cancel this order?" confirm="Yes, cancel it" keep="Keep the order" busy={busy} error={asking ? failed : ''} onConfirm={cancel} onClose={() => setAsking(false)}>
+                Order {order.orderNo} stops here and cannot be started again. It is a demo, so there is nothing to refund.
+              </ConfirmDialog>
             </div>
 
             <div className="mt-14 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-10">

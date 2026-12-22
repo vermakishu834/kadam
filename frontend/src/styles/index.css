@@ -431,3 +431,49 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-pulse { 50% { opacity: 0.3; } }
+
+/* Confirm dialog (components/ui/ConfirmDialog.jsx). It comes out of the button that opened it (the
+   script sets --from-x and --from-y towards that button) and leaves the same way, faster. */
+.confirm,
+.confirm::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.15s var(--ease-exit),
+    transform 0.15s var(--ease-exit),
+    display 0.15s allow-discrete,
+    overlay 0.15s allow-discrete;
+}
+.confirm {
+  margin: auto;
+  transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.95);
+}
+.confirm::backdrop {
+  background: rgb(20 21 63 / 0.55);
+}
+.confirm[open],
+.confirm[open]::backdrop {
+  opacity: 1;
+  transition-duration: 0.25s;
+  transition-timing-function: var(--ease-stride);
+}
+.confirm[open] {
+  transform: none;
+  @starting-style {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.95);
+  }
+}
+.confirm[open]::backdrop {
+  @starting-style {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm,
+  .confirm[open] {
+    transform: none;
+    @starting-style {
+      transform: none;
+    }
+  }
+}
