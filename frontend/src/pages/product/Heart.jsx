@@ -27,6 +27,7 @@ export default function Heart({ slug }) {
   const [saved, setSaved] = useState(false);
   const [pop, setPop] = useState(0);
   const [error, setError] = useState('');
+  const [said, setSaid] = useState(''); // the server's answer, for screen readers
   // Clicks go to the server one after another; `confirmed` is what it last said.
   const server = useRef({ confirmed: false, pending: 0, touched: false, queue: Promise.resolve() });
   const listed = (products) => products.some((p) => p.slug === slug);
@@ -52,12 +53,16 @@ export default function Heart({ slug }) {
     const now = server.current;
     setSaved(want);
     setError('');
+    setSaid('');
     if (want) setPop((n) => n + 1);
     now.touched = true;
     now.pending += 1;
     now.queue = now.queue
       .then(() => api(`/wishlist/${slug}`, { method: want ? 'PUT' : 'DELETE' }))
-      .then(({ products }) => (now.confirmed = listed(products)))
+      .then(({ products }) => {
+        now.confirmed = listed(products);
+        setSaid(now.confirmed ? 'Saved to your wishlist.' : 'Removed from your wishlist.');
+      })
       .catch((err) => {
         if (err.status === 401) useAccount.setState({ user: null, status: 'guest' });
         setError(err.message);
@@ -93,12 +98,15 @@ export default function Heart({ slug }) {
 
   return (
     <>
-      <button type="button" aria-pressed={saved} data-on={saved ? '' : undefined} onClick={toggle} className={`heart cursor-pointer ${FACE}`}>
+      <button type="button" data-on={saved ? '' : undefined} onClick={toggle} className={`heart cursor-pointer ${FACE}`}>
         <span className="heart-face flex items-center gap-2.5">
           <Icon pop={pop} />
           {saved ? 'Saved to wishlist' : 'Save to wishlist'}
         </span>
       </button>
+      <p className="sr-only" role="status">
+        {said}
+      </p>
       {error && (
         <p role="alert" className="mt-4 w-full text-caption font-bold">
           {error}

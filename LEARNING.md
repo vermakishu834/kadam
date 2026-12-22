@@ -199,3 +199,19 @@ Run it: `cd backend && npm test`, and `npm audit` in backend, frontend and scrip
 
 1. **What belongs at the top of a portfolio README?** One line on what it is, an honest note that it is a demo, a live link and pictures. Readers decide in seconds.
 2. **Why credit the 3D models?** CC BY 4.0 lets you use and change them only if you name the author and the licence, and say that you changed them.
+
+## 6.8 Review fixes for designs and wishlist
+A review found small problems, and this step fixed them.
+A leftover GSAP transform made a row the "home" of the absolute Saved card; clearProps removes it.
+Each "Copy link" button now tells screen readers which design it copies.
+Errors now appear next to the thing that failed, with the server's own message.
+An expired login now shows the login form, and deleting an already deleted design just works.
+A late server answer no longer pulls you back to a page you have left.
+Two new tests prove a wishlist is private and needs the CSRF token.
+Run: npm test in backend, then npm run dev in backend and frontend.
+
+### Interview questions
+1. Why can a transform change where an absolute element sits?
+An element with any transform, even a zero one, becomes the containing block for its absolute children.
+2. Why is deleting something that is already gone treated as success?
+The user wanted it gone, and it is. The result is the same, so an error would only confuse.

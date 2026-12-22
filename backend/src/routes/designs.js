@@ -56,6 +56,8 @@ export function designRoutes({ sessions, cookies }) {
     const find = () => Design.findOne({ userId: req.user._id, product: product._id, code });
     const saved = await find();
     if (saved) return res.json({ design: ownDesign(saved, product) });
+    // shortcut: count, then create: saves of different designs sent at the same moment can go a few
+    // over the cap. The limit of 30 saves in 15 minutes (`saves`) bounds how far.
     if ((await Design.countDocuments({ userId: req.user._id })) >= MOST_DESIGNS) throw new HttpError(409, `You can keep at most ${MOST_DESIGNS} designs. Delete one first.`);
     try {
       const design = await Design.create({ userId: req.user._id, product: product._id, code, title });

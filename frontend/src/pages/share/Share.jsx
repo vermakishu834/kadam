@@ -24,19 +24,25 @@ export default function Share() {
   const root = useRef(null);
   const [state, setState] = useState('loading');
   const [attempt, setAttempt] = useState(0);
+  const [reason, setReason] = useState(''); // what the server said, when it did answer
 
   useEffect(() => {
     let here = true;
     setState('loading');
     api(`/share/${encodeURIComponent(shareId)}`).then(
       ({ design }) => {
-        if (!here) return;
+        // The shell keeps this page while the next one slides in: never pull a visitor back.
+        if (!here || window.location.pathname.replace(/\/$/, '') !== `/d/${shareId}`) return;
         const product = findProduct(design.slug);
         if (!product) return setState('ended');
         navigate(`/customize/${product.slug}?c=${encodeURIComponent(design.code)}`, { replace: true });
       },
       // 400: not the shape of a link at all. 404: deleted, or the shoe is hidden.
-      (err) => here && setState(err.status === 404 || err.status === 400 ? 'ended' : 'failed'),
+      (err) => {
+        if (!here) return;
+        setReason(err.status ? err.message : ''); // status 0: the network failed
+        setState(err.status === 404 || err.status === 400 ? 'ended' : 'failed');
+      },
     );
     return () => {
       here = false;
@@ -94,7 +100,7 @@ export default function Share() {
           )}
           {state === 'failed' && (
             <>
-              <p className="mt-6 max-w-md text-lead">The server did not answer. Your link is still good.</p>
+              <p className="mt-6 max-w-md text-lead">{reason || 'The server did not answer.'} Your link is still good.</p>
               <div className="mt-8">
                 <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
               </div>

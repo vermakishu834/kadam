@@ -158,11 +158,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - A `containerAnimation` trigger that is already passed at the top of the page never fires: the first look plays on a delay instead.
 
 ## Saved designs, share links, wishlist (6.6)
-- "Save design" (`pages/customize/SaveDesign.jsx`, in the dock): members POST `/api/designs` (title empty, renamed later); guests go to `/login?next=/customize/<slug>?c=`. The card (`.save-card`, CSS) is absolute above the dock so the dock's height and the shoe do not move. Close and Escape inside the card give focus back to the Save button.
-- `components/ui/ShareLink.jsx` copies `/d/<shareId>`; without a clipboard (plain http) it shows the link selected in a field.
-- `/d/:shareId` (`pages/share/Share.jsx`): asks `/api/share`, then replaces itself with the customizer; 400/404 say "This design link has ended."; `noindex`. Never show user data there.
-- `pages/account/Saved.jsx` (lazy, members only, on `/login`): designs and wishlist. A row leaves only after the server has said yes. Same-named designs are numbered so their buttons stay distinct. Layers of a row: li (Flip) > `.saved-rise` (entrance, removal) > `.saved-drift` (scroll) > img (hover).
-- Heart (`pages/product/Heart.jsx`): optimistic, requests sent one after another, back to the server's last answer on error; disabled-looking until the session check answers; `.heart-face` press, `.heart-pop`, `.heart-fill` steps.
+- "Save design" (`pages/customize/SaveDesign.jsx`, in the dock): members POST `/api/designs` (title empty, renamed later); guests go to `/login?next=/customize/<slug>?c=`. The card (`.save-card`, CSS) is absolute above the dock so the dock's height and the shoe do not move. Close and Escape inside the card give focus back to the Save button. The entrance tween of `.cz-dock-row` clears its transform, or the row becomes the card's containing block.
+- `components/ui/ShareLink.jsx` copies `/d/<shareId>`; pass `name` when there are several (screen readers hear it). Without a clipboard (plain http) it shows the link selected in a field.
+- `/d/:shareId` (`pages/share/Share.jsx`): asks `/api/share`, then replaces itself with the customizer; 400/404 say "This design link has ended."; `noindex`. Never show user data there. It only navigates if the address is still this link, and shows the server's message for HTTP errors.
+- `pages/account/Saved.jsx` (lazy, members only, on `/login`): designs and wishlist. A row leaves only after the server has said yes. Same-named designs are numbered so their buttons stay distinct. Layers of a row: li (Flip) > `.saved-rise` (entrance, removal) > `.saved-drift` (scroll) > img (hover). A 401 makes the account a guest; a 404 on delete counts as deleted; wishlist prices come from /api/wishlist; errors show in their row.
+- Heart (`pages/product/Heart.jsx`): optimistic, requests sent one after another, back to the server's last answer on error; disabled-looking until the session check answers; `.heart-face` press, `.heart-pop`, `.heart-fill` steps. No aria-pressed: the button's words change, and an sr-only status says the server's answer.
 
 ## 404 and crash page (`src/pages/notfound/`)
 - `NotFound.jsx` is the `*` route (keep it last in the Shell children). One stair is missing: the logo's step mark walks up, falls and climbs back; "Put it back" fills the stair and the mark hops to the top. Mark layers: `.nf-walker` (x) > `.nf-lift` (y, the arc) > svg (squash, wobble). Stair layers: `.nf-stair` (layout) > `.nf-climb` (entrance) > `.nf-press` (pointer). Only `to` tweens in `hop`, so a walk can be interrupted.
@@ -369,11 +369,12 @@ Data and server
 - [x] 6.5 Audit log: every admin change (shoes, pictures, orders, customers) saved in the same transaction as a row nobody can edit or delete; /admin/audit shows what changed; 108 tests
 - [x] 6.6 Saved designs, share links and wishlist: Save design in the customizer, /d/:shareId opens a shared design, designs and wishlist on the logged-in /login page, a heart on the product page; 111 backend tests
 - [x] 6.7 Phase 6 review fixes: shoe edits send only changed fields, short emails stay masked, suspended checkout refused, Indian time on orders, admin page fixes, 111 tests
+- [x] 6.8 Step 6.6 review fixes: the "Saved." card sits above the dock, share buttons name their design, wishlist errors show in their row, expired logins and already deleted designs handled, 121 tests
 - [x] 7.1 Designed 404 page: "Wrong step." with a missing stair you can put back, the step mark falls and climbs again; a calm reload page if a page crashes
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
 - [x] 7.5 Security run: npm audit clean in all three folders, production headers and cookies checked, secret scan of the full history clean, admin attack tests extended, 119 tests
 - [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
 - [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
 - [x] 8.1 README: pitch, demo notice, 8 screenshots in docs/screenshots, features, stack, security summary, ₹0 checklist, how to run, credits, status. Live address and licence still to fill
-- [ ] PAUSED 22 December 2026 (owner out of tokens). Resume point and details: the "Paused" block at the top of `PLAN.md`. Waiting: 6.8 (built on `wip/6.8`, test not finished), the owner's choice of 7.6 OWASP fixes, then 7.3, 7.4, 7.7, 8.1, 8.3 to 8.7
+- [ ] In progress (22 December 2026): 7.4 accessibility, 7.7 approved OWASP fixes, 8.6 deployment guide; then 7.3, 8.3, 8.4, 8.5 (push, owner approves), 8.7. Details: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

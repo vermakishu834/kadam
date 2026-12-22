@@ -9,13 +9,18 @@ import { Flip } from '../../motion/flip.js';
 import { api } from '../../lib/api.js';
 import { findProduct, picture, rupees, sideHeight } from '../../data/catalogue.js';
 import { partsOf, readDesign } from '../../data/design.js';
-import { useLiveProduct } from '../../stores/live.js';
+import { useAccount } from '../../stores/account.js';
 import { changedParts } from '../../components/shop/DesignParts.jsx';
 import Button from '../../components/ui/Button.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import ShareLink from '../../components/ui/ShareLink.jsx';
 
 const TEXT_BUTTON = 'cursor-pointer py-3 text-body font-bold underline underline-offset-4 hover:text-mark';
+
+// The login ran out: stop looking logged in (the same as the heart does).
+const expired = (err) => {
+  if (err.status === 401) useAccount.setState({ user: null, status: 'guest' });
+};
 
 // Every design needs its own name, or two rows get the same "Delete ..." button: later ones with a
 // name already taken get a number, counted from the oldest.
@@ -108,7 +113,7 @@ function DesignRow({ design, label, onRename, onDelete }) {
                 <Button quiet to={`/customize/${design.slug}?c=${design.code}`} aria-label={`Open ${label}`}>
                   Open
                 </Button>
-                <ShareLink shareId={design.shareId} />
+                <ShareLink shareId={design.shareId} name={label} />
               </>
             )}
             <button ref={renameButton} type="button" aria-label={`Rename ${label}`} onClick={() => (setTitle(design.title), setEditing(true))} className={TEXT_BUTTON}>
@@ -126,7 +131,15 @@ function DesignRow({ design, label, onRename, onDelete }) {
 
 function WishRow({ shoe, onRemove }) {
   const local = findProduct(shoe.slug);
-  const { price } = useLiveProduct(local ?? shoe); // today's price
+  const [error, setError] = useState('');
+  const remove = async () => {
+    setError('');
+    try {
+      await onRemove(shoe);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
   return (
     <li data-flip-id={shoe.slug} className="saved-row border-t-2 border-fg/20">
       <div className="saved-rise flex items-center gap-4 py-5 sm:gap-6">
@@ -140,15 +153,20 @@ function WishRow({ shoe, onRemove }) {
         </Link>
         <div className="min-w-0">
           <h3 className="font-display text-title leading-tight font-bold">{shoe.name}</h3>
-          <p className="font-bold tabular-nums">{rupees(price)}</p>
+          <p className="font-bold tabular-nums">{rupees(shoe.price)}</p>
           <div className="flex flex-wrap items-center gap-x-6">
             <Button quiet to={`/product/${shoe.slug}`} aria-label={`Open ${shoe.name}`}>
               Open
             </Button>
-            <button type="button" aria-label={`Remove ${shoe.name} from the wishlist`} onClick={() => onRemove(shoe)} className={TEXT_BUTTON}>
+            <button type="button" aria-label={`Remove ${shoe.name} from the wishlist`} onClick={remove} className={TEXT_BUTTON}>
               Remove
             </button>
           </div>
+          {error && (
+            <p role="alert" className="text-caption font-bold text-alert">
+              {error}
+            </p>
+          )}
         </div>
       </div>
     </li>
@@ -168,7 +186,7 @@ export default function Saved() {
     setFailed('');
     Promise.all([api('/designs'), api('/wishlist')]).then(
       ([{ designs }, { products }]) => setData({ designs, wishes: products }),
-      (err) => setFailed(err.message),
+      (err) => (expired(err), setFailed(err.message)),
     );
   };
   useEffect(load, []);
@@ -215,7 +233,10 @@ export default function Saved() {
   });
 
   const rename = async (design, title) => {
-    const { design: saved } = await api(`/designs/${design.id}`, { method: 'PATCH', body: { title } });
+    const { design: saved } = await api(`/designs/${design.id}`, { method: 'PATCH', body: { title } }).catch((err) => {
+      expired(err);
+      throw err;
+    });
     setData((now) => ({ ...now, designs: now.designs.map((d) => (d.id === saved.id ? saved : d)) }));
     setSaid('Name saved.');
   };
@@ -226,10 +247,14 @@ export default function Saved() {
     setBusy(true);
     setDeleteError('');
     try {
-      await api(`/designs/${id}`, { method: 'DELETE' });
+      // 404: already deleted somewhere else, which is what was wanted.
+      await api(`/designs/${id}`, { method: 'DELETE' }).catch((err) => {
+        if (err.status !== 404) throw err;
+      });
       flushSync(() => setDoomed(null));
       leave('designs', id, () => setData((now) => ({ ...now, designs: now.designs.filter((d) => d.id !== id) })), 'Design deleted.');
     } catch (err) {
+      expired(err);
       setDeleteError(err.message);
     } finally {
       setBusy(false);
@@ -241,12 +266,12 @@ export default function Saved() {
   const unwish = async (shoe) => {
     if (removing.current.has(shoe.slug)) return;
     removing.current.add(shoe.slug);
-    setFailed('');
     try {
       await api(`/wishlist/${shoe.slug}`, { method: 'DELETE' });
       leave('wishes', shoe.slug, () => setData((now) => ({ ...now, wishes: now.wishes.filter((w) => w.slug !== shoe.slug) })), `${shoe.name} removed from your wishlist.`);
     } catch (err) {
-      setFailed(err.message);
+      expired(err);
+      throw err; // the row says it
     } finally {
       removing.current.delete(shoe.slug);
     }

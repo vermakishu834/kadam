@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (119 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (121 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -102,6 +102,7 @@ scan of the full git history was clean.
 | At most 20 lines per cart and 100 shoes per wishlist (the wishlist check and the add are one atomic step) | `services/cart.js`, `routes/wishlist.js` | the guest bag merges at login |
 | Two tabs saving at once: the second gets a clear 409 instead of silently undoing the first (optimistic concurrency) | `models/Cart.js` | (by design) |
 | Writes limited to 150 per 15 minutes per account | `routes/cart.js`, `routes/wishlist.js` | (shared limiter, tested in 4.2) |
+| Wishlist is private and CSRF-protected: the list is found from the login token only; every change needs the `X-CSRF-Token` header | `routes/wishlist.js` | `test/cart.test.js`: "each visitor only ever sees and changes their own wishlist", "a wishlist change needs the CSRF token" |
 
 ## Step 4.5: orders and addresses (`routes/orders.js`, `services/checkout.js`, `routes/me.js`)
 

@@ -110,3 +110,18 @@ test('wishlist: add once, list, remove', async () => {
   await me.put('/api/wishlist/BAD.slug').expect(400);
   await request(makeApp()).get('/api/wishlist').expect(401);
 });
+
+test('each visitor only ever sees and changes their own wishlist', async () => {
+  const asha = await visitor();
+  const ravi = await visitor();
+  await asha.put('/api/wishlist/jamun').expect(200);
+  assert.deepEqual((await ravi.get('/api/wishlist').expect(200)).body.products, []);
+  assert.deepEqual((await ravi.del('/api/wishlist/jamun').expect(200)).body.products, []);
+  assert.deepEqual((await asha.get('/api/wishlist')).body.products.map(({ slug }) => slug), ['jamun']);
+});
+
+test('a wishlist change needs the CSRF token', async () => {
+  const me = await visitor();
+  await me.agent.put('/api/wishlist/jamun').expect(403); // no X-CSRF-Token
+  assert.deepEqual((await me.get('/api/wishlist')).body.products, []);
+});

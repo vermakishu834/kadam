@@ -234,7 +234,8 @@ function CustomizePage({ product }) {
           .from('.cz-name', { yPercent: 110, duration: 0.8, ease: 'stride', stagger: 0.12 }, 0)
           .from('.cz-line', { y: 20, opacity: 0, duration: 0.6, ease: 'stride', stagger: 0.12 }, 0.2)
           .from(dock.current, { yPercent: 100, duration: 0.7, ease: 'stride' }, 0.1)
-          .from('.cz-dock-row', { y: 24, opacity: 0, duration: 0.5, ease: 'stride', stagger: 0.06 }, 0.35)
+          // A left-over transform would make the row, not the dock, hold the "Saved." card: clear it.
+          .from('.cz-dock-row', { y: 24, opacity: 0, duration: 0.5, ease: 'stride', stagger: 0.06, clearProps: 'transform' }, 0.35)
           .from(photo.current.firstElementChild, { xPercent: 12, opacity: 0, duration: 0.9, ease: 'stride' }, 0.1)
           .to(seam.current, { x: 0.5, duration: 1.2, ease: 'push', onUpdate: paint }, 0.45)
           .from('.cz-pop', { scale: 0.6, opacity: 0, duration: 0.5, ease: 'spring' }, 1.3);
