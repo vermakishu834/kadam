@@ -115,6 +115,7 @@ Demo checkout: no payment of any kind, nothing is delivered.
 | A design is checked against its shoe: on sale, the code's length fits the type, only swatch letters, something changed; no user id accepted | `schemas/design.js`, `routes/designs.js` | a design must fit its shoe |
 | Another visitor's design answers 404 for rename and delete; deleting a design ends its link; a shoe taken off sale ends its links | `routes/designs.js` | designs are private; a shoe taken off sale |
 | At most 50 designs per account; saving limited to 30 per 15 minutes per account | `routes/designs.js` | limits |
+| Shared design page shows no user data; design titles are rendered as React text (no `dangerouslySetInnerHTML`) | the server answers only slug, name, hindi, type and code; the page replaces itself with the customizer and has `noindex` | existing backend share test, plus a browser check on 22 December 2026 (no name or email in the answer or page, a markup title stayed text) |
 
 ## Step 4.7: admin guard (`routes/admin.js`)
 

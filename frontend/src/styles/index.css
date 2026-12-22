@@ -477,3 +477,61 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     }
   }
 }
+
+/* "Saved." above the customizer's dock: rises from the dock it came from, leaves faster. */
+.save-card {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.97);
+  transform-origin: bottom right;
+  transition:
+    transform 0.15s var(--ease-exit),
+    opacity 0.15s var(--ease-exit),
+    visibility 0s linear 0.15s;
+}
+.save-card[data-show] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 0.3s var(--ease-stride),
+    opacity 0.3s var(--ease-stride),
+    visibility 0s;
+}
+
+/* The wishlist heart: a small press, a pop when it is saved, and a fill that climbs in steps. */
+.heart-face {
+  transition: transform 0.15s var(--ease-stride);
+}
+.heart:active .heart-face {
+  transform: scale(0.95);
+}
+.heart-fill {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.15s var(--ease-exit);
+}
+.heart[data-on] .heart-fill {
+  clip-path: inset(0);
+  transition: clip-path 0.3s steps(6, end);
+}
+.heart-pop {
+  animation: heart-pop 0.35s var(--ease-spring);
+}
+@keyframes heart-pop {
+  from { transform: scale(0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-card,
+  .save-card[data-show],
+  .heart:active .heart-face {
+    transform: none;
+  }
+  .heart-fill,
+  .heart[data-on] .heart-fill {
+    transition: none;
+  }
+  .heart-pop {
+    animation: fade-in 0.2s;
+  }
+}

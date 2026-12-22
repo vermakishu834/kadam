@@ -157,6 +157,13 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Layers of a picture, one motion each: drift (scroll) > wipe (entrance clip-path) > tilt > float > img (CSS hover zoom).
 - A `containerAnimation` trigger that is already passed at the top of the page never fires: the first look plays on a delay instead.
 
+## Saved designs, share links, wishlist (6.6)
+- "Save design" (`pages/customize/SaveDesign.jsx`, in the dock): members POST `/api/designs` (title empty, renamed later); guests go to `/login?next=/customize/<slug>?c=`. The card (`.save-card`, CSS) is absolute above the dock so the dock's height and the shoe do not move. Close and Escape inside the card give focus back to the Save button.
+- `components/ui/ShareLink.jsx` copies `/d/<shareId>`; without a clipboard (plain http) it shows the link selected in a field.
+- `/d/:shareId` (`pages/share/Share.jsx`): asks `/api/share`, then replaces itself with the customizer; 400/404 say "This design link has ended."; `noindex`. Never show user data there.
+- `pages/account/Saved.jsx` (lazy, members only, on `/login`): designs and wishlist. A row leaves only after the server has said yes. Same-named designs are numbered so their buttons stay distinct. Layers of a row: li (Flip) > `.saved-rise` (entrance, removal) > `.saved-drift` (scroll) > img (hover).
+- Heart (`pages/product/Heart.jsx`): optimistic, requests sent one after another, back to the server's last answer on error; disabled-looking until the session check answers; `.heart-face` press, `.heart-pop`, `.heart-fill` steps.
+
 ## 404 and crash page (`src/pages/notfound/`)
 - `NotFound.jsx` is the `*` route (keep it last in the Shell children). One stair is missing: the logo's step mark walks up, falls and climbs back; "Put it back" fills the stair and the mark hops to the top. Mark layers: `.nf-walker` (x) > `.nf-lift` (y, the arc) > svg (squash, wobble). Stair layers: `.nf-stair` (layout) > `.nf-climb` (entrance) > `.nf-press` (pointer). Only `to` tweens in `hop`, so a walk can be interrupted.
 - The page is one screen (the staircase takes the leftover height, two columns under `short:`); the words and tape scrub within the first 140px; a resize never cuts the entrance walk.
@@ -352,8 +359,8 @@ Data and server
 - [x] 6.4b Admin orders pages: list with status filter, number search and pages; order page moves one stair at a time and cancels with a confirm dialog; customers can cancel their own order while placed or packed
 - [x] 6.4c Admin customers: list with masked emails, search and status filter, suspend (ends every login) and reactivate, no role changes through the API, bad input never a 500; 101 tests
 - [x] 6.5 Audit log: every admin change (shoes, pictures, orders, customers) saved in the same transaction as a row nobody can edit or delete; /admin/audit shows what changed; 108 tests
+- [x] 6.6 Saved designs, share links and wishlist: Save design in the customizer, /d/:shareId opens a shared design, designs and wishlist on the logged-in /login page, a heart on the product page; 111 backend tests
 - [x] 6.7 Phase 6 review fixes: shoe edits send only changed fields, short emails stay masked, suspended checkout refused, Indian time on orders, admin page fixes, 111 tests
-- [ ] 6.6 Saved designs, share page and wishlist  ← NEXT. Then the Phase 6 review
 - [x] 7.1 Designed 404 page: "Wrong step." with a missing stair you can put back, the step mark falls and climbs again; a calm reload page if a page crashes
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

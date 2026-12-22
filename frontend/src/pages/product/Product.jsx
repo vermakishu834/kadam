@@ -15,6 +15,7 @@ import logo from '../../data/logo.json';
 import { MORNING, STAND } from '../../three/canvas/poses.js';
 import NextShoe from './NextShoe.jsx';
 import ArButton from './ArButton.jsx';
+import Heart from './Heart.jsx';
 import { FACING, PHONE, layoutNow, shoeBox } from './place.js';
 
 // The viewer comes with the 3D shoe, so its drag code downloads only then.
@@ -220,7 +221,10 @@ function ProductPage({ product }) {
                 ))}
               </h1>
               <p className="show-text max-w-[19rem] text-lead text-balance font-medium short:text-caption">{line}</p>
-              <p className="show-text mt-4 font-display text-title font-extrabold short:mt-1">{rupees(price)}</p>
+              <div className="show-text mt-4 flex flex-wrap items-center gap-x-6 short:mt-1">
+                <p className="font-display text-title font-extrabold">{rupees(price)}</p>
+                <Heart slug={slug} />
+              </div>
               <div data-above-drag className="show-text mt-6 flex flex-wrap items-center gap-x-8 gap-y-1 max-sm:gap-x-4 short:mt-2 short:gap-x-6">
                 <Button onPointerEnter={reach} onFocus={reach} onClick={() => (reach(), setPanel(true))} aria-haspopup="dialog" className="max-sm:text-caption short:text-caption">
                   Choose your size

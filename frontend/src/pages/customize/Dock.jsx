@@ -7,10 +7,11 @@ import { rupees } from '../../data/catalogue.js';
 import { SWATCHES } from '../../data/swatches.js';
 import Button from '../../components/ui/Button.jsx';
 import { useLiveProduct } from '../../stores/live.js';
+import SaveDesign from './SaveDesign.jsx';
 
 const mouse = (e) => e.pointerType === 'mouse';
 
-export default function Dock({ product, parts, part, onPart, colours, onColour, onPreview, onLight, onStartOver, changed, onBag, onReach, onResize }) {
+export default function Dock({ product, parts, part, onPart, colours, onColour, onPreview, onLight, onStartOver, code, onBag, onReach, onResize }) {
   const { price } = useLiveProduct(product); // today's price from the server
   const root = useRef(null);
   const row = useRef(null);
@@ -64,7 +65,7 @@ export default function Dock({ product, parts, part, onPart, colours, onColour, 
   };
 
   return (
-    <div ref={root} className="on-rice border-t border-fg/15 bg-surface px-gutter pt-3 pb-4 md:pt-4 md:pb-5 short:pt-1 short:pb-2">
+    <div ref={root} className="on-rice relative border-t border-fg/15 bg-surface px-gutter pt-3 pb-4 md:pt-4 md:pb-5 short:pt-1 short:pb-2">
       <div className="cz-dock-row flex flex-wrap items-end justify-between gap-x-10">
         <fieldset className="min-w-0 max-w-full">
           <legend className="sr-only">Part to colour</legend>
@@ -90,7 +91,7 @@ export default function Dock({ product, parts, part, onPart, colours, onColour, 
         </p>
       </div>
 
-      <div className="cz-dock-row mt-2 flex flex-wrap items-center justify-between gap-x-10 gap-y-3 short:mt-0">
+      <div className="cz-dock-row mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 short:mt-0">
         <fieldset className="w-full sm:w-auto">
           <legend className="sr-only">Colour for the {label.toLowerCase()}</legend>
           <div className="grid grid-cols-9 gap-1.5 sm:flex sm:gap-1.5" onPointerLeave={(e) => mouse(e) && onPreview(null)}>
@@ -114,9 +115,9 @@ export default function Dock({ product, parts, part, onPart, colours, onColour, 
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:w-full max-sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:w-full max-sm:justify-between xl:gap-x-4">
           <p className="font-display text-title font-extrabold tabular-nums">{rupees(price)}</p>
-          <Button quiet onClick={onStartOver} disabled={!changed}>
+          <Button quiet onClick={onStartOver} disabled={!code}>
             Start over
           </Button>
           <Button quiet onClick={copy}>
@@ -126,6 +127,7 @@ export default function Dock({ product, parts, part, onPart, colours, onColour, 
               </span>
             </span>
           </Button>
+          <SaveDesign slug={product.slug} code={code} />
           <Button onClick={onBag} onPointerEnter={onReach} onFocus={onReach} aria-haspopup="dialog">
             Add to bag
           </Button>

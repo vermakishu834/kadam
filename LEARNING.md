@@ -128,3 +128,17 @@ One entry per step, written right after the step is committed: what was built, h
 
 1. **Why send only the changed fields in a PATCH?** Sending everything writes old values back over newer ones. Sending only changes leaves the other fields alone.
 2. **Why check the account again during checkout?** The login was checked when the request arrived, and an admin may suspend the account before the order is saved.
+
+## 6.6 Saved designs, share links and wishlist
+The customizer now has "Save design". A member's colours are stored as a short code in their account.
+Each saved design has a share link, /d/ followed by 21 random characters.
+Opening the link asks the server for the shoe and the code only, then opens the customizer with them.
+The /login page lists your designs (open, copy, rename, delete) and your wishlist.
+The heart on a product page changes at once and goes back if the server says no (optimistic update).
+If the browser cannot use the clipboard, the link is shown selected so you can copy it yourself.
+Guests are sent to log in and brought back with ?next=.
+Run: cd backend && npm run dev, then cd frontend && npm run dev, and open /customize/kesar.
+
+### Interview questions
+1. What is an optimistic update, and what can go wrong? The screen changes before the server answers. If the request fails or answers arrive out of order it can show the wrong thing, so I send requests one after another and fall back to the server's last answer.
+2. Why is a share link safe without a login? The id is 21 random characters, too many to guess, lookups are rate-limited, and the answer holds only the shoe and colour code. Deleting the design ends the link.

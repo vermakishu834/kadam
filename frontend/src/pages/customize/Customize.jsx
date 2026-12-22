@@ -359,7 +359,7 @@ function CustomizePage({ product }) {
                 onPreview={(hex) => (stage.yours = hex ? { ...colours, [parts[part].id]: hex } : colours)}
                 onLight={light}
                 onStartOver={startOver}
-                changed={Boolean(code)}
+                code={code}
                 onBag={() => (reach(), setPanel(true))}
                 onReach={reach}
                 onResize={(height) => {

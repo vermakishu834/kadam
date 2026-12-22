@@ -1,8 +1,8 @@
 # KADAM: plan for the remaining work
 
-Status: **approved by the owner (December 2026). Phase 6 in progress (resumed after the pause of 22 December 2026).**
+Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 next.**
 
-**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c (`9960a02`) and 6.5 are done. 7.2 is done. 7.1 is done; 6.6 is being built in its worktree. Then 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
+**Where we are:** Phase 6 is built and reviewed (6.4a to 6.7 done). Phase 7 is next, with 7.1 and 7.2 already done. Then Phase 8.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -109,7 +109,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Tests:** each admin action writes exactly one row; a refused action writes none; the log route takes only its strict query; there is no way to change or delete a row through the API; customer gets 403, guest 401 (like the other new admin routes); no-ops (same values, a second cancel or suspend) and customer cancels write no row.
 - **Agent:** coder, then ui-designer (page), then tester.
 
-### [ ] 6.6 Saved designs, share page and wishlist in the site (owner said YES)
+### [x] 6.6 Saved designs, share page and wishlist in the site (owner said YES)
 - **Why:** the backend already has saved designs, share links (`/api/share/:shareId`) and the wishlist (steps 4.4 and 4.6). But no page uses them. `docs/PLAN.md` lists a `/d/:shareId` page. The login page already promises "your saved designs are waiting". That promise is not true yet (PRODUCT.md: "honest demo").
 - **Owner's words:** keep it simple and reuse the components already built. Share links use a random nanoid of 21+ characters, and the shared page shows nothing about the user.
 - **Build:**
@@ -158,6 +158,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Look into (found by the 7.2 tester):** on `/brand` with full motion, some upper headings ("The brand", "Three equal steps", "Two angles") read as hidden (opacity or visibility) once you are at the bottom. Check that this is a deliberate scrubbed exit and that screen readers still get them (CLAUDE.md says to hide with opacity or masks, never `visibility`). After switching to reduced motion mid-page, headings further down stay hidden until scrolled to. Reduced motion should show them at once.
 - `once: true` is still used on plain tweens in `CountUp`, `RevealText`, `RollingNumber`, `brand/Type.jsx` and `home/StoryStills.jsx`. Run the same reduced-motion toggle test on `/` (home) as well.
 - Order page: a cancelled order opened from its confirmation still shows the heading 'Order placed.' (pages/orders/Order.jsx, state.placed)
+- Saved designs: renaming a design to exactly an automatic name such as 'Kesar design (2)' gives two rows the same name (labelled() in pages/account/Saved.jsx)
+- At 390 px the product page buttons wrap ('Make it yours' on its own line)
 - checkout.js reads the user inside the transaction; a suspension committed after the snapshot could still let one order through (narrow race, accepted for the demo)
 - **Goal:** every page passes WCAG 2.2 AA. The pass covers:
   - Contrast on every surface.

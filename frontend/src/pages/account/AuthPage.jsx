@@ -1,7 +1,7 @@
 // Log in and sign up share this page. The form is a staircase: every field is one step forward, and a
 // small clay stair (the logo's step) hops to the field you are on and, when you send, onto the button.
 // The server does the real checks; the ones here only save a trip for obvious slips.
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { gsap, useGSAP, FULL_MOTION, REDUCED } from '../../motion/gsap.js';
 import { enterDelay } from '../../motion/pageTransition.js';
@@ -12,6 +12,9 @@ import Button from '../../components/ui/Button.jsx';
 import Footer from '../../components/layout/Footer.jsx';
 import logo from '../../data/logo.json';
 import Field from './Field.jsx';
+
+// Members' designs and wishlist: their code downloads only once someone is logged in.
+const Saved = lazy(() => import('./Saved.jsx'));
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const bytes = (text) => new TextEncoder().encode(text).length;
@@ -289,6 +292,11 @@ export default function AuthPage({ mode }) {
             <p className="mt-6 text-caption text-soft">A demo store: no emails are sent and nothing is ever charged.</p>
           </div>
         </div>
+        {member && (
+          <Suspense fallback={null}>
+            <Saved />
+          </Suspense>
+        )}
       </main>
       <Footer from="on-rice" />
     </div>
