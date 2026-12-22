@@ -80,6 +80,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - With `invalidateOnRefresh`, do not use staggered `from()` or `fromTo()` later in a timeline: `gsap.set` the hidden start, then `to()`.
 - Never split Hindi into characters. Never use Tailwind class names such as `.block` as GSAP selectors.
 - `start: 'clamp(...)'` does not fire at the very top of a page; use clamp only for elements near the bottom.
+- Never put `once: true` on a timeline's `scrollTrigger`: killed while a later trigger is being made (reduced motion toggled mid-page), it crashes ScrollTrigger (`reading 'end'`). Leave it off; the default actions play once.
 
 ## Stack
 - Frontend: React 19.3, Vite, Tailwind 4, three, R3F, drei, postprocessing, GSAP, Lenis, Motion, Zustand, React Router. JavaScript, not TypeScript.
@@ -343,5 +344,6 @@ Data and server
 - [x] 6.4c Admin customers: list with masked emails, search and status filter, suspend (ends every login) and reactivate, no role changes through the API, bad input never a 500; 101 tests
 - [x] 6.5 Audit log: every admin change (shoes, pictures, orders, customers) saved in the same transaction as a row nobody can edit or delete; /admin/audit shows what changed; 108 tests
 - [ ] 6.6 Saved designs, share page and wishlist  ← NEXT. Then the Phase 6 review
-- [ ] Phase 7 notes: needs a designed 404 page; switching reduced motion while scrolled deep in /brand once threw a ScrollTrigger error
+- [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
+- [ ] Phase 7 notes: needs a designed 404 page (7.1, built and being tested)
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

@@ -178,8 +178,9 @@ export default function Lookbook() {
           gsap.set(rise, { y: 30, opacity: 0 });
           // The first look is already on screen when the day travels: a trigger at the very top would not fire.
           const shown = i === 0 && travel;
+          // No `once` on a timeline's trigger: it can crash ScrollTrigger (see brand/Rules.jsx).
           gsap
-            .timeline(shown ? { delay: delay + 0.25 } : { scrollTrigger: { ...at('80%'), once: true } })
+            .timeline(shown ? { delay: delay + 0.25 } : { scrollTrigger: at('80%') })
             .to(wipe, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'push' }, 0)
             .to(word, { yPercent: 0, duration: 1, ease: 'stride' }, 0.1)
             .to(rise, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'stride' }, 0.3);

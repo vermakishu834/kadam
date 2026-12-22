@@ -25,7 +25,9 @@ function Mistake({ rule, build }) {
         const el = root.current;
         const tl = gsap.timeline({
           defaults: { duration: 0.7, ease: 'spring', transformOrigin: '50% 50%' },
-          scrollTrigger: { trigger: el, start: 'top 60%', once: true },
+          // No `once` on a timeline: a trigger that kills itself while the next one is being made
+          // breaks ScrollTrigger. The default actions already play it only one time.
+          scrollTrigger: { trigger: el, start: 'top 60%' },
         });
         build(tl);
         const repair = () => tl.reverse();

@@ -83,3 +83,17 @@ One entry per step, written right after the step is committed: what was built, h
 
 1. **Why write the audit row in the same transaction as the change?** If they were saved separately, a crash between the two could leave a change with no record, or a record of a change that never happened.
 2. **What does "append-only" mean here, and what are its limits?** The app can add rows but has no way to change or delete them. It does not stop someone who holds the database password; that needs database permissions or a copy of the log kept elsewhere.
+
+## 7.2 ScrollTrigger and reduced motion
+
+- We fixed a crash on the /brand page that happened when reduced motion was switched on or off while scrolled down.
+- `gsap.matchMedia` removes and rebuilds animations when that setting changes.
+- Four tiles had triggers with `once: true`, which delete themselves after playing.
+- During the rebuild they were already scrolled past, so they deleted themselves while GSAP was still looping over its list of triggers, and the loop read an item that was gone.
+- The fix: remove `once: true`. A timeline still plays only once by default. The same change was made on the shop, the lookbook and the brand lab.
+- Run: `cd frontend && npm run dev`, open /brand, scroll down, switch "Emulate prefers-reduced-motion" in DevTools (Rendering tab) and watch the console.
+
+### Interview questions
+
+1. **What does `gsap.matchMedia()` do?** It runs animation code only while a media query matches, and undoes it when the query stops matching.
+2. **Why can removing items from a list while looping over it cause a bug?** The positions shift, so the loop can skip items or read past the end and get `undefined`.

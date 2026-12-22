@@ -109,8 +109,9 @@ export default function Shop() {
         gsap.utils.toArray('.card').forEach((card, i) => {
           const rise = card.querySelector('.card-rise');
           const shoe = card.querySelector('.card-shoe');
+          // No `once` on a timeline's trigger: it can crash ScrollTrigger (see brand/Rules.jsx).
           if (!returning) gsap
-            .timeline({ delay: i < 4 ? delay + 0.15 : 0, scrollTrigger: { trigger: card, start: 'top 96%', once: true } })
+            .timeline({ delay: i < 4 ? delay + 0.15 : 0, scrollTrigger: { trigger: card, start: 'top 96%' } })
             .from(rise, { yPercent: 101, duration: 0.9, ease: 'stride' }, (columns[card.dataset.flipId] ?? 0) * 0.1)
             .from(shoe, conditions.phone ? { opacity: 0, duration: 0.3 } : { x: -90, rotation: -14, opacity: 0, duration: 0.9 }, '<0.3');
           // On a phone there is no pointer, so the scroll moves the shoe: it steps in from the left.

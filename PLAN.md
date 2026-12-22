@@ -2,7 +2,7 @@
 
 Status: **approved by the owner (December 2026). Phase 6 in progress (resumed after the pause of 22 December 2026).**
 
-**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c (`9960a02`) and 6.5 are done. 7.2 and 7.1 are tested in worktrees and go onto main next. Then 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
+**Where we are:** 6.4a (`805a4e7`), 6.3b (`81c2e17`) and 6.4b (`49180b2`) are done. 6.4c (`9960a02`) and 6.5 are done. 7.2 is done. 7.1 is being re-tested in its worktree; 6.6 is being built in its worktree. Then 6.6, the Phase 6 reviewer pass, Phase 7 and Phase 8.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -131,7 +131,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Checks:** build; Playwright on `/nope`, desktop and phone, with reduced motion; Back still works; console clean. Admin pages keep their own plain "Not found." for customers.
 - **Agent:** ui-designer, then tester.
 
-### [ ] 7.2 Fix the ScrollTrigger error in /brand
+### [x] 7.2 Fix the ScrollTrigger error in /brand
+- Done: root cause was `once: true` on timeline scrollTriggers (killed mid-refresh when reduced motion toggles); removed on /brand, shop, lookbook and brand lab. Tester confirmed the old code throws and the new code does not.
 - **Goal:** switching reduced motion on or off while scrolled deep in `/brand` once threw a ScrollTrigger error. Reproduce it, find the cause, fix it with a small targeted change.
 - **Files:** probably a section in `frontend/src/pages/brand/` or a shared hook in `src/motion/`. The researcher finds it first.
 - **Checks:** Playwright `emulateMedia({ reducedMotion })` toggled at 3 scroll depths, on `/brand` and on the other long pages (home, shop, lookbook); console clean.

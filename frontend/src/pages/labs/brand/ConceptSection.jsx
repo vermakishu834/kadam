@@ -58,8 +58,9 @@ export default function ConceptSection({ concept, number }) {
     () => {
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, () => {
+        // No `once` on a timeline's trigger: it can crash ScrollTrigger (see brand/Rules.jsx).
         timeline.current = playConcept(concept.id, gsap.utils.toArray('.logo', root.current), {
-          scrollTrigger: { trigger: root.current, start: 'top 55%', once: true },
+          scrollTrigger: { trigger: root.current, start: 'top 55%' },
         });
         gsap.from('.info > *, .size', {
           y: 30,
