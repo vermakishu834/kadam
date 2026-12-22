@@ -1,8 +1,8 @@
 # KADAM: plan for the remaining work
 
-Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 next.**
+Status: **approved by the owner (December 2026). Phase 6 closing (6.8 in test); Phase 7 under way.**
 
-**Where we are:** Phase 6 is built and reviewed (6.4a to 6.7 done). Phase 7 is next, with 7.1 and 7.2 already done. Then Phase 8.
+**Where we are:** Phase 6 is built and reviewed (6.4a to 6.7 on main; 6.8, the 6.6 review fixes, in test). Phase 7: 7.1, 7.2 and 7.5 done, the 7.6 OWASP report waits for the owner. 8.2 and 8.2b (deployment files) are done. Next: 7.3, 7.4, 8.1.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -185,7 +185,12 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
   - The `SECURITY.md` test count and the "Not covered yet" line are brought up to date.
 - **Agent:** coder, then tester.
 
-### [ ] 7.6 OWASP Top 10 audit (report only), then WAIT
+### [x] 7.6 OWASP Top 10 audit (report only), then WAIT  ← report sent 22 Dec, WAITING for the owner's choice
+- **Result (OWASP 2025):** 0 Critical, 0 High, 1 Medium, 8 Low, 9 Info; every fix ₹0.
+  - Medium K-01: one account can empty all stock (cap open orders at 3 per account, 10 pairs per order).
+  - Low: K-02 per-email login lockout (keep, document, private admin email); K-03 "use made-up details" notes at checkout and signup; K-04 product answers include the database `id`; K-05 deeply nested JSON gives 500 (answer 400); K-06 refresh racing a password change can survive it; K-07 no log lines for security events; K-08 scripted signups (accept); K-09 weak-password list has 10 entries.
+  - Info: K-10 admin search can rebuild a masked email (accept); K-11 logins renew forever (cap 30 days); K-12 add Cross-Origin-Opener-Policy, check CSP live; K-13 NODE_ENV on Render; K-14 Atlas 0.0.0.0/0 needs a strong password, tidy SECURITY.md text; K-15 Dependabot and 2FA after the push; K-16 tests before every push; K-17 commit email becomes public (decided at 8.5); K-18 uploads keep photo metadata.
+  - Recommended to approve: K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header. Docs items go into SECURITY.md and DEPLOY.md anyway.
 - **Goal:** the reviewer audits the whole app against the latest OWASP Top 10, list by list (access control, misconfiguration, supply chain, cryptography, injection, insecure design, authentication, integrity, logging and alerting, error handling).
 - **Output:** a list of issues sorted by severity, each with the file, the line, the risk in plain words and the suggested fix.
 - Nothing is changed in this step.
