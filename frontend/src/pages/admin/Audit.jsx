@@ -37,7 +37,7 @@ function deed({ action, changes }) {
 }
 
 function Target({ type, target }) {
-  if (type === 'user') return <span className="break-all">{target}</span>; // customers have no page of their own
+  if (type === 'user') return <span className="break-words">{target}</span>; // customers have no page of their own
   return (
     <Link to={type === 'order' ? `/admin/orders/${target}` : `/admin/products/${target}`} className="inline-block py-1 font-bold break-all underline underline-offset-4 hover:text-mark">
       {type === 'order' ? target : (findProduct(target)?.name ?? target)}

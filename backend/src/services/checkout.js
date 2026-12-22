@@ -3,9 +3,11 @@
 import { randomInt } from 'node:crypto';
 import mongoose from 'mongoose';
 import { HttpError } from '../lib/errors.js';
+import { LOG_IN } from '../middleware/auth.js';
 import { Cart } from '../models/Cart.js';
 import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
+import { User } from '../models/User.js';
 import { viewCart } from './cart.js';
 
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -33,6 +35,8 @@ export async function placeOrder(user, address, key) {
   try {
     let order;
     await session.withTransaction(async () => {
+      // The account may have been suspended since the request was let in.
+      if (!(await User.exists({ _id: user._id, status: 'active' }).session(session))) throw LOG_IN();
       const items = [];
       for (const { product: id, uk, qty, design } of cart.items) {
         // One conditional step: lower the stock only if there is still enough. Two buyers of the last

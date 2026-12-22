@@ -112,3 +112,19 @@ One entry per step, written right after the step is committed: what was built, h
 
 1. **How does React Router show a page for an unknown address?** A route with `path: '*'` matches whatever no other route matched. It sits inside the shell, so the page transition still works.
 2. **Why does the crash page use no animation library or shared components?** It appears when something has already broken. The fewer things it depends on, the less likely it is to break too.
+
+## 6.7 Phase 6 review fixes
+
+- A review found small bugs in the back office, and we fixed them.
+- Saving a shoe now sends only what you changed, so an old tab cannot undo newer changes.
+- Short emails keep at least one letter hidden.
+- Checkout asks again, inside its transaction, whether the account is still active.
+- Order dates show Indian time wherever you open the site from.
+- If a move's answer is lost, the page reads the order and sees that it worked.
+- The confirm box stays open while saving, even if you press Escape twice.
+- Run: `cd backend && npm test`, then `npm run dev` in `backend` and `frontend`, and open /admin.
+
+### Interview questions
+
+1. **Why send only the changed fields in a PATCH?** Sending everything writes old values back over newer ones. Sending only changes leaves the other fields alone.
+2. **Why check the account again during checkout?** The login was checked when the request arrived, and an admin may suspend the account before the order is saved.

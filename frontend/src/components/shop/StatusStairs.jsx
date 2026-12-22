@@ -17,9 +17,9 @@ export const STEPS = [
   ['delivered', 'Delivered'],
 ];
 export const statusWord = (status) => STEPS.find(([id]) => id === status)?.[1] ?? 'Cancelled';
-export const placedDay = (at) => new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+export const placedDay = (at) => new Date(at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' });
 const MARK = 'M0 18V12H8V6H16V0H24V18Z'; // the logo's step, 24 x 18
-const day = (at) => new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+const day = (at) => new Date(at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
 
 export default function StatusStairs({ status, history = [], small = false, onMove, busy = false, label: name = 'Where your order is' }) {
   const root = useRef(null);

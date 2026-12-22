@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (108 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (111 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -96,6 +96,7 @@ Demo checkout: no payment of any kind, nothing is delivered.
 |---|---|---|
 | No price, total, shipping or user id accepted; every rupee is worked out on the server from the database | `schemas/order.js`, `services/checkout.js` | an order: money is worked out on the server |
 | Stock falls atomically inside one transaction (`$elemMatch` stock >= qty, then `$inc`): two buyers of the last pair cannot both succeed, stock never goes below zero, and a failure changes nothing | `services/checkout.js` | two buyers, one last pair |
+| An account suspended while its checkout is on the way places no order | `services/checkout.js` re-checks `status: 'active'` inside the order transaction and answers 401 | `test/orders.test.js`: an account suspended while its checkout is on the way places no order |
 | Idempotency-Key header + unique index (user, key): a double click or a retry makes one order, also when both requests arrive at the same moment | `models/Order.js`, `services/checkout.js` | a double click makes one order |
 | The cart is emptied only if it is still the version that was checked (another tab's change stops the checkout) | `services/checkout.js` | (by design) |
 | Orders keep a copy of names, prices and the address, so later edits rewrite no order | `models/Order.js` | an order (price change); addresses (edited after checkout) |
@@ -166,6 +167,7 @@ Run the tests: `cd backend && npm test`.
 | Protection | Attack it stops | Test |
 |---|---|---|
 | Admin lists show masked emails (`as***@example.com`); a user id appears only in the admin customer list, to name the account being suspended | A leaked admin screen or screenshot exposing customers' addresses | `test/adminStats.test.js` |
+| Admin screens always hide at least one letter of an email's name, however short (`lib/maskEmail.js` shows at most two letters and never the whole name) | A leaked admin screen showing a short email in full | `test/adminStats.test.js`: emails are masked |
 | Customers who open /admin see the same "Not found." as an unknown address, and the server answers 404 | Finding out that an admin area exists, then attacking it | attack 3, manual check |
 | Stats pipelines are fixed on the server; the route takes no input | Injecting operators into admin queries | `validate()` with no schema refuses any query |
 
@@ -221,5 +223,5 @@ Run the tests: `cd backend && npm test`.
 | Every admin change (shoe, picture, order status, account status) writes one row: who, what, before and after | An admin, or someone using a stolen admin login, changing things without a trace | a shoe edit logs only what changed; a picture added or removed; order moves; suspend and reactivate |
 | The change and its row are saved in one transaction: if the row cannot be written, nothing changes and the request fails | Changes slipping through while the log is broken | if the row cannot be written, the change is rolled back |
 | Append-only: no route changes or deletes a row, and the model refuses updates and deletes from our own code (not from someone holding the database password) | Covering one's tracks through the app | only admins read it, and nothing can change or delete a row |
-| Only the changed, allowed fields; accounts are named by masked email; never passwords, tokens, hashes or full emails | The log itself becoming a source of leaked data | each test above scans its row |
+| Only the changed, allowed fields; accounts are named by name and masked email; never passwords, tokens, hashes or full emails | The log itself becoming a source of leaked data | each test above scans its row |
 | Guests 401, logged-in non-admins 403; strict query (`action`, `page`); masked admin emails and no database ids in answers | A customer reading what admins did, or probing with ids and operators | the list; only admins read it; attack 3 |

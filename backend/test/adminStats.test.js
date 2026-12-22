@@ -13,6 +13,10 @@ const HOME = { name: 'Asha Rao', phone: '9876543210', line1: '12 Stepwell Lane',
 
 test('emails are masked', () => {
   assert.equal(maskEmail('asha.rao@example.com'), 'as***@example.com');
+  // Short names: at least one letter stays hidden.
+  assert.equal(maskEmail('a@example.com'), '***@example.com');
+  assert.equal(maskEmail('ab@example.com'), 'a***@example.com');
+  assert.equal(maskEmail('abc@example.com'), 'ab***@example.com');
   assert.equal(maskEmail(undefined), 'Deleted account');
 });
 

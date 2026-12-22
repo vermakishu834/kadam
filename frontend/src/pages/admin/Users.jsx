@@ -92,6 +92,8 @@ export default function Users() {
     wait.current = setTimeout(() => window.location.pathname === HERE && go({ q: draft }), 300);
     // A link to another page wins at once: the render that would drop the timer can come too late.
     const leave = (event) => {
+      // Opening in a new tab or window stays on this page: keep the pending search.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
       const link = event.target.closest?.('a[href]');
       if (link && link.pathname !== HERE) clearTimeout(wait.current);
     };
@@ -121,12 +123,20 @@ export default function Users() {
     if (list) ScrollTrigger.refresh(); // the page changed height
   }, [list]);
 
+  // The row with the note may have left the list: then the note stands above it.
+  const gone = Boolean(note) && list !== null && !list.users.some((u) => u.id === note.id);
+  const noteLine = note && (
+    <p ref={told} role={note.failed ? 'alert' : 'status'} tabIndex={-1} className={`relative mb-4 w-fit max-w-full text-caption font-bold break-words ${note.failed ? 'text-alert' : ''}`}>
+      {note.text}
+    </p>
+  );
+
   // The focus goes to what happened, once it is drawn (and after the dialog has closed).
   useEffect(() => {
     if (!note) return;
     told.current?.focus();
     ScrollTrigger.refresh();
-  }, [note]);
+  }, [note, gone]);
 
   const change = async (user, next) => {
     if (busy) return;
@@ -136,6 +146,7 @@ export default function Users() {
       const { user: now } = await api(`/admin/users/${user.id}/status`, { method: 'PATCH', body: { status: next } });
       setList((old) => ({ ...old, users: old.users.map((u) => (u.id === now.id ? now : u)) }));
       setNote({ id: user.id, text: next === 'suspended' ? `${now.name} is suspended and logged out.` : `${now.name} is active again and can log in.` });
+      if (status) setAgain((n) => n + 1); // the row no longer belongs in a filtered list
     } catch (err) {
       setNote({ id: user.id, text: err.message, failed: true });
       if (err.status === 404 || err.status === 409) setAgain((n) => n + 1); // the list is out of date
@@ -205,6 +216,8 @@ export default function Users() {
               {(status || q) && (list.total === 1 ? ' matches' : ' match')}
             </p>
 
+            {gone && <div className="mt-4">{noteLine}</div>}
+
             {list.users.length === 0 ? (
               <div className="mt-3 border-y-2 border-fg py-8">
                 <p className="text-lead">{list.total ? 'Nothing on this page.' : status === 'suspended' && !q ? 'Nobody is suspended.' : status || q ? 'No account matches this.' : 'No accounts yet.'}</p>
@@ -239,6 +252,7 @@ export default function Users() {
                             <Button
                               quiet
                               busy={saving}
+                              disabled={busy !== '' && !saving} // one change at a time
                               aria-label={`${off ? 'Reactivate' : 'Suspend'} ${user.name}`}
                               onClick={() => (off ? change(user, 'active') : (setNote(null), setAsking({ user, open: true })))}
                               className="relative text-caption!"
@@ -255,11 +269,7 @@ export default function Users() {
                           )}
                         </span>
                       </div>
-                      {note?.id === user.id && (
-                        <p ref={told} role={note.failed ? 'alert' : 'status'} tabIndex={-1} className={`relative mb-4 w-fit max-w-full text-caption font-bold break-words ${note.failed ? 'text-alert' : ''}`}>
-                          {note.text}
-                        </p>
-                      )}
+                      {note?.id === user.id && noteLine}
                     </li>
                   );
                 })}

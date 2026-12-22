@@ -9,7 +9,7 @@ const auditSchema = new mongoose.Schema(
     adminId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     action: { type: String, enum: ACTIONS, required: true },
     targetType: { type: String, enum: ['product', 'order', 'user'], required: true },
-    target: { type: String, required: true }, // slug, order number or masked email, never a full email
+    target: { type: String, required: true }, // slug, order number, or a user's name and masked email, never a full email
     targetId: { type: mongoose.Schema.Types.ObjectId, required: true }, // never sent to the browser
     // { before, after } of the changed fields only. Never passwords, tokens, hashes or full emails.
     changes: { type: mongoose.Schema.Types.Mixed, required: true },

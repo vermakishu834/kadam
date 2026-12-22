@@ -101,7 +101,7 @@ test('suspend and reactivate log the status with a masked email; repeats and ref
   const customer = await visitor();
   const { id } = await User.findOne({ email: customer.email });
   const set = (target, status) => me.patch(`/api/admin/users/${target}/status`, { status });
-  const masked = 'vi***@example.com';
+  const masked = 'Visitor (vi***@example.com)';
   await set(id, 'suspended').expect(200);
   await oneRow(me, 'user.status', 'user', masked, id, { before: { status: 'active' }, after: { status: 'suspended' } });
   await set(id, 'suspended').expect(200);

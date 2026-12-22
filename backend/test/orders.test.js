@@ -6,6 +6,9 @@ import { randomUUID } from 'node:crypto';
 import { visitor } from './helpers.js';
 import { Order } from '../src/models/Order.js';
 import { Product } from '../src/models/Product.js';
+import { User } from '../src/models/User.js';
+import { Cart } from '../src/models/Cart.js';
+import { placeOrder } from '../src/services/checkout.js';
 
 import { useDatabase } from './helpers.js';
 useDatabase();
@@ -122,4 +125,16 @@ test('addresses: add, change, remove, at most five, only your own', async () => 
   await me.del(`/api/me/addresses/${saved.id}`).expect(200);
   assert.equal((await me.get('/api/me/addresses')).body.addresses.length, 4);
   assert.equal((await me.get(`/api/orders/${order.orderNo}`)).body.order.address.city, 'Jodhpur');
+});
+
+test('an account suspended while its checkout is on the way places no order', async () => {
+  const me = await visitor();
+  await add(me, 'gehu', 8);
+  const user = await User.findOne({ email: me.email }); // as authenticate read it, still active
+  await User.updateOne({ _id: user._id }, { status: 'suspended' });
+  const before = await stockOf('gehu', 8);
+  await assert.rejects(placeOrder(user, HOME, randomUUID()), { status: 401, message: 'Log in to continue.' });
+  assert.equal(await stockOf('gehu', 8), before);
+  assert.equal(await Order.countDocuments({ userId: user._id }), 0);
+  assert.equal((await Cart.findOne({ userId: user._id })).items.length, 1);
 });

@@ -119,7 +119,7 @@ export function adminProductRoutes({ pictures }) {
         return updated;
       });
     } catch (err) {
-      await pictures.remove(url); // nothing was saved, so the file must not stay
+      await pictures.remove(url).catch(() => {}); // nothing was saved, so the file must not stay
       throw err;
     }
     res.status(201).json({ product: adminProduct(saved) });
@@ -136,7 +136,8 @@ export function adminProductRoutes({ pictures }) {
       await log(req, 'picture.remove', found, { picture: fileName(image) }, {}, session);
       return { product: found, url: image };
     });
-    await pictures.remove(url);
+    // shortcut: a file that cannot be removed stays in storage unnoticed, log it if storage fills up.
+    await pictures.remove(url).catch(() => {});
     res.json({ product: adminProduct(product) });
   });
 

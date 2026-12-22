@@ -17,7 +17,7 @@ import Amount from '../bag/Amount.jsx';
 import AdminFrame from './AdminFrame.jsx';
 import { useAdmin } from './useAdmin.js';
 
-const moment = (at) => new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const moment = (at) => new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const money = (value) => (
   <>
     {rupees(value)} <span className="font-sans text-caption font-normal text-soft">demo</span>
@@ -65,7 +65,12 @@ export default function OrderDetail() {
     setFailed('');
     setSaid('');
     try {
-      const { order: now } = await api(path, { method: 'PATCH', body: { status } });
+      const { order: now } = await api(path, { method: 'PATCH', body: { status } }).catch(async (err) => {
+        // A lost answer makes api() repeat the move, which gets 409: if the order is there, it worked.
+        const read = err.status === 409 ? await api(path).catch(() => null) : null;
+        if (read?.order.status === status) return read;
+        throw err;
+      });
       setOrder(now);
       setSaid(status === 'cancelled' ? 'Order cancelled. Its pairs are back in stock.' : `Order moved to ${statusWord(status).toLowerCase()}.`);
       setAsking(false);
@@ -157,7 +162,7 @@ export default function OrderDetail() {
                     {nextStep ? `Press the ${nextStep[1]} stair to move the order up. It goes one stair at a time and never back.` : order.status === 'cancelled' ? 'A cancelled order stays cancelled.' : 'Delivered: this order has reached the top.'}
                   </p>
                   {open && (
-                    <Button quiet onClick={() => (setFailed(''), setSaid(''), setAsking(true))} className="mt-2">
+                    <Button quiet disabled={busy !== '' && busy !== 'cancelled'} onClick={() => (setFailed(''), setSaid(''), setAsking(true))} className="mt-2">
                       Cancel order
                     </Button>
                   )}

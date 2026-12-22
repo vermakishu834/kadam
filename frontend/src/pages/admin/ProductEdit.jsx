@@ -65,6 +65,7 @@ export default function ProductEdit() {
   const [general, setGeneral] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(0); // counts saves, so the note climbs in again each time
+  const [same, setSame] = useState(false); // Save was pressed with nothing to send
   const [uploading, setUploading] = useState(false);
   const [pictureNote, setPictureNote] = useState('');
   const [fresh, setFresh] = useState(null); // the picture just added, for its entrance
@@ -105,6 +106,7 @@ export default function ProductEdit() {
   const dirty = product && form && JSON.stringify(formOf(product)) !== JSON.stringify(form);
   const change = (name, value) => {
     setForm((now) => ({ ...now, [name]: value }));
+    setSame(false);
     if (errors[name]) setErrors(({ [name]: _, ...rest }) => rest);
   };
 
@@ -115,23 +117,23 @@ export default function ProductEdit() {
     setErrors(found);
     setGeneral('');
     if (Object.keys(found).length) return root.current.querySelector('[aria-invalid="true"]')?.focus();
-    setSaving(true);
-    // Only the sizes changed here, each with the stock the form showed (`was`).
+    // Only what was changed here is sent, so an old tab cannot put back an older price or show a
+    // hidden shoe again. Each changed size carries the stock the form showed (`was`).
+    const typed = { price: Number(form.price), line: form.line.trim(), description: form.description.trim(), active: form.active };
+    const fields = Object.fromEntries(Object.entries(typed).filter(([key, value]) => value !== product[key]));
     const sizes = product.sizes.map(({ uk, stock }) => ({ uk, stock: Number(form.stock[uk]), was: stock })).filter((s) => s.stock !== s.was);
+    const body = { ...fields, ...(sizes.length && { sizes }) };
+    const nothing = !Object.keys(body).length;
+    setSame(nothing);
+    if (nothing) return (setSaved(0), setForm(formOf(product)));
+    setSaving(true);
     try {
-      const body = {
-        price: Number(form.price),
-        line: form.line.trim(),
-        description: form.description.trim(),
-        active: form.active,
-        ...(sizes.length && { sizes }),
-      };
       const patch = (body) => api(`/admin/products/${slug}`, { method: 'PATCH', body });
       const { product: p } = await patch(body).catch((err) => {
         // api() repeats a PATCH whose answer was lost, and the repeat gets 409. If the stock is already
-        // what was sent, send the rest again without it.
-        if (err.status === 409 && sizes.every((s) => err.details.some((d) => d.uk === s.uk && d.stock === s.stock))) return patch({ ...body, sizes: undefined });
-        throw err;
+        // what was sent, send the rest again without it, or just read the shoe if there is no rest.
+        if (err.status !== 409 || !sizes.every((s) => err.details.some((d) => d.uk === s.uk && d.stock === s.stock))) throw err;
+        return Object.keys(fields).length ? patch(fields) : api(`/admin/products/${slug}`);
       });
       setProduct(p);
       setForm(formOf(p));
@@ -288,6 +290,7 @@ export default function ProductEdit() {
                         Saved. The shop shows it now.
                       </span>
                     )}
+                    {same && !dirty && <span className="text-soft">Nothing changed, so nothing to save.</span>}
                     {dirty && !saving && <span className="text-soft">Changes not saved yet.</span>}
                   </p>
                 </div>

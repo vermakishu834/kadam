@@ -59,7 +59,7 @@ export function adminUserRoutes({ sessions }) {
       found.status = status;
       await found.save();
       const changes = { before: { status: was }, after: { status } };
-      await record({ admin: req.user, action: 'user.status', targetType: 'user', target: maskEmail(found.email), targetId: found._id, changes }, { session });
+      await record({ admin: req.user, action: 'user.status', targetType: 'user', target: `${found.name} (${maskEmail(found.email)})`, targetId: found._id, changes }, { session });
       return found;
     });
     // After the save, so no new login can start in between. Repeating it is harmless.

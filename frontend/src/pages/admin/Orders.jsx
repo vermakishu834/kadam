@@ -57,6 +57,8 @@ export default function Orders() {
     wait.current = setTimeout(() => window.location.pathname === HERE && go({ q: draft }), 300);
     // A link to another page wins at once: the render that would drop the timer can come too late.
     const leave = (event) => {
+      // Opening in a new tab or window stays on this page: keep the pending search.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
       const link = event.target.closest?.('a[href]');
       if (link && link.pathname !== HERE) clearTimeout(wait.current);
     };

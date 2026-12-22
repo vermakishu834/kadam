@@ -38,13 +38,14 @@ export default function ConfirmDialog({ open, title, confirm, keep, busy = false
         event.preventDefault(); // Escape: let React close it, and not while it is saving
         if (!busy) onClose();
       }}
-      // The browser closes a dialog by itself on a second Escape: keep our state in step.
-      onClose={() => open && onClose()}
+      // The browser closes a dialog by itself on a second Escape: open it again while it is saving,
+      // otherwise keep our state in step.
+      onClose={() => open && (busy ? dialog.current.showModal() : onClose())}
       onClick={(event) => event.target === event.currentTarget && !busy && onClose()}
       className="confirm on-rice w-[min(28rem,calc(100vw-2rem))] border-2 border-fg bg-surface p-0 text-fg"
     >
       <div className="p-6 sm:p-8">
-        <h2 id={`${id}t`} className="font-display text-title leading-tight font-bold">
+        <h2 id={`${id}t`} className="font-display text-title leading-tight font-bold break-words">
           {title}
         </h2>
         <p id={`${id}d`} className="mt-3 text-body text-soft">

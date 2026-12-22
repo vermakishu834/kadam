@@ -80,7 +80,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Agent:** ui-designer, then tester.
 
 ### [x] 6.4c Admin customers (API and page)
-- Done: 101 backend tests; page passed the tester at 1440 and 390. Minor, for the Phase 6 review (`Users.jsx`): after reactivating in the `?status=suspended` filter the row and count stay until reload; Ctrl/Cmd-click within 300 ms of typing drops the pending search; while one row saves, other rows' buttons ignore clicks silently.
+- Done: 101 backend tests; page passed the tester at 1440 and 390. Minor, for the Phase 6 review (`Users.jsx`): after reactivating in the `?status=suspended` filter the row and count stay until reload (fixed in 6.7); Ctrl/Cmd-click within 300 ms of typing drops the pending search (fixed in 6.7); while one row saves, other rows' buttons ignore clicks silently (fixed in 6.7).
 - **Goal:** a customer list, and suspending or reactivating an account.
 - **API:**
   - `GET /api/admin/users?q=&page=`: masked email, name, joined date, orders count, status, role. `q` searches name or email (escaped, max 40 characters).
@@ -96,11 +96,11 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Tests:** list with masked emails only; suspend ends the sessions (the next request gets 401) and login answers "suspended"; reactivate works; role change refused; self and admin suspension refused (409); customer gets 403, guest 401; CSRF needed; badly encoded ids and control characters in search answer 4xx, never 500. Browser check as in 6.4b.
 - **Agent:** coder (API), then ui-designer (page), then tester.
 - **For the Phase 6 review (found by the tester, minor):**
-  - A checkout already past the login check can still finish just after the user is suspended (`placeOrder` does not re-check `status`). The window is tiny.
-  - Emails with a one- or two-letter name show in full in `maskEmail`.
+  - A checkout already past the login check can still finish just after the user is suspended (`placeOrder` does not re-check `status`). The window is tiny. (fixed in 6.7)
+  - Emails with a one- or two-letter name show in full in `maskEmail`. (fixed in 6.7)
 
 ### [x] 6.5 Audit log
-- Done: 108 backend tests; parallel probes (10 price edits, 6 stale stock edits, 10 uploads, 5 deletes, 8 suspends) gave no 500 and one audit row per real change. Minor, for the Phase 6 review: at 320 px the admin header wraps to about 190 px tall and `/admin` overflows by 1 px; a 140-character unbroken word leaves the arrow alone on its line; the upload `catch` could delete a file if a commit result is unknown (very unlikely); no test for parallel product edits.
+- Done: 108 backend tests; parallel probes (10 price edits, 6 stale stock edits, 10 uploads, 5 deletes, 8 suspends) gave no 500 and one audit row per real change. Minor, for the Phase 6 review: at 320 px the admin header wraps to about 190 px tall and `/admin` overflows by 1 px; a 140-character unbroken word leaves the arrow alone on its line; the upload `catch` could delete a file if a commit result is unknown (very unlikely) (6.7: a failing delete no longer hides the real error; the unknown-commit case stays); no test for parallel product edits (fixed in 6.7).
 - **Goal:** every admin change leaves a record that the app only ever adds to, and admins can read it.
 - **Model:** `AuditLog` with adminId, action (`product.update`, `picture.add`, `picture.remove`, `order.status`, `user.status`), targetType, targetId (slug, order number or user), `changes` (before and after of the allowed fields only, never secrets or passwords), and `createdAt`. No update or delete route.
 - **Writing:** the 6.3 product routes and the 6.4 order and user routes write their log row. Where a transaction exists, the row goes inside it.
@@ -119,6 +119,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
   - A heart button on the product page.
 - **Files (if yes):** `pages/customize/` (dock only), `pages/account/AuthPage.jsx`, a new `pages/share/Share.jsx`, `router.jsx`, `stores/` (a small designs store). No backend change is expected.
 - **Agent:** ui-designer, then tester. Phase 6 ends with the reviewer over all Phase 6 changes.
+
+- [x] 6.7 Phase 6 review fixes (reviewer found no MUST FIX; 3 SHOULD FIX and small items fixed)
 
 ---
 
@@ -155,6 +157,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Zero cost:** `@axe-core/playwright` / `axe-core` only after the cost check (MPL-2.0, free, no account, runs locally). Never an online or paid scanner.
 - **Look into (found by the 7.2 tester):** on `/brand` with full motion, some upper headings ("The brand", "Three equal steps", "Two angles") read as hidden (opacity or visibility) once you are at the bottom. Check that this is a deliberate scrubbed exit and that screen readers still get them (CLAUDE.md says to hide with opacity or masks, never `visibility`). After switching to reduced motion mid-page, headings further down stay hidden until scrolled to. Reduced motion should show them at once.
 - `once: true` is still used on plain tweens in `CountUp`, `RevealText`, `RollingNumber`, `brand/Type.jsx` and `home/StoryStills.jsx`. Run the same reduced-motion toggle test on `/` (home) as well.
+- Order page: a cancelled order opened from its confirmation still shows the heading 'Order placed.' (pages/orders/Order.jsx, state.placed)
+- checkout.js reads the user inside the transaction; a suspension committed after the snapshot could still let one order through (narrow race, accepted for the demo)
 - **Goal:** every page passes WCAG 2.2 AA. The pass covers:
   - Contrast on every surface.
   - Full keyboard use and visible focus.

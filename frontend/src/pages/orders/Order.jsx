@@ -152,7 +152,7 @@ export default function Order() {
                     </span>
                   ))}
                 </p>
-                <p className="od-placed-line mt-5 max-w-lg text-body">This is a demo: nothing was charged and nothing will arrive. {order.status === 'cancelled' ? 'You cancelled it, and the pairs are back in stock.' : 'The pairs below were taken off the stock all the same.'}</p>
+                <p className="od-placed-line mt-5 max-w-lg text-body">This is a demo: nothing was charged and nothing will arrive. {order.status === 'cancelled' ? 'It was cancelled, and the pairs are back in stock.' : 'The pairs below were taken off the stock all the same.'}</p>
               </section>
             )}
 

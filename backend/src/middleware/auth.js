@@ -6,7 +6,7 @@ import { HttpError } from '../lib/errors.js';
 import { nothingHere } from './errors.js';
 import { User } from '../models/User.js';
 
-const LOG_IN = () => new HttpError(401, 'Log in to continue.');
+export const LOG_IN = () => new HttpError(401, 'Log in to continue.');
 
 // { user, family } for a valid, live login of an active account, otherwise null.
 export async function currentLogin(req, { sessions, cookies }) {

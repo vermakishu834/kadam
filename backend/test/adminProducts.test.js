@@ -91,6 +91,16 @@ test('stock that moved since the form opened is never overwritten: 409 and nothi
   assert.equal((await Product.findOne({ slug: 'geru' })).price, price);
 });
 
+test('two admins change one size at once: one saves, the other gets 409', async () => {
+  const [asha, ravi] = [await admin(), await admin()];
+  const was = (await stockOf('geru'))[9];
+  const set = (me, stock) => me.patch('/api/admin/products/geru', { sizes: [{ uk: 9, stock, was }] });
+  const results = await Promise.all([set(asha, 51), set(ravi, 62)]);
+  assert.deepEqual(results.map(({ status }) => status).sort(), [200, 409]);
+  const winner = results.find(({ status }) => status === 200).body.product.sizes.find((s) => s.uk === 9).stock;
+  assert.equal((await stockOf('geru'))[9], winner);
+});
+
 test('unknown or repeated sizes, and stock without "was", are refused', async () => {
   const me = await admin();
   const before = await stockOf('geru');
