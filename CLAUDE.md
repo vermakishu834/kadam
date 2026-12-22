@@ -374,4 +374,5 @@ Data and server
 - [x] 7.5 Security run: npm audit clean in all three folders, production headers and cookies checked, secret scan of the full history clean, admin attack tests extended, 119 tests
 - [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
 - [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
-- [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address
+- [ ] PAUSED 22 December 2026 (owner out of tokens). Resume point and details: the "Paused" block at the top of `PLAN.md`. Waiting: 6.8 (built on `wip/6.8`, test not finished), the owner's choice of 7.6 OWASP fixes, then 7.3, 7.4, 7.7, 8.1, 8.3 to 8.7
+- [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

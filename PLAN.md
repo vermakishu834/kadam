@@ -2,6 +2,15 @@
 
 Status: **approved by the owner (December 2026). Phase 6 closing (6.8 in test); Phase 7 under way.**
 
+**Paused 22 December 2026 (owner out of tokens). Resume here:**
+- **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415.
+- **`wip/6.8`** (3be7756, on top of 33b3717): the 12 fixes from the 6.6 review (saved card position, Copy link names, heart without aria-pressed, wishlist privacy and CSRF tests, share page and Saved.jsx fixes; 113 tests in its branch). Built and self-checked, but the tester was stopped before it finished. Resume: test it again, then cherry-pick onto main with its docs (the builder's doc texts: Progress line, 6.6 section changes, LEARNING "6.8 Review fixes for designs and wishlist", SECURITY row "Wishlist is private and CSRF-protected").
+- **`wip/8.1-8.6-drafts`** (75c75b6): first drafts of README.md and docs/DEPLOY.md. 8.1 (README) had started from it and was stopped; nothing of that run was saved. Resume 8.1 and 8.6 from this draft plus the 8.2 notes under 8.6.
+- **7.6 waits for the owner:** which OWASP fixes to make. Recommended: K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header (list under 7.6 below). No fix has started.
+- **7.4** accessibility audit was stopped before it reported; start it again (axe from a scratch folder, nothing added to the project). **7.3** Lighthouse not started.
+- **Resume order:** 6.8 test and merge, then the Phase 6 summary to the owner, then 7.3 and 7.4 (and 7.7 once the owner answers), 8.1, 8.3, 8.4, 8.6; stop at 8.5 (push) for the owner.
+- No servers are running; no worktrees are left.
+
 **Where we are:** Phase 6 is built and reviewed (6.4a to 6.7 on main; 6.8, the 6.6 review fixes, in test). Phase 7: 7.1, 7.2 and 7.5 done, the 7.6 OWASP report waits for the owner. 8.2 and 8.2b (deployment files) are done. Next: 7.3, 7.4, 8.1.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
