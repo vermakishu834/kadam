@@ -14,7 +14,7 @@ import { wishlistRoutes } from './routes/wishlist.js';
 import { orderRoutes } from './routes/orders.js';
 import { designRoutes, shareRoutes } from './routes/designs.js';
 import { adminRoutes } from './routes/admin.js';
-import { crossOrigin, headers, noStore, onlyThroughVercel, rejectOperators, requestId } from './middleware/security.js';
+import { crossOrigin, headers, noStore, onlyThroughVercel, rejectOperators, requestId, dropOddCookies } from './middleware/security.js';
 import { everyRequest } from './middleware/rateLimits.js';
 import { handleErrors, unknownRoute } from './middleware/errors.js';
 import { healthRoutes } from './routes/health.js';
@@ -34,7 +34,7 @@ export function createApp({ env, dbReady, log = console, routes = [] }) {
   app.use(rejectOperators);
   const cookies = cookieSettings(env.NODE_ENV === 'production');
   const sessions = createSessions({ secret: env.JWT_SECRET });
-  app.use(cookieParser(), checkCsrf(cookies));
+  app.use(cookieParser(), dropOddCookies, checkCsrf(cookies));
 
   app.use(healthRoutes({ dbReady }));
   app.use('/api/auth', authRoutes({ sessions, cookies }));

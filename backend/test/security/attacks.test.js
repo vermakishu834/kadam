@@ -239,3 +239,18 @@ test('10. A role, user id, price, total or stock smuggled into any body is refus
   assert.equal(shoe.price, price);
   assert.notEqual(shoe.line, 'Changed.');
 });
+
+test('11. A crafted "j:" cookie, which the cookie reader turns into an object, counts as missing', async () => {
+  const app = makeApp();
+  const token = (await request(app).get('/api/auth/csrf')).body.csrfToken;
+  const post = (path, extra) => request(app).post(path).set('Cookie', `kadam_csrf=${token}; ${extra}`).set('X-CSRF-Token', token);
+  for (const odd of ['j:{}', 'j:[]', 'j:{"a":1}', 'j:5']) {
+    await post('/api/auth/refresh', `kadam_rt=${odd}`).expect(401);
+    await post('/api/auth/logout', `kadam_rt=${odd}; kadam_at=${odd}`).expect(204);
+    await request(app).get('/api/me').set('Cookie', `kadam_at=${odd}`).expect(401);
+    const session = await request(app).get('/api/auth/session').set('Cookie', `kadam_at=${odd}; kadam_rt=${odd}`).expect(200);
+    assert.deepEqual(session.body, { user: null, renew: false });
+    await request(app).post('/api/auth/logout').set('Cookie', `kadam_csrf=${odd}`).set('X-CSRF-Token', odd).expect(403);
+    await request(app).get('/api/auth/csrf').set('Cookie', `kadam_csrf=${odd}`).expect(200);
+  }
+});

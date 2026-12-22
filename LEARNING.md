@@ -250,3 +250,13 @@ A: Two actions overlap and the result depends on their order. A token refresh co
 
 **Q: Why should a security log not contain request bodies?**
 A: They hold passwords and personal data, so the log itself would become a leak. We log the event, time, route, address and a masked email.
+
+## 7.7b Crafted cookies
+A tester found that a cookie written like `j:{}` made the server answer 500.
+The cookie reader turns such values into objects, and our token code expected text.
+Now the server only accepts auth cookies that are plain text; anything else counts as no cookie.
+Run it: `cd backend && npm test`.
+
+### Interview questions
+1. Why is a 500 on bad input a security issue? It shows the attacker found an unhandled path, fills the logs, and can hide real errors; bad input should get a 4xx.
+2. Why validate cookies if the browser sets them? Anyone can send any cookie with a script or curl; cookies are user input like a form field.

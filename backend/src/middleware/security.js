@@ -85,3 +85,12 @@ export function rejectOperators(req, _res, next) {
   }
   next();
 }
+
+// After cookie-parser, which turns a "j:..." value into an object: only text cookies are kept, so
+// any other counts as missing everywhere (no login, failed CSRF check) instead of crashing.
+export function dropOddCookies(req, _res, next) {
+  for (const [name, value] of Object.entries(req.cookies)) {
+    if (typeof value !== 'string') delete req.cookies[name];
+  }
+  next();
+}

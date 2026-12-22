@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (129 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (130 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -278,6 +278,7 @@ Known limits:
 | K-09: passwords of one repeated character, straight runs (digits, alphabet, keyboard rows) and about 500 common ones are refused (`schemas/auth.js`, `data/common-passwords.txt`); the admin script uses the same rule | The first guesses of any tool | repeated characters, straight runs |
 | K-11: a login ends 30 days after it began, however often it is refreshed (`services/sessions.js`) | A copied cookie renewed for ever | ends 30 days after it began |
 | K-12: the site sends `Cross-Origin-Opener-Policy: same-origin` (`frontend/vercel.json`) | Another window keeping a handle on the site | `vercelConfig.test.js` |
+| Crafted JSON-style cookies (`j:` values) are treated as missing: auth cookies must be plain strings (`middleware/security.js`) | A 500 from an object where the token code expects text | `security/attacks.test.js`: 11. a crafted "j:" cookie |
 
 Accepted risks, no code change:
 - **K-08, scripted signups.** A script can make accounts up to the per-address limit (10 per hour).

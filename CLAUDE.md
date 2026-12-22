@@ -293,6 +293,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Security events go through `securityEvent(req, event, more)` (`lib/securityLog.js`): never a password, token, cookie, body or whole email. It writes with `log.info`; tests pass a log without it.
 - A login ends 30 days after it began (`FAMILY_DAYS`). End logins only with `endFamily`/`endAllFor`: they mark used-up rows too, which a refresh under way checks.
 - New passwords are refused if one repeated character, a straight run or in `backend/src/data/common-passwords.txt` (signup, change, create-admin).
+- cookie-parser turns `j:` cookie values into objects: auth code reads only string cookies (others count as missing).
 
 ## Security rules
 Auth
@@ -379,6 +380,7 @@ Data and server
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
 - [x] 7.5 Security run: npm audit clean in all three folders, production headers and cookies checked, secret scan of the full history clean, admin attack tests extended, 119 tests
 - [x] 7.7 OWASP fixes (owner approved K-01 to K-07, K-09, K-11, K-12): order caps (3 open orders, 10 pairs), deep-JSON refusal, refresh cannot outlive a logout, 30-day login, security log lines, stronger password rules, COOP header, demo-data notes, 129 tests
+- [x] 7.7b Crafted cookies can no longer cause a 500 (treated as missing), 130 tests
 - [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
 - [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
 - [x] 8.1 README: pitch, demo notice, 8 screenshots in docs/screenshots, features, stack, security summary, ₹0 checklist, how to run, credits, status. Live address and licence still to fill
