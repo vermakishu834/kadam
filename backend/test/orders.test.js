@@ -138,3 +138,13 @@ test('an account suspended while its checkout is on the way places no order', as
   assert.equal(await Order.countDocuments({ userId: user._id }), 0);
   assert.equal((await Cart.findOne({ userId: user._id })).items.length, 1);
 });
+
+test('checkout and cancel stop at 10 tries per 15 minutes per account', async () => {
+  const me = await visitor();
+  for (let i = 0; i < 10; i++) {
+    await me.post('/api/orders', {}).expect(400);
+    await me.post('/api/orders/KD2222222222/cancel').expect(404);
+  }
+  await me.post('/api/orders', {}).expect(429);
+  await me.post('/api/orders/KD2222222222/cancel').expect(429);
+});

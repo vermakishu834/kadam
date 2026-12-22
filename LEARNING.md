@@ -169,3 +169,16 @@ Run it: `cd backend && npm test`.
 ### Interview questions
 1. Why test a config file? A typo there breaks the live site, and no other test would notice. A test makes the mistake fail on your computer first.
 2. Why keep secrets as `$ORIGIN_SECRET` in vercel.json? The file is public in the repo; the host fills in the value from its private settings at request time.
+
+## 7.5 Security run
+We ran every security check we have, without changing how the app works.
+`npm audit` compares our packages with a public list of known holes: 0 found in all three folders.
+The server was started in production mode inside a test to read its real headers and cookies.
+Every git commit ever made was searched for passwords and keys: none were found.
+New attack tests prove customers and guests cannot use the admin routes, and that a role sent in a request is ignored.
+SECURITY.md now says honestly which protections are still checked by hand.
+Run it: `cd backend && npm test`, and `npm audit` in backend, frontend and scripts.
+
+### Interview questions
+1. What does `npm audit` check, and what does it miss? It checks installed package versions against known advisories. It cannot find bugs in our own code or holes nobody has reported yet.
+2. Why search the whole git history for secrets, not just the current files? A secret deleted later is still in old commits, and anyone who clones the repo can read it.

@@ -371,6 +371,7 @@ Data and server
 - [x] 6.7 Phase 6 review fixes: shoe edits send only changed fields, short emails stay masked, suspended checkout refused, Indian time on orders, admin page fixes, 111 tests
 - [x] 7.1 Designed 404 page: "Wrong step." with a missing stair you can put back, the step mark falls and climbs again; a calm reload page if a page crashes
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
+- [x] 7.5 Security run: npm audit clean in all three folders, production headers and cookies checked, secret scan of the full history clean, admin attack tests extended, 119 tests
 - [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
 - [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
 - [ ] Phases 1–8: see docs/PLAN.md section 10. Phase 8: og:image needs the full site address

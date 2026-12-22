@@ -105,6 +105,7 @@ test('wrong settings stop the server and name only the setting', () => {
   assert.throws(() => readEnv({ NODE_ENV: 'production', FRONTEND_ORIGIN: 'http://kadam.example' }), (err) => /MONGODB_URI/.test(err.message) && /https/.test(err.message));
   assert.throws(() => readEnv({ MONGODB_URI: 'postgres://user:hunter2@x' }), (err) => !err.message.includes('hunter2'));
   assert.equal(readEnv({ MONGODB_URI: '' }).MONGODB_URI, undefined);
+  assert.throws(() => readEnv({ CLOUDINARY_CLOUD_NAME: 'demo' }), /all three CLOUDINARY_/);
 });
 
 test('bad input in the address or a search is the visitor\'s mistake, never a 500', async () => {

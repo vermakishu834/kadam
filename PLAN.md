@@ -176,7 +176,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Rule:** fix accessibility bugs only. No redesign of built sections.
 - **Agent:** tester (audit), ui-designer (fixes), tester again.
 
-### [ ] 7.5 Full security run
+### [x] 7.5 Full security run
+- **Result (22 Dec):** npm audit 0/0/0; production headers, cookies and errors correct; history secret scan clean; low findings (per-email login lockout, demo stock can be emptied by scripted orders, product answers include a database `id`) and info items go to the 7.6 report for the owner.
 - **Goal:** every backend test passes. `npm audit` runs in `frontend/`, `backend/` and `scripts/`. High and critical problems are fixed without bumping the pinned `three` or React; anything that cannot be fixed is explained.
 - **More checks:**
   - `attacks.test.js` covers the new admin routes (orders, users, audit) and a role sent in any body.

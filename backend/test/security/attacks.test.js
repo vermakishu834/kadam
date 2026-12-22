@@ -23,7 +23,8 @@ const newEmail = () => `attacker${++n}-${Date.now()}@example.com`;
 async function browser(app = makeApp()) {
   const agent = request.agent(app);
   const { csrfToken } = (await agent.get('/api/auth/csrf')).body;
-  return { agent, post: (path, body) => agent.post(path).set('X-CSRF-Token', csrfToken).send(body) };
+  const send = (method) => (path, body) => agent[method](path).set('X-CSRF-Token', csrfToken).send(body);
+  return { agent, post: send('post'), patch: send('patch') };
 }
 // The answer without its request id, to compare two answers.
 const bodyOf = (res) => ({ status: res.status, error: res.body.error });
@@ -75,6 +76,14 @@ test('3. Admin routes as a normal user: 404 (orders, users and the audit log: 40
   await me.patch(`/api/admin/users/${target.id}/status`, { status: 'suspended' }).expect(403);
   assert.equal((await User.findById(target.id)).status, 'active');
   await me.get('/api/admin/audit').expect(403); // nor read what admins did
+  // A guest, even with a CSRF token, is asked to log in and changes nothing.
+  const guest = await browser();
+  for (const path of ['orders', 'users', 'audit']) await guest.agent.get(`/api/admin/${path}`).expect(401);
+  await guest.patch(`/api/admin/orders/${order.orderNo}`, { status: 'cancelled' }).expect(401);
+  await guest.patch(`/api/admin/users/${target.id}/status`, { status: 'suspended' }).expect(401);
+  assert.equal((await Order.findOne({ orderNo: order.orderNo })).status, 'placed');
+  assert.equal(await stockOf('aero', 8), stock);
+  assert.equal((await User.findById(target.id)).status, 'active');
   const asCustomer = await me.get('/api/admin/stats');
   assert.deepEqual(bodyOf(asCustomer), bodyOf(await me.get('/api/no-such-thing')), 'looks like an address that does not exist');
   // A token that claims to be an admin, signed with a guessed secret, is not a login at all.
@@ -84,6 +93,7 @@ test('3. Admin routes as a normal user: 404 (orders, users and the audit log: 40
   await User.updateOne({ email: me.email }, { role: 'admin' });
   const stats = (await me.get('/api/admin/stats').expect(200)).body;
   assert.equal(stats.products, 16);
+  await me.get('/api/admin/stats?days=1').expect(400); // the route takes no input
   await User.updateOne({ email: me.email }, { role: 'customer' });
   await me.get('/api/admin/stats').expect(404);
 });
@@ -190,4 +200,42 @@ test('9. A search with a very long string is refused', async () => {
   // A huge body is refused before it is read into memory.
   const b = await browser(app);
   await b.post('/api/auth/login', { email: 'a@example.com', password: 'x'.repeat(30_000) }).expect(413);
+});
+
+test('10. A role, user id, price, total or stock smuggled into any body is refused, with no effect', async () => {
+  const me = await visitor();
+  await me.put('/api/cart/items', { slug: 'raat', uk: 9, qty: 1, design: null }).expect(200);
+  const before = { stock: await stockOf('raat', 9), orders: await Order.countDocuments() };
+  const price = (await Product.findOne({ slug: 'raat' })).price;
+  const extras = [{ role: 'admin' }, { isAdmin: true }, { userId: '64b000000000000000000000' }, { price: 1 }, { total: 1 }, { stock: 999 }];
+  const b = await browser();
+  const email = newEmail();
+  for (const extra of extras) {
+    await b.post('/api/auth/signup', { name: 'Mallory', email, password: PASSWORD, ...extra }).expect(400);
+    await me.patch('/api/me', { name: 'Smuggler', ...extra }).expect(400);
+    await me.put('/api/cart/items', { slug: 'raat', uk: 9, qty: 2, design: null, ...extra }).expect(400);
+    await checkout(me, { address: HOME, ...extra }).expect(400);
+    await me.post('/api/designs', { slug: 'aero', code: 'b........', ...extra }).expect(400);
+  }
+  assert.equal(await User.countDocuments({ email }), 0);
+  const user = await User.findOne({ email: me.email });
+  assert.deepEqual([user.role, user.name], ['customer', 'Visitor']);
+  assert.equal((await me.get('/api/cart')).body.pairs, 1);
+  assert.deepEqual((await me.get('/api/designs')).body.designs, []);
+  assert.deepEqual({ stock: await stockOf('raat', 9), orders: await Order.countDocuments() }, before);
+  // The admin PATCH routes are as strict (a shoe's price is the one field here an admin may set).
+  const { order } = (await checkout(me, { address: HOME }).expect(201)).body;
+  const boss = await visitor();
+  await User.updateOne({ email: boss.email }, { role: 'admin' });
+  for (const extra of extras) {
+    await boss.patch(`/api/admin/orders/${order.orderNo}`, { status: 'packed', ...extra }).expect(400);
+    await boss.patch(`/api/admin/users/${user.id}/status`, { status: 'suspended', ...extra }).expect(400);
+    if (!('price' in extra)) await boss.patch('/api/admin/products/raat', { line: 'Changed.', ...extra }).expect(400);
+  }
+  assert.equal((await Order.findOne({ orderNo: order.orderNo })).status, 'placed');
+  const after = await User.findById(user.id);
+  assert.deepEqual([after.role, after.status], ['customer', 'active']);
+  const shoe = await Product.findOne({ slug: 'raat' });
+  assert.equal(shoe.price, price);
+  assert.notEqual(shoe.line, 'Changed.');
 });

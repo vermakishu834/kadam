@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (112 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (119 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -27,7 +27,23 @@ account, no order, no stock).
 different 404 message than an address that does not exist, which showed that the admin area exists;
 `/api/me` returned the database user id, which the browser never needs.
 
-Not covered yet: the rest of the admin back office (Phase 6) and the full OWASP Top 10 audit (Phase 7).
+A tenth test in the same file sends `role`, `isAdmin`, `userId`, `price`, `total` and `stock` in the
+bodies of signup, `/api/me`, the cart, checkout, designs and the admin PATCH routes: each is refused
+with 400 and nothing changes.
+
+Not covered yet (no automated test):
+- Timeouts for slow clients and the clean stop on SIGTERM (checked by hand).
+- The 409 when two tabs save the cart at once.
+- The write limits of the cart and wishlist.
+- The shared design page, and the browser-only checks of steps 5.1 to 5.3: fetching a stale CSRF token
+  again, the `?next=` open-redirect guard, no price in the guest bag, lines cleared at logout.
+- The limits on signup, refresh, password change, picture uploads and admin changes.
+
+The full OWASP Top 10 audit is step 7.6.
+
+**Security run, 22 December 2026 (step 7.5).** `npm audit`: 0 vulnerabilities in `backend/`,
+`frontend/` and `scripts/`. Headers, cookies and error answers checked in production mode. A secret
+scan of the full git history was clean.
 
 ## Step 4.1: server hardening (`backend/src/app.js`)
 
@@ -102,7 +118,7 @@ Demo checkout: no payment of any kind, nothing is delivered.
 | Another user's order or address answers 404, the same as one that does not exist; order numbers grant nothing | `routes/orders.js`, `routes/me.js` | orders are private; addresses |
 | Order numbers: 10 random characters from `crypto.randomInt` (31^10), no confusable letters | `services/checkout.js` | an order |
 | Public fields only: no database ids, user id or idempotency key in answers | `models/Order.js` (`publicOrder`) | an order |
-| Checkout limited to 10 per 15 minutes per account; at most 5 saved addresses (atomic check); Indian phone and PIN formats | `routes/orders.js`, `routes/me.js`, `schemas/order.js` | addresses |
+| Checkout limited to 10 per 15 minutes per account; at most 5 saved addresses (atomic check); Indian phone and PIN formats | `routes/orders.js`, `routes/me.js`, `schemas/order.js` | addresses; checkout and cancel stop at 10 tries |
 
 ## Step 4.6: saved designs and share links (`routes/designs.js`)
 
@@ -169,7 +185,7 @@ Run the tests: `cd backend && npm test`.
 | Admin lists show masked emails (`as***@example.com`); a user id appears only in the admin customer list, to name the account being suspended | A leaked admin screen or screenshot exposing customers' addresses | `test/adminStats.test.js` |
 | Admin screens always hide at least one letter of an email's name, however short (`lib/maskEmail.js` shows at most two letters and never the whole name) | A leaked admin screen showing a short email in full | `test/adminStats.test.js`: emails are masked |
 | Customers who open /admin see the same "Not found." as an unknown address, and the server answers 404 | Finding out that an admin area exists, then attacking it | attack 3, manual check |
-| Stats pipelines are fixed on the server; the route takes no input | Injecting operators into admin queries | `validate()` with no schema refuses any query |
+| Stats pipelines are fixed on the server; the route takes no input | Injecting operators into admin queries | `validate()` with no schema refuses any query; attack 3 (`?days=1` answers 400) |
 
 ## Admin shoes and uploads (step 6.3)
 
@@ -179,7 +195,7 @@ Run the tests: `cd backend && npm test`.
 | The file's first bytes must be JPEG, PNG or WebP; SVG is refused | A script or HTML page renamed to photo.png, an SVG with `onload` | same file |
 | At most 2 MB, read in memory (multer stops beyond it) | Filling memory or disk with one huge upload | same file (413) |
 | Renamed to `kd-` + 21 random characters; served only for names of that shape, from one folder | Overwriting files, path traversal (`../package.json`), guessing other uploads | same file |
-| Cloudinary uploads are signed on the server; the secret never reaches the browser | Anyone uploading to our Cloudinary account | env check: all three settings or none |
+| Cloudinary uploads are signed on the server; the secret never reaches the browser | Anyone uploading to our Cloudinary account | `app.test.js`: all three settings or none |
 | PATCH accepts only line, description, price, active and the stock of the shoe's own sizes | An admin form changing slugs, colours, pictures or order through extra fields | same file (400) |
 
 ## Stock edits (step 6.3b)
@@ -198,7 +214,7 @@ Run the tests: `cd backend && npm test`.
 | PATCH accepts `status` and nothing else; CSRF token; 120 per 15 minutes | Changing totals, items or the owner of an order through extra fields | only admins, only the status |
 | One stair forward only; cancel only from placed or packed; the change is conditional on the current status | Skipping or undoing a step, cancelling a parcel already sent, two admins clicking at once | one stair forward only; two admins press "packed" at once |
 | Status change and restock happen in one transaction; cancelling a cancelled order changes nothing | Cancelling twice (or twice at once) to invent stock | admin cancel puts the pairs back once; two cancels at the same moment |
-| A customer's cancel looks the order up by number AND owner (404 otherwise); 10 per 15 minutes | Cancelling someone else's order | a customer cancels only their own order |
+| A customer's cancel looks the order up by number AND owner (404 otherwise); 10 per 15 minutes | Cancelling someone else's order | a customer cancels only their own order; `orders.test.js`: checkout and cancel stop at 10 tries |
 | Admin answers show a masked email, no database ids or idempotency key | A leaked admin screen exposing customers | list, filter, search, pages |
 | Search accepts only capital letters and digits (12 at most), matched as plain text | Regex injection, slow patterns | list, filter, search, pages |
 
