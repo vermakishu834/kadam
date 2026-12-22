@@ -260,3 +260,18 @@ Run it: `cd backend && npm test`.
 ### Interview questions
 1. Why is a 500 on bad input a security issue? It shows the attacker found an unhandled path, fills the logs, and can hide real errors; bad input should get a 4xx.
 2. Why validate cookies if the browser sets them? Anyone can send any cookie with a script or curl; cookies are user input like a form field.
+
+## 8.3 Cost checklist
+We listed every online service the site uses and its free limits.
+For each one we wrote what happens at the limit: paused, slowed, disabled or billed.
+The numbers come from the providers' own pages, checked on 23 December 2026.
+The main rule is to never add a card: Render bills extra data and build minutes only when it has one.
+Vercel Hobby is only for non-commercial projects.
+To read it: open docs/DEPLOY.md and go to "Cost checklist".
+
+### Interview questions
+**Q. How do you make sure a hosted project cannot send you a bill?**
+A. Use free plans, give no card, and check what each provider does at its limit, so the worst case is a pause, not a charge.
+
+**Q. What is a cold start on a free server, and how did you handle it?**
+A. The idle server sleeps, so the next request is slow. The site wakes it when a visitor arrives and shows a small notice while a call waits.

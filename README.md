@@ -90,7 +90,9 @@ Tick each one at signup.
 - [x] No paid, AI or LLM APIs.
 - [x] Fonts, models and decoders are self-hosted.
 
-Providers can change their plans. Check each one at signup.
+GitHub is free too: a public repository on GitHub Free.
+
+Providers can change their plans. Check each one at signup. The limits of each free plan, and what happens when you reach one, are in [the cost checklist](docs/DEPLOY.md#cost-checklist).
 
 ## Run locally
 

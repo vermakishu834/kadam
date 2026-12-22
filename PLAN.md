@@ -2,9 +2,9 @@
 
 Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 under way.**
 
-**Resumed 22 December 2026.** On main (all tested, not pushed): 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7. The owner approved the recommended 7.6 set (K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header; K-08 and K-10 accepted; K-17 at 8.5). Running: 7.4 audit.
+**Resumed 22 December 2026.** On main (all tested, not pushed): 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7, 8.3. The owner approved the recommended 7.6 set (K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header; K-08 and K-10 accepted; K-17 at 8.5). Running: 7.4 audit.
 
-**Where we are:** Phase 6 is done (6.4a to 6.8 on main). Phase 7: 7.1, 7.2, 7.5, 7.6 and 7.7 done; 7.4 running; 7.3 after it. Phase 8: 8.1, 8.2, 8.2b, 8.6 done; then 8.3, 8.4, and 8.5 waits for the owner.
+**Where we are:** Phase 6 is done (6.4a to 6.8 on main). Phase 7: 7.1, 7.2, 7.5, 7.6 and 7.7 done; 7.4 running; 7.3 after it. Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.6 done; then 8.4, and 8.5 waits for the owner.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -211,7 +211,7 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 ## Phase 8: ship
 
 ### [x] 8.1 README and SECURITY.md
-- Final pass in 8.7: remove 'Review fixes for designs and the wishlist' and the OWASP fixes from the README status once merged; fix the docs/DEPLOY.md link when 8.6 lands; retake `phones.webp` (third phone caught mid-transition) and `admin-dashboard.webp` (tidier demo data over several days); SECURITY.md still says 'The full OWASP Top 10 audit is step 7.6'.
+- Final pass in 8.7: remove 'Review fixes for designs and the wishlist' and the OWASP fixes from the README status once merged; retake `phones.webp` (third phone caught mid-transition) and `admin-dashboard.webp` (tidier demo data over several days); SECURITY.md still says 'The full OWASP Top 10 audit is step 7.6'.
 - **Owner's reminder (zero cost is the main goal):** the README gets a clear "₹0 cost checklist" section: only free tiers that need no card, never add a card anywhere, what each service's free plan is.
 - **Goal:** a `README.md` for recruiters:
   - What KADAM is, with the demo notice.
@@ -238,11 +238,11 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
   - **Direct calls to Render** (found while drafting DEPLOY.md): the Render address is public, so a caller can skip Vercel and send a fake `X-Forwarded-For`. A `TRUST_PROXY` value that is right for the Vercel path could then let them change the IP the rate limits see. Decide a safe design, for example a shared secret header that Vercel adds and the API requires in production. A secret in `vercel.json` would be public, so check what Vercel rewrites can do for free, and keep per-email and per-account limits as the main guard. Add a test.
   - Confirm `bcrypt` installs on Render with install scripts blocked (it should use its bundled prebuilt binary).
   - Add `.claude/worktrees/` to `.gitignore`. Agent worktrees live there and show as untracked folders on main.
-- **Drafts ready:** `README.md` and `docs/DEPLOY.md` are drafted on the local branch `worktree-agent-abbb3d419197d4b9c` (commit `75c75b6`). They are finished in 8.1, 8.3 and 8.6: real screenshots, the status section, and the final 8.2 details.
 - **Checks:** build; `vercel.json` checked with a local test of the CSP on `npm run preview` (no Vercel account needed); backend tests.
 - **Agent:** coder, then tester.
 
-### [ ] 8.3 Cost checklist
+### [x] 8.3 Cost checklist
+- Numbering: docs/PLAN.md section 10 numbers these steps differently; this PLAN.md's numbers are the ones used in commits.
 - **Goal:** a short section in the README (or `docs/DEPLOY.md`). For each service (Vercel Hobby, Render free, MongoDB Atlas M0, Cloudinary free, GitHub) it gives the free limit, what happens at the limit, and the rule.
 - The rules, in bold: **never add a card** (Render bills extra bandwidth only with a card); choose Free/M0 only; Vercel Hobby is non-commercial.
 - **Agent:** coder.

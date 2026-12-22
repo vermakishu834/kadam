@@ -385,5 +385,6 @@ Data and server
 - [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
 - [x] 8.1 README: pitch, demo notice, 8 screenshots in docs/screenshots, features, stack, security summary, ₹0 checklist, how to run, credits, status. Live address and licence still to fill
 - [x] 8.6 Deployment guide: docs/DEPLOY.md, the owner's own steps (Atlas M0, optional Cloudinary, Render free, Vercel Hobby, no card anywhere) with checks after deploying and troubleshooting; nothing deployed
-- [ ] In progress (22 December 2026): 7.4 accessibility, then 7.3, 8.3, 8.4, 8.5 (push, owner approves), 8.7. Details: top of PLAN.md
+- [x] 8.3 Cost checklist: free limits of Vercel, Render, Atlas, Cloudinary and GitHub, checked on their own pages on 23 December 2026, with what happens at each limit (docs/DEPLOY.md), cost ₹0
+- [ ] In progress (22 December 2026): 7.4 accessibility, then 7.3, 8.4, 8.5 (push, owner approves), 8.7. Details: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

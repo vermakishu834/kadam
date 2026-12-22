@@ -12,6 +12,8 @@ Names on the provider websites may differ slightly from the ones written here.
 > - Vercel Hobby is for non-commercial projects only. This demo qualifies: it sells nothing.
 > - Free limits can change. Read each plan page before you sign up.
 
+The limits of each plan are in the [cost checklist](#cost-checklist) at the end.
+
 ## 0. Before you start
 
 You need:
@@ -288,3 +290,24 @@ Then empty `MONGODB_URI` again. Seeding also replaces texts and prices you edite
 | The site is blank | Read the Vercel build log. Check that Root Directory is `frontend`. |
 | The first visit is slow | Normal: the free server was asleep. |
 | A screen asks for a card | **Stop and pick the free option.** |
+
+## Cost checklist
+
+Checked on the providers' own pages on 23 December 2026. Limits change, so follow the links before you sign up.
+
+| Service | Free plan | Limits that matter | At the limit | Rule |
+|---|---|---|---|---|
+| Vercel (website) | Hobby | Per month: 100 GB data to visitors (Fast Data Transfer), 10 GB Fast Origin Transfer, 1,000,000 CDN requests ([plan](https://vercel.com/docs/plans/hobby)) | The feature or the whole site can be paused, usually for 30 days. A paused account does not resume by itself ([fair use](https://vercel.com/docs/limits/fair-use-guidelines), [paused](https://vercel.com/docs/errors/deployment_paused)) | **Non-commercial use only** ([terms](https://vercel.com/legal/terms)). Do not upgrade or start a Pro trial |
+| Render (backend) | Free web service, Hobby workspace | 750 instance hours, 5 GB outbound data and 500 build minutes per month. Sleeps after 15 minutes without traffic; waking takes about a minute. Files on its disk are lost on sleep, restart or deploy ([free](https://render.com/docs/free), [pricing](https://render.com/pricing)) | Without a card: hours or data used up, services stop until next month; build minutes used up, no new builds that month. **With a card, extra data and build minutes are billed** ([data](https://render.com/docs/outbound-bandwidth), [builds](https://render.com/docs/build-pipeline)). Unusually high traffic can also get a service suspended | **Never add a card** |
+| MongoDB Atlas (database) | Free (M0) | 0.5 GB storage, 500 connections, 100 operations per second, 10 GB in and 10 GB out per rolling 7 days. Paused after 30 days with no connections ([limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/)) | Speed and data limits: requests are slowed and queued. A paused cluster can be resumed, unless its version is too old to restore. For a full disk, check the limits page | **Choose Free (M0) only** |
+| Cloudinary (admin uploads) | Free | 25 credits; 1 credit is 1,000 transformations, 1 GB of storage or 1 GB of image delivery ([pricing](https://cloudinary.com/pricing)). Transformations and delivery count over a rolling 30 days ([billing](https://cloudinary.com/documentation/billing_and_plans)) | Email warnings first; if ignored, the account is disabled. A disabled account and its pictures are deleted if not restored in time (90 days for going over the limit). Restoring means choosing a plan that fits ([disabled accounts](https://cloudinary.com/documentation/ts_why_is_my_account_disabled_and_how_can_i_recover_my_disabled_account)) | **Stay on Free.** Act on the first warning: delete unused pictures |
+| GitHub (code) | Free, public repository | Standard Actions runners are free for public repositories; larger runners are billed ([Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)). Files over 100 MiB are blocked; keep the repository under 1 GB, ideally ([files](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)) | An oversized file is refused at push. This project has no Actions workflows | Keep the repository public; no larger runners, no Git LFS |
+
+**Never add a card, anywhere. If any site asks for one, stop.**
+
+How the site itself stays small:
+
+- The free Render server is allowed to sleep. The site wakes it when a visitor arrives. One service running all month needs at most 744 of the 750 hours.
+- The 3D models and product pictures are served by Vercel, not Render, and browsers cache them for a week (built files for a year).
+- Uploads are for admins only: 2 MB each, at most 6 per shoe.
+- The database holds text only: sixteen products, accounts, demo orders and the like. Models and pictures are not in it.
