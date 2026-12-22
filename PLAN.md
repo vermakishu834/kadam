@@ -2,9 +2,9 @@
 
 Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 under way.**
 
-**Resumed 22 December 2026.** On main (all tested, not pushed): 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6. The owner approved the recommended 7.6 set (K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header; K-08 and K-10 accepted; K-17 at 8.5). Running: 7.4 audit, 7.7 fixes.
+**Resumed 22 December 2026.** On main (all tested, not pushed): 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7. The owner approved the recommended 7.6 set (K-01, K-02, K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 header; K-08 and K-10 accepted; K-17 at 8.5). Running: 7.4 audit.
 
-**Where we are:** Phase 6 is done (6.4a to 6.8 on main). Phase 7: 7.1, 7.2, 7.5 and 7.6 done; 7.4 and 7.7 running; 7.3 after them. Phase 8: 8.1, 8.2, 8.2b, 8.6 done; then 8.3, 8.4, and 8.5 waits for the owner.
+**Where we are:** Phase 6 is done (6.4a to 6.8 on main). Phase 7: 7.1, 7.2, 7.5, 7.6 and 7.7 done; 7.4 running; 7.3 after it. Phase 8: 8.1, 8.2, 8.2b, 8.6 done; then 8.3, 8.4, and 8.5 waits for the owner.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -200,7 +200,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **OWNER APPROVES** which fixes to make (a choice point in `CLAUDE.md`).
 - **Agent:** reviewer.
 
-### [ ] 7.7 OWASP fixes (only the ones the owner approved)
+### [x] 7.7 OWASP fixes (only the ones the owner approved)
+- Done 22–23 Dec: K-01, K-02 (documented), K-03, K-04, K-05, K-06, K-07, K-09, K-11, K-12 COOP; K-08 and K-10 accepted in SECURITY.md; K-13 to K-16, K-18 in SECURITY.md and DEPLOY.md; K-17 at 8.5.
 - **Goal:** each approved fix gets a test and a `SECURITY.md` row. One commit, or one per group if there are many.
 - **Agent:** coder, then tester. Phase 7 ends with the reviewer over all Phase 7 changes and "Cost check: ₹0".
 - Optional, owner's choice: a 5-minute real-phone check with `npm run phone` (AR, touch, smoothness). Steps 1.7, 2.6 and 3.7 were never tried on a real phone, and Playwright cannot test AR or real smoothness.

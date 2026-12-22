@@ -9,9 +9,12 @@ const sessionSchema = new mongoose.Schema(
     family: { type: String, required: true, index: true },
     tokenHash: { type: String, required: true, unique: true },
     expiresAt: { type: Date, required: true, index: { expires: 0 } },
+    familyStart: { type: Date }, // when this login began; rows from before this field have none
+    // Set on every row of a family when it is ended, the used-up ones too: a refresh under way sees it.
+    ended: { type: Boolean },
     // Set when the token was used up (reason 'rotated') or the whole family ended ('logout', 'reuse', ...).
     revokedAt: { type: Date, default: null },
-    reason: { type: String, enum: ['rotated', 'logout', 'reuse', 'password', 'suspended'], default: undefined },
+    reason: { type: String, enum: ['rotated', 'logout', 'reuse', 'password', 'suspended', 'expired'], default: undefined },
   },
   { timestamps: true, strict: 'throw' },
 );

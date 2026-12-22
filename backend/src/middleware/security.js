@@ -63,7 +63,23 @@ export function onlyThroughVercel(secret) {
 // Keys that start with $ or contain a dot are MongoDB operators or paths ({ "email": { "$ne": "" } }).
 // No route ever needs one, so the whole request is refused. (The package's own middleware rewrites
 // req.query, which Express 5 does not allow, so we only use its check.)
+// That check calls itself for every level, so very deep JSON would overflow the stack: refused first,
+// with a loop.
+const MOST_DEEP = 20; // our deepest body has 4 levels
+
+function tooDeep(value) {
+  const stack = [[value, 1]];
+  while (stack.length) {
+    const [now, depth] = stack.pop();
+    if (now === null || typeof now !== 'object') continue;
+    if (depth > MOST_DEEP) return true;
+    for (const child of Object.values(now)) stack.push([child, depth + 1]);
+  }
+  return false;
+}
+
 export function rejectOperators(req, _res, next) {
+  if (tooDeep(req.body)) return next(new HttpError(400, 'The request is nested too deeply.'));
   if (mongoSanitize.has(req.body) || mongoSanitize.has(req.query) || mongoSanitize.has(req.params)) {
     return next(new HttpError(400, 'The request contains characters that are not allowed in field names.'));
   }

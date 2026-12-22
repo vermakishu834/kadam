@@ -5,7 +5,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import { ACCESS_MINUTES, REFRESH_DAYS, REFRESH_GRACE_SECONDS } from '../config/auth.js';
+import { ACCESS_MINUTES, FAMILY_DAYS, REFRESH_DAYS, REFRESH_GRACE_SECONDS } from '../config/auth.js';
 import { Session } from '../models/Session.js';
 import { User } from '../models/User.js';
 
@@ -17,14 +17,22 @@ export function createSessions({ secret }) {
   const signAccess = (user, family) => jwt.sign({ fam: family }, secret, { ...JWT, subject: user.id, expiresIn: ACCESS_MINUTES * 60 });
 
   // Starts a login (a new family), or continues one after a refresh.
-  async function start(user, family = randomUUID()) {
+  async function start(user, family = randomUUID(), since = new Date()) {
     const refresh = randomBytes(32).toString('base64url');
-    await Session.create({ userId: user._id, family, tokenHash: digest(refresh), expiresAt: new Date(Date.now() + REFRESH_DAYS * 86_400_000) });
+    // The last token of a family expires with the family, which also stops its access tokens.
+    const expiresAt = new Date(Math.min(Date.now() + REFRESH_DAYS * 86_400_000, since.getTime() + FAMILY_DAYS * 86_400_000));
+    await Session.create({ userId: user._id, family, familyStart: since, tokenHash: digest(refresh), expiresAt });
     return { access: signAccess(user, family), refresh };
   }
 
-  const endFamily = (family, reason) => Session.updateMany({ family, revokedAt: null }, { revokedAt: new Date(), reason });
-  const endAllFor = (userId, reason) => Session.updateMany({ userId, revokedAt: null }, { revokedAt: new Date(), reason });
+  // Two steps, in this order: first mark every row as ended, then revoke the live ones. A refresh that
+  // saves its new row too late to be revoked here then finds the mark (see rotate).
+  async function end(which, reason) {
+    await Session.updateMany(which, { ended: true });
+    await Session.updateMany({ ...which, revokedAt: null }, { revokedAt: new Date(), reason });
+  }
+  const endFamily = (family, reason) => end({ family }, reason);
+  const endAllFor = (userId, reason) => end({ userId }, reason);
 
   // Uses a refresh token up. Answers { status: 'ok', user, tokens } | { status: 'stale' } | { status: 'invalid' }.
   async function rotate(refresh) {
@@ -37,14 +45,26 @@ export function createSessions({ secret }) {
         await endFamily(used.family, 'suspended');
         return { status: 'invalid' };
       }
-      return { status: 'ok', user, tokens: await start(user, used.family) };
+      // Rows from before familyStart count from when this token was made.
+      const since = used.familyStart ?? used.createdAt;
+      if (Date.now() >= since.getTime() + FAMILY_DAYS * 86_400_000) {
+        await endFamily(used.family, 'expired');
+        return { status: 'invalid' };
+      }
+      const tokens = await start(user, used.family, since);
+      // A logout, password change or reuse may have ended the family while the new row was being made.
+      if (!(await Session.exists({ _id: used._id, ended: mongoose.trusted({ $ne: true }) }))) {
+        await endFamily(used.family, 'logout');
+        return { status: 'invalid' };
+      }
+      return { status: 'ok', user, tokens };
     }
     const old = await Session.findOne({ tokenHash });
     if (old?.reason !== 'rotated') return { status: 'invalid' };
     // Retired a moment ago: another tab of the same browser was faster. Not theft.
     if (Date.now() - old.revokedAt.getTime() < REFRESH_GRACE_SECONDS * 1000) return { status: 'stale' };
     await endFamily(old.family, 'reuse');
-    return { status: 'invalid' };
+    return { status: 'invalid', reuse: true };
   }
 
   // The family of a refresh token, to end it at logout (even when the access token has expired).

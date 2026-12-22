@@ -8,6 +8,7 @@ import { Cart } from '../models/Cart.js';
 import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { User } from '../models/User.js';
+import { MOST_OPEN_ORDERS, MOST_PAIRS_PER_ORDER } from '../schemas/cart.js';
 import { viewCart } from './cart.js';
 
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -28,6 +29,9 @@ export async function placeOrder(user, address, key) {
   const problems = view.items.filter(({ available }) => !available);
   if (problems.length) throw new HttpError(409, 'Some of your bag cannot be bought. Change it and try again.', problems.map(({ slug, uk, problem }) => ({ slug, uk, problem })));
 
+  // The order is made from exactly these lines (the __v check below), so counting them here is enough.
+  if (cart.items.reduce((sum, { qty }) => sum + qty, 0) > MOST_PAIRS_PER_ORDER) throw new HttpError(409, `An order can hold at most ${MOST_PAIRS_PER_ORDER} pairs.`);
+
   // withTransaction runs the callback again by itself if it meets another buyer's transaction (a write
   // conflict). Mongoose's connection.transaction() would also reset created documents before a retry,
   // which fails on strict schemas; nothing here needs it, because every retry builds the order anew.
@@ -37,6 +41,10 @@ export async function placeOrder(user, address, key) {
     await session.withTransaction(async () => {
       // The account may have been suspended since the request was let in.
       if (!(await User.exists({ _id: user._id, status: 'active' }).session(session))) throw LOG_IN();
+      // Two checkouts at once cannot both slip past this: each must empty the same cart below, so one is
+      // run again and meets the changed cart.
+      const open = await Order.countDocuments({ userId: user._id, status: mongoose.trusted({ $in: ['placed', 'packed'] }) }).session(session);
+      if (open >= MOST_OPEN_ORDERS) throw new HttpError(409, `You already have ${MOST_OPEN_ORDERS} open orders. Wait for one to ship or cancel one.`);
       const items = [];
       for (const { product: id, uk, qty, design } of cart.items) {
         // One conditional step: lower the stock only if there is still enough. Two buyers of the last
@@ -66,12 +74,11 @@ export async function placeOrder(user, address, key) {
     });
     return { order, created: true };
   } catch (err) {
-    // The same key at the same moment (a double click): the other request made the order.
-    if (err.code === 11000 && err.keyPattern?.idempotencyKey) {
-      const made = await Order.findOne({ userId: user._id, idempotencyKey: key });
-      if (made) return { order: made, created: false };
-      throw new HttpError(409, 'This order is being placed. Wait a moment.');
-    }
+    // The same key at the same moment (a double click): the other request made the order, and this one
+    // then meets a duplicate key, the last pair gone or the open-orders limit.
+    const made = await Order.findOne({ userId: user._id, idempotencyKey: key });
+    if (made) return { order: made, created: false };
+    if (err.code === 11000 && err.keyPattern?.idempotencyKey) throw new HttpError(409, 'This order is being placed. Wait a moment.');
     throw err;
   } finally {
     await session.endSession();

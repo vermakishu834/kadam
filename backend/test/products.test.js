@@ -44,7 +44,7 @@ test('all sixteen shoes, in shop order, without database internals', async () =>
   assert.equal(res.body.total, 16);
   assert.deepEqual(slugs(res), catalogue.map(({ slug }) => slug));
   const first = res.body.products[0];
-  for (const hidden of ['_id', '__v', 'active', 'order', 'createdAt', 'updatedAt']) assert.equal(first[hidden], undefined, hidden);
+  for (const hidden of ['id', '_id', '__v', 'active', 'order', 'createdAt', 'updatedAt']) assert.equal(first[hidden], undefined, hidden);
   assert.equal(first.price, catalogue[0].price);
   assert.deepEqual(first.regionColours, catalogue[0].regionColours);
 });

@@ -1,11 +1,20 @@
 // What the account routes accept. Strict: any other field (role, status, isAdmin, ...) is refused.
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { search } from './product.js';
 
 export const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address.'));
 
-// A few passwords that guessing tools try first.
-const COMMON = new Set(['password', 'password1', '12345678', '123456789', '1234567890', 'qwertyuiop', 'iloveyou', 'kadam123', 'welcome1', 'letmein1']);
+// Passwords that guessing tools try first: a local list, one per line, small letters.
+const COMMON = new Set(readFileSync(new URL('../data/common-passwords.txt', import.meta.url), 'utf8').split(/\r?\n/).filter(Boolean));
+// Straight runs along the digits, the alphabet or the keyboard rows, forwards or backwards.
+const RUNS = ['0123456789'.repeat(8), 'abcdefghijklmnopqrstuvwxyz', 'qwertyuiopasdfghjklzxcvbnm'];
+const BACKWARDS = RUNS.map((run) => [...run].reverse().join(''));
+
+function guessable(password) {
+  const value = password.toLowerCase();
+  return COMMON.has(value) || /^(.)\1*$/su.test(value) || [...RUNS, ...BACKWARDS].some((run) => run.includes(value));
+}
 
 // bcrypt reads only the first 72 bytes, so longer passwords are refused rather than silently cut.
 // (Hindi letters take 3 bytes each.)
@@ -13,7 +22,7 @@ export const newPassword = z
   .string()
   .min(8, 'Use at least 8 characters.')
   .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Use at most 72 bytes (72 English letters, fewer in Hindi).')
-  .refine((value) => !COMMON.has(value.toLowerCase()), 'This password is too easy to guess.');
+  .refine((value) => !guessable(value), 'This password is too easy to guess.');
 
 const name = z.string().trim().min(1, 'Enter your name.').max(60);
 

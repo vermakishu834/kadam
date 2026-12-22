@@ -288,6 +288,11 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `VITE_SITE_URL` (public) makes og:image absolute at build time; a value that is not an http(s) address stops the build. No og:url or canonical: one index.html serves every route. Node 24.x in both `engines`.
 - Models and pictures are cached for 7 days under fixed names.
 - `backend/test/vercelConfig.test.js` guards vercel.json (secret only as `$ORIGIN_SECRET`, header name matches the backend, SPA fallback skips asset folders, CSP essentials). Vercel allows `routes` next to `rewrites`/`headers` (docs, October 2026); with both, `src` matching is case-sensitive.
+- Orders: at most 3 open (placed or packed) per account and 10 pairs per order (`schemas/cart.js`); a test that places more must ship or cancel some first.
+- `rejectOperators` also refuses bodies nested deeper than 20 levels (400).
+- Security events go through `securityEvent(req, event, more)` (`lib/securityLog.js`): never a password, token, cookie, body or whole email. It writes with `log.info`; tests pass a log without it.
+- A login ends 30 days after it began (`FAMILY_DAYS`). End logins only with `endFamily`/`endAllFor`: they mark used-up rows too, which a refresh under way checks.
+- New passwords are refused if one repeated character, a straight run or in `backend/src/data/common-passwords.txt` (signup, change, create-admin).
 
 ## Security rules
 Auth
@@ -373,9 +378,10 @@ Data and server
 - [x] 7.1 Designed 404 page: "Wrong step." with a missing stair you can put back, the step mark falls and climbs again; a calm reload page if a page crashes
 - [x] 7.2 ScrollTrigger error on /brand fixed: timeline triggers no longer use `once` (brand rules, shop, lookbook, brand lab), so switching reduced motion mid-page is safe
 - [x] 7.5 Security run: npm audit clean in all three folders, production headers and cookies checked, secret scan of the full history clean, admin attack tests extended, 119 tests
+- [x] 7.7 OWASP fixes (owner approved K-01 to K-07, K-09, K-11, K-12): order caps (3 open orders, 10 pairs), deep-JSON refusal, refresh cannot outlive a logout, 30-day login, security log lines, stronger password rules, COOP header, demo-data notes, 129 tests
 - [x] 8.2 Deployment files: vercel.json (API rewrite with a secret header, SPA fallback, strict CSP, cache headers), full share-picture address from VITE_SITE_URL, Node 24, 112 tests. Nothing deployed, cost ₹0
 - [x] 8.2b Guard test for vercel.json (secret header, SPA fallback, CSP), 117 tests
 - [x] 8.1 README: pitch, demo notice, 8 screenshots in docs/screenshots, features, stack, security summary, ₹0 checklist, how to run, credits, status. Live address and licence still to fill
 - [x] 8.6 Deployment guide: docs/DEPLOY.md, the owner's own steps (Atlas M0, optional Cloudinary, Render free, Vercel Hobby, no card anywhere) with checks after deploying and troubleshooting; nothing deployed
-- [ ] In progress (22 December 2026): 7.4 accessibility, 7.7 approved OWASP fixes, then 7.3, 8.3, 8.4, 8.5 (push, owner approves), 8.7. Details: top of PLAN.md
+- [ ] In progress (22 December 2026): 7.4 accessibility, then 7.3, 8.3, 8.4, 8.5 (push, owner approves), 8.7. Details: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

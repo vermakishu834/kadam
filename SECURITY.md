@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (121 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (129 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -39,7 +39,7 @@ Not covered yet (no automated test):
   again, the `?next=` open-redirect guard, no price in the guest bag, lines cleared at logout.
 - The limits on signup, refresh, password change, picture uploads and admin changes.
 
-The full OWASP Top 10 audit is step 7.6.
+The OWASP Top 10 audit was step 7.6; its fixes are step 7.7, at the end of this file.
 
 **Security run, 22 December 2026 (step 7.5).** `npm audit`: 0 vulnerabilities in `backend/`,
 `frontend/` and `scripts/`. Headers, cookies and error answers checked in production mode. A secret
@@ -79,7 +79,7 @@ scan of the full git history was clean.
 | Changing the password needs the current one and ends every other login | `routes/auth.js` | changing the password logs out every other device |
 | CSRF: every change needs the `X-CSRF-Token` header equal to our httpOnly cookie (constant-time compare) | `middleware/csrf.js` | changes need the CSRF token |
 | Rate limits: signup 10 per hour per IP, login 30 per 15 min per IP and 8 failures per 15 min per email, refresh 60, password change 6 per account | `routes/auth.js`, `middleware/rateLimits.js` | guessing one account is limited |
-| User id only from the token; admin role read from the database; admin routes answer 404 to others (order routes: 403, step 6.4a) | `middleware/auth.js` | admin routes look missing to customers |
+| User id only from the token; admin role read from the database; admin routes answer 404 to others (order, customer and audit log routes: 403, owner's choice) | `middleware/auth.js` | admin routes look missing to customers |
 
 ## Step 4.3: products (`routes/products.js`)
 
@@ -137,7 +137,7 @@ Demo checkout: no payment of any kind, nothing is delivered.
 
 | Protection | Where | Test (`backend/test/security/attacks.test.js`) |
 |---|---|---|
-| Every `/api/admin` address checks the login, then the role in the database; to anyone else it answers exactly like an unknown address (except `/api/admin/orders`: 403 to logged-in non-admins, owner's choice) | `routes/admin.js`, `middleware/auth.js` (`requireAdmin`, `nothingHere`) | 3. admin routes as a normal user |
+| Every `/api/admin` address checks the login, then the role in the database; to anyone else it answers exactly like an unknown address (except the order, customer and audit log routes: 403 to logged-in non-admins, owner's choice) | `routes/admin.js`, `middleware/auth.js` (`requireAdmin`, `nothingHere`) | 3. admin routes as a normal user |
 | Account answers carry no database id | `models/User.js` (`publicUser`) | 7. no answer contains a user id |
 
 ## Step 5.1: login pages (`frontend/src/lib/api.js`, `stores/account.js`, `routes/auth.js`)
@@ -263,3 +263,38 @@ Known limits:
 - Anyone who learns `ORIGIN_SECRET` can call Render directly and name any address. Then change it on
   both services. The per-email and per-account limits still hold.
 - A request refused for a missing secret is not rate limited (it does no work beyond one hash).
+
+## Step 7.7: fixes from the OWASP audit
+
+| Protection | Attack it stops | Test (`backend/test/owasp.test.js`) |
+|---|---|---|
+| K-01: at most 3 open orders (placed or packed) per account, counted inside the checkout transaction, and at most 10 pairs per order (`services/checkout.js`) | One account emptying the whole stock with demo orders | a fourth open order; checkouts at the same moment; 10 pairs, not 11 |
+| K-02: the per-email login limit stays (8 wrong passwords per 15 minutes). Trade-off: whoever knows an email can lock its login for 15 minutes, so **the admin email should be private, used nowhere public (not the git email)** | Guessing one account's password from many addresses | `auth.test.js`: guessing one account is limited |
+| K-03: checkout asks for made-up address details, signup says not to reuse a real password (`Checkout.jsx`, `AuthPage.jsx`) | Real personal data ending up in a demo | (page text, browser check) |
+| K-04: public product answers carry no database id (`models/Product.js`) | Learning internals from the catalogue | `products.test.js`: all sixteen shoes |
+| K-05: bodies nested deeper than 20 levels are refused with 400 before any recursive check (`middleware/security.js`) | Deep JSON overflowing the stack (500) | very deep JSON answers 400 |
+| K-06: a refresh checks after saving its new token that the login was not ended meanwhile (`services/sessions.js`) | A login surviving a logout or password change made at the same moment | in the middle of a refresh |
+| K-07: one JSON log line for a failed login (email masked), a refused request over a rate limit, a non-admin on an admin route and a reused refresh token (`lib/securityLog.js`) | Guessing and probing going unnoticed | are logged, without secrets |
+| K-09: passwords of one repeated character, straight runs (digits, alphabet, keyboard rows) and about 500 common ones are refused (`schemas/auth.js`, `data/common-passwords.txt`); the admin script uses the same rule | The first guesses of any tool | repeated characters, straight runs |
+| K-11: a login ends 30 days after it began, however often it is refreshed (`services/sessions.js`) | A copied cookie renewed for ever | ends 30 days after it began |
+| K-12: the site sends `Cross-Origin-Opener-Policy: same-origin` (`frontend/vercel.json`) | Another window keeping a handle on the site | `vercelConfig.test.js` |
+
+Accepted risks, no code change:
+- **K-08, scripted signups.** A script can make accounts up to the per-address limit (10 per hour).
+  Stopping more needs email checks or a captcha service; the order limits (K-01) keep one account's
+  damage small, and this is a demo.
+- **K-10, admin search can rebuild a masked email** by trying letters. Admins are trusted and could
+  read the database anyway; the mask protects screens and screenshots.
+
+Known limits and checks after deploying:
+- K-01 limits one account, not many (see K-08).
+- K-07 lines stay only as long as the host keeps its log, and nothing alerts anyone.
+- K-12: open the live site and check that the `Content-Security-Policy` and
+  `Cross-Origin-Opener-Policy` headers are there.
+- K-13: `NODE_ENV=production` must be set on Render. Check: opening Render's `/api/health` directly
+  must answer 403.
+- K-14: Render's free plan has no fixed address, so Atlas must allow `0.0.0.0/0`. Use a long random
+  database password and a user with readWrite on the `kadam` database only.
+- K-15: after the first push, turn on Dependabot alerts, and two-factor login on every account.
+- K-16: run `npm test` and `npm run build` before every push.
+- K-18: uploaded photos keep their metadata (place, camera). Upload only renders and screenshots.

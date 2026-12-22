@@ -2,6 +2,7 @@
 export const BCRYPT_COST = 12; // about 0.3 s per password on a laptop: cheap once, slow to guess
 export const ACCESS_MINUTES = 15;
 export const REFRESH_DAYS = 7;
+export const FAMILY_DAYS = 30; // a login ends this long after it began, however often it is refreshed
 export const REFRESH_GRACE_SECONDS = 10; // two tabs refreshing at once must not look like theft
 
 // Cookies cannot be read by page scripts (httpOnly) and are never sent from another site (strict).

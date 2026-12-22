@@ -234,3 +234,19 @@ To use it: follow the guide from top to bottom.
 
 2. **Why does Atlas allow every IP address here, and what protects the data?**
    Render's free plan has no fixed IP. A long random password and a user limited to reading and writing one database protect it. A real store would restrict the network too.
+
+## 7.7 OWASP fixes
+We fixed what the security audit found, after the owner chose which fixes to make.
+One account can now keep only 3 open orders of up to 10 pairs, so it cannot empty the shop.
+Very deep JSON is refused with a 400 instead of crashing the check.
+A refresh can no longer keep a login alive after logout, and every login ends after 30 days.
+Failed logins and other warning signs are written to the log, without secrets.
+Easy passwords such as 11111111 or abcdefgh are refused.
+Run it: `cd backend && npm test`.
+
+### Interview questions
+**Q: What is a race condition, and where did you fix one?**
+A: Two actions overlap and the result depends on their order. A token refresh could save a new session just after logout had revoked the old ones, so the refresh now checks for an "ended" mark after saving.
+
+**Q: Why should a security log not contain request bodies?**
+A: They hold passwords and personal data, so the log itself would become a leak. We log the event, time, route, address and a masked email.

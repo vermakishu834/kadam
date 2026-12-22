@@ -218,6 +218,7 @@ export default function Checkout() {
                 <AnimatePresence initial={false}>
                   {isNew && (
                     <m.div key="new" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.35, ease: EASE.stride }} className="co-rise mt-8">
+                      <p className="mb-5 text-caption text-soft">Use made-up details, not your real address or phone.</p>
                       <AddressForm values={values} errors={errors} onChange={onChange} onBlur={onBlur} />
                       {addresses.length < MOST_ADDRESSES ? (
                         <label className="mt-6 flex w-fit cursor-pointer items-center gap-3 text-caption font-bold">

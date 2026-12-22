@@ -24,6 +24,7 @@ import { FILE, pictureStore } from './services/pictures.js';
 export function createApp({ env, dbReady, log = console, routes = [] }) {
   const app = express();
   app.disable('x-powered-by'); // do not advertise Express
+  app.locals.log = log; // for securityEvent
   app.set('trust proxy', env.TRUST_PROXY); // see env.js before changing
   app.set('query parser', 'simple'); // ?a[b]=1 stays a plain string, never an object
 

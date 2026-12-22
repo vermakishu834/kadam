@@ -3,6 +3,7 @@
 // working at once, not 15 minutes later.
 import { isValidObjectId } from 'mongoose';
 import { HttpError } from '../lib/errors.js';
+import { securityEvent } from '../lib/securityLog.js';
 import { nothingHere } from './errors.js';
 import { User } from '../models/User.js';
 
@@ -28,5 +29,7 @@ export const authenticate = ({ sessions, cookies }) =>
 // After authenticate. The role is read from the database (req.user), not from the token. To anyone
 // else an admin address answers like one that does not exist.
 export function requireAdmin(req, _res, next) {
-  next(req.user?.role === 'admin' ? undefined : nothingHere());
+  if (req.user?.role === 'admin') return next();
+  securityEvent(req, 'admin-refused', { status: 404 });
+  next(nothingHere());
 }

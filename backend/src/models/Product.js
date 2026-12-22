@@ -32,7 +32,6 @@ export const Product = mongoose.models.Product ?? mongoose.model('Product', prod
 
 // What the shop may see: no database internals, no "active" flag, no timestamps.
 export const publicProduct = (p) => ({
-  id: p.id,
   slug: p.slug,
   name: p.name,
   hindi: p.hindi,

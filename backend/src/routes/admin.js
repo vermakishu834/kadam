@@ -20,6 +20,7 @@ import { adminUserRoutes } from './adminUsers.js';
 import { adminAuditRoutes } from './adminAudit.js';
 import { HttpError } from '../lib/errors.js';
 import { maskEmail } from '../lib/maskEmail.js';
+import { securityEvent } from '../lib/securityLog.js';
 
 export { maskEmail };
 
@@ -31,7 +32,11 @@ const ZONE = 'Asia/Kolkata';
 const dayIn = (timeZone, date) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 
 // The order, user and audit routes say "forbidden" instead. The role comes from the database (req.user) here too.
-const forbidOthers = (req, _res, next) => next(req.user.role === 'admin' ? undefined : new HttpError(403, 'Only admins can do this.'));
+const forbidOthers = (req, _res, next) => {
+  if (req.user.role === 'admin') return next();
+  securityEvent(req, 'admin-refused', { status: 403 });
+  next(new HttpError(403, 'Only admins can do this.'));
+};
 
 export function adminRoutes({ sessions, cookies, pictures }) {
   const router = Router();

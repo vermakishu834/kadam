@@ -5,6 +5,9 @@ import { slug } from './product.js';
 
 export const MOST_PER_LINE = 10; // pairs of one shoe in one size
 export const MOST_LINES = 20;
+// So one account cannot empty the stock with demo orders.
+export const MOST_PAIRS_PER_ORDER = 10;
+export const MOST_OPEN_ORDERS = 3; // placed or packed
 
 // The customizer's code: one letter per part, "." for "as made", a to p for the sixteen swatches.
 // Its exact length depends on the shoe, so the service checks that against the product.

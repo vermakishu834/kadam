@@ -40,7 +40,7 @@ const MODES = {
     fields: [
       { name: 'name', label: 'Your name', autoComplete: 'name', maxLength: 60 },
       { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', inputMode: 'email', maxLength: 254 },
-      { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password', maxLength: 200, hint: 'At least 8 characters. Not your email.' },
+      { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password', maxLength: 200, hint: 'At least 8 characters. Not your email. Don\'t reuse a real password.' },
     ],
     send: 'Make my account',
     sending: 'Making your account',

@@ -57,4 +57,5 @@ test('the site keeps a strict Content Security Policy', () => {
   assert.deepEqual(directive('frame-ancestors'), ["'none'"]);
   assert.deepEqual(directive('object-src'), ["'none'"]);
   assert.doesNotMatch(csp, /'unsafe-(inline|eval)'/);
+  assert.equal(rules[0].headers.find((h) => h.key === 'Cross-Origin-Opener-Policy')?.value, 'same-origin');
 });

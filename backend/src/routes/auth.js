@@ -1,6 +1,8 @@
 // /api/auth: CSRF token, sign up, log in, refresh, log out, change password.
 import { Router } from 'express';
 import { HttpError } from '../lib/errors.js';
+import { maskEmail } from '../lib/maskEmail.js';
+import { securityEvent } from '../lib/securityLog.js';
 import { User, publicUser } from '../models/User.js';
 import { checkPassword, hashPassword } from '../services/passwords.js';
 import { validate } from '../middleware/validate.js';
@@ -50,7 +52,10 @@ export function authRoutes({ sessions, cookies }) {
     async (req, res) => {
       const { email, password } = req.valid.body;
       const user = await User.findOne({ email }).select('+passwordHash');
-      if (!(await checkPassword(password, user?.passwordHash))) throw WRONG();
+      if (!(await checkPassword(password, user?.passwordHash))) {
+        securityEvent(req, 'login-failed', { email: maskEmail(email) });
+        throw WRONG();
+      }
       if (user.status !== 'active') throw new HttpError(403, 'This account is suspended.');
       setLogin(res, await sessions.start(user));
       res.json({ user: publicUser(user) });
@@ -61,6 +66,7 @@ export function authRoutes({ sessions, cookies }) {
     const token = req.cookies?.[cookies.refresh.name];
     const result = token ? await sessions.rotate(token) : { status: 'invalid' };
     if (result.status === 'stale') throw new HttpError(409, 'Already refreshed. Try again.');
+    if (result.reuse) securityEvent(req, 'refresh-reuse');
     if (result.status !== 'ok') {
       clearLogin(res);
       throw new HttpError(401, 'Log in again.');
