@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (93 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (96 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 
@@ -179,6 +179,13 @@ Run the tests: `cd backend && npm test`.
 | Renamed to `kd-` + 21 random characters; served only for names of that shape, from one folder | Overwriting files, path traversal (`../package.json`), guessing other uploads | same file |
 | Cloudinary uploads are signed on the server; the secret never reaches the browser | Anyone uploading to our Cloudinary account | env check: all three settings or none |
 | PATCH accepts only line, description, price, active and the stock of the shoe's own sizes | An admin form changing slugs, colours, pictures or order through extra fields | same file (400) |
+
+## Stock edits (step 6.3b)
+
+| Protection | Attack it stops | Test (`backend/test/adminProducts.test.js`) |
+|---|---|---|
+| The shoe form sends only changed sizes, each with the stock it showed (`was`); one conditional update saves all of them only if none has moved, else 409 and nothing is saved | An old form silently undoing a checkout or cancel made while it was open (lost data, pairs sold twice) | stock that moved since the form opened; only the changed sizes |
+| Each size once, only the shoe's own sizes, and `was` is required | Writing a size blind, or the old full list that overwrites everything | unknown or repeated sizes (400) |
 
 ## Admin orders and cancel (step 6.4a)
 

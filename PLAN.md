@@ -54,6 +54,12 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Tests:** list, filter and page; detail; each allowed move; refused moves (backwards, skip a stair, change a delivered order, cancel a shipped order); cancel restores the exact stock; a double cancel (one after the other and two at once) restocks once; extra fields (`total`, `userId`, `items`) give 400; customer gets 403 on admin order routes; a customer can cancel their own order but gets 404 for someone else's; no CSRF token gets 403; no internals in answers. Add the admin-orders case to `test/security/attacks.test.js` (attack 3).
 - **Agent:** coder, then tester.
 
+### [x] 6.3b Fix: a stock edit can no longer overwrite newer stock
+- **Why:** the 6.3 shoe form saved stock as absolute numbers. A checkout or cancel that happened while the form was open was silently undone (lost data).
+- **Fix (server side, with tests):** the form sends only the sizes the admin changed, each with the stock it showed (`{ uk, stock, was }`). The server changes them in one atomic conditional update. If any of them has moved, nothing is saved and it answers 409 "Stock changed since you opened this shoe". The form then shows the new numbers.
+- **Files:** `backend/src/routes/adminProducts.js`, `backend/src/schemas/product.js`, `backend/test/adminProducts.test.js`, `frontend/src/pages/admin/ProductEdit.jsx` (send changed sizes, handle 409), `SECURITY.md`, `CLAUDE.md`, `LEARNING.md`.
+- **Agent:** coder, then tester. This runs in parallel with 6.4b (no shared files), with its own commit.
+
 ### [ ] 6.4b Admin orders pages
 - **Goal:** `/admin/orders` (list) and `/admin/orders/:orderNo` (detail), plus an "Orders" tab.
 - **List:** a ruled ledger like the dashboard. It has status filter chips, an order number search and pages. Each row shows the order number, date, masked customer, pairs, total and `StatusStairs small`.

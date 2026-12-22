@@ -2,7 +2,7 @@
 // may make. Mounted inside routes/admin.js, so every address here is behind authenticate + requireAdmin.
 //   GET    /api/admin/products?type=&q=            all shoes, hidden ones too
 //   GET    /api/admin/products/:slug               one shoe
-//   PATCH  /api/admin/products/:slug               { line, description, price, active, sizes }
+//   PATCH  /api/admin/products/:slug               { line, description, price, active, sizes: [{ uk, stock, was }] }
 //   POST   /api/admin/products/:slug/pictures      multipart, field "picture" (JPEG/PNG/WebP, 2 MB)
 //   DELETE /api/admin/products/:slug/pictures/:name
 // New shoes are not made here: each one needs 3D colours and rendered pictures from the scripts
@@ -57,16 +57,25 @@ export function adminProductRoutes({ pictures }) {
 
   router.patch('/:slug', changes, validate({ params: slugParams, body: adminProductPatch }), async (req, res) => {
     const product = await find(req.valid.params.slug);
-    const { sizes, ...rest } = req.valid.body;
-    if (sizes) {
-      const have = product.sizes.map(({ uk }) => uk).sort((a, b) => a - b).join();
-      const sent = sizes.map(({ uk }) => uk).sort((a, b) => a - b).join();
-      if (have !== sent) throw new HttpError(400, `Send the stock of exactly these sizes: UK ${have.replaceAll(',', ', ')}.`);
-      product.sizes = product.sizes.map(({ uk }) => ({ uk, stock: sizes.find((s) => s.uk === uk).stock }));
+    const { sizes = [], ...rest } = req.valid.body;
+    const have = product.sizes.map(({ uk }) => uk);
+    if (sizes.some(({ uk }) => !have.includes(uk))) throw new HttpError(400, `This shoe comes only in UK ${have.join(', ')}.`);
+    // One conditional update: it matches only while every changed size still has the stock the admin
+    // saw, so a checkout or cancel made in between is never overwritten. All of it saves, or nothing.
+    const filter = { _id: product._id };
+    const options = { returnDocument: 'after', runValidators: true };
+    const $set = { ...rest };
+    if (sizes.length) {
+      filter.sizes = mongoose.trusted({ $all: sizes.map(({ uk, was }) => ({ $elemMatch: { uk, stock: was } })) });
+      options.arrayFilters = sizes.map(({ uk }, i) => ({ [`s${i}.uk`]: uk }));
+      sizes.forEach(({ stock }, i) => ($set[`sizes.$[s${i}].stock`] = stock));
     }
-    product.set(rest);
-    await product.save();
-    res.json({ product: adminProduct(product) });
+    const saved = await Product.findOneAndUpdate(filter, { $set }, options);
+    if (!saved) {
+      const now = (await find(product.slug)).sizes.map(({ uk, stock }) => ({ uk, stock }));
+      throw new HttpError(409, 'Stock changed since you opened this shoe. Check the new numbers and try again.', now);
+    }
+    res.json({ product: adminProduct(saved) });
   });
 
   router.post('/:slug/pictures', uploads, receive, validate({ params: slugParams }), async (req, res) => {

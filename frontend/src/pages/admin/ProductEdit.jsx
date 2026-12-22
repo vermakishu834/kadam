@@ -116,21 +116,37 @@ export default function ProductEdit() {
     setGeneral('');
     if (Object.keys(found).length) return root.current.querySelector('[aria-invalid="true"]')?.focus();
     setSaving(true);
+    // Only the sizes changed here, each with the stock the form showed (`was`).
+    const sizes = product.sizes.map(({ uk, stock }) => ({ uk, stock: Number(form.stock[uk]), was: stock })).filter((s) => s.stock !== s.was);
     try {
       const body = {
         price: Number(form.price),
         line: form.line.trim(),
         description: form.description.trim(),
         active: form.active,
-        sizes: product.sizes.map(({ uk }) => ({ uk, stock: Number(form.stock[uk]) })),
+        ...(sizes.length && { sizes }),
       };
-      const { product: p } = await api(`/admin/products/${slug}`, { method: 'PATCH', body });
+      const patch = (body) => api(`/admin/products/${slug}`, { method: 'PATCH', body });
+      const { product: p } = await patch(body).catch((err) => {
+        // api() repeats a PATCH whose answer was lost, and the repeat gets 409. If the stock is already
+        // what was sent, send the rest again without it.
+        if (err.status === 409 && sizes.every((s) => err.details.some((d) => d.uk === s.uk && d.stock === s.stock))) return patch({ ...body, sizes: undefined });
+        throw err;
+      });
       setProduct(p);
       setForm(formOf(p));
       setSaved((n) => n + 1);
     } catch (err) {
+      setSaved(0); // a refused save must not keep the earlier "Saved" note
       setErrors(err.fields ?? {});
       setGeneral(err.message);
+      // The stock moved while the form was open: show the new numbers, keep everything else typed.
+      if (err.status === 409) {
+        const stock = Object.fromEntries(err.details.map((s) => [s.uk, s.stock]));
+        const moved = product.sizes.filter((s) => s.stock !== stock[s.uk]);
+        setProduct((now) => ({ ...now, sizes: err.details }));
+        setForm((now) => ({ ...now, stock: { ...now.stock, ...Object.fromEntries(moved.map(({ uk }) => [uk, String(stock[uk])])) } }));
+      }
     } finally {
       setSaving(false);
     }
@@ -146,7 +162,7 @@ export default function ProductEdit() {
     setUploading(true);
     try {
       const { product: p } = await api(`/admin/products/${slug}/pictures`, { method: 'POST', body });
-      setProduct(p);
+      setProduct((now) => ({ ...now, images: p.images })); // not the stock: the inputs still show the old one
       setFresh(p.images.at(-1));
       setPictureNote('Picture added.');
     } catch (err) {
@@ -166,7 +182,7 @@ export default function ProductEdit() {
       const request = api(`/admin/products/${slug}/pictures/${name}`, { method: 'DELETE' });
       if (tile && matchMedia(FULL_MOTION).matches) await gsap.to(tile, { opacity: 0, scale: 0.94, duration: 0.2, ease: 'exit' });
       const { product: p } = await request;
-      setProduct(p);
+      setProduct((now) => ({ ...now, images: p.images }));
       setPictureNote('Picture removed.');
     } catch (err) {
       if (tile) gsap.set(tile, { clearProps: 'opacity,transform' });

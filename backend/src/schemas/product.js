@@ -69,7 +69,9 @@ export const slugParams = z.strictObject({ slug });
 
 // What an admin may change on a shoe (step 6.3). Strict: slug, type, colours, pictures and "order"
 // stay as the catalogue made them; a key that is not listed here is refused.
-// Sizes: the same UK sizes the shoe has, each with its new stock.
+// Sizes: only the ones the admin changed, each with its new stock and `was`, the stock the form showed.
+const stock = z.number().int().min(0).max(10_000);
+
 export const adminProductPatch = z
   .strictObject({
     line: text(120).optional(),
@@ -77,9 +79,10 @@ export const adminProductPatch = z
     price: z.number().int().min(1).max(100_000).optional(),
     active: z.boolean().optional(),
     sizes: z
-      .array(z.strictObject({ uk: z.number().int().min(2).max(14), stock: z.number().int().min(0).max(10_000) }))
+      .array(z.strictObject({ uk: z.number().int().min(2).max(14), stock, was: stock }))
       .min(1)
       .max(15)
+      .refine((sizes) => new Set(sizes.map(({ uk }) => uk)).size === sizes.length, 'Each size only once.')
       .optional(),
   })
   .refine((body) => Object.keys(body).length > 0, 'Change at least one thing.');
