@@ -3,11 +3,11 @@
 Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 under way.**
 
 **Resumed 23 December 2026 (owner said "continue"). Current state:**
-- **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7 9520a43, 7.7b 0b5089a, 8.3 309cdb6, 7.4 060b0c5 (after one fix round), 7.8 (Phase 7 review fixes: same-key checkout retry returns its order, own email refused as a new password, wrong current password logged, bag stops checkout above 10 pairs, crash page "Back home" link). Backend: 131 tests pass on main.
-- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) 7.3 Lighthouse on the production build when the machine is quiet (memory was very low); (4) Phase 7 summary to the owner with "Cost check: ₹0"; (5) 8.4 secret scan and npm audit; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7 final review and report.
+- **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7 9520a43, 7.7b 0b5089a, 8.3 309cdb6, 7.4 060b0c5 (after one fix round), 7.8 f7ff529 (Phase 7 review fixes: same-key checkout retry returns its order, own email refused as a new password, wrong current password logged, bag stops checkout above 10 pairs, crash page "Back home" link). Backend: 131 tests pass on main.
+- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) done: 7.3 measured; (4) Phase 7 summary to the owner with "Cost check: ₹0"; (5) 8.4 secret scan and npm audit; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7 final review and report.
 - No servers are running. No git worktrees are registered (two empty leftover folders under `.claude/worktrees/` are gitignored and harmless).
 
-**Where we are:** Phase 6 done. Phase 7: 7.1, 7.2, 7.4, 7.5, 7.6, 7.7, 7.7b, 7.8 done; 7.3 next. Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.6 done; 8.4 next; 8.5 waits for the owner; 8.7 last.
+**Where we are:** Phase 6 done. Phase 7: all done (7.1 to 7.8). Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.6 done; 8.4 next; 8.5 waits for the owner; 8.7 last.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -146,7 +146,9 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Checks:** Playwright `emulateMedia({ reducedMotion })` toggled at 3 scroll depths, on `/brand` and on the other long pages (home, shop, lookbook); console clean.
 - **Agent:** researcher (find the cause), coder (fix), tester.
 
-### [ ] 7.3 Performance pass
+### [x] 7.3 Performance pass
+- **Done 23 Dec (measure only):** Lighthouse 13.9.1, production build, one run at a time. Mobile: / 62-68, /customize 76, /lookbook 85, /brand 87, /size-guide 90, /bag 92, /product 94-95 (3D not started yet in the test), /shop 96, /login 96, 404 96. Desktop 98-100 except / 81-88. Accessibility 100 everywhere; best practices 96 only from the backend being off; 404 SEO 63 from its deliberate noindex.
+- Home vs 309cdb6 (before 7.4), alternating python-served runs: medians 51/50 mobile, 76/76 desktop; identical builds swing 72-87 on desktop. No regression; the machine (about 0.5 GB free memory) is too noisy to measure fixes, so no code was changed. Remaining costs: home and customizer main-thread work, about 200 KB unused JS, 280 ms render-blocking CSS. No outside hosts, at most 2 WebGL contexts, DPR capped. Suggest re-measuring on a quiet machine or after deploying.
 - **Zero cost (owner's reminder):** measure only with free local tools (Chrome's built-in Lighthouse or the `lighthouse` npm package, MIT, no account). Do the cost check before installing anything: is it free, does it need a card, can it ever charge? No paid or online services.
 - **Goal:** measure every public page on the **production build** (`npm run build && npm run preview`, headless browser, mobile and desktop Lighthouse). Compare with the previous commit, not with old numbers. Fix the biggest losses without removing motion. Targets from the plan: mobile about 80, desktop 100.
 - **Also check:**

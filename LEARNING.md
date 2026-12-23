@@ -302,3 +302,18 @@ Explain simply:
 ### Interview questions
 1. What is an idempotency key and why does checkout need one? A unique id per checkout attempt. Repeating the request with the same key returns the same order, so a retry after a network drop never creates two orders.
 2. How do you test a race condition? Make the gap happen on purpose with a hook that runs the second request at the exact moment between two steps, then check there is only one result.
+
+## 7.3 Speed check (Lighthouse)
+Explain simply:
+- Lighthouse is Chrome's free page check for speed, accessibility, best practices and SEO. We ran it locally on the production build.
+- Scores: accessibility 100 everywhere; desktop 98-100 (home 81-88); phone 76-96 (home 62-68).
+- Scores change from run to run and with how busy the computer is, so we ran old and new builds in turn instead of trusting one number. No slowdown.
+- LCP (Largest Contentful Paint): how long until the biggest thing on screen appears.
+- TBT (Total Blocking Time): how long the page is too busy to answer a tap.
+- CLS (Cumulative Layout Shift): how much things jump around while loading.
+- The biggest remaining cost is the JavaScript work of the 3D home page.
+- How to run: `cd frontend && npm run build && npx vite preview`, then run Lighthouse from Chrome DevTools in an incognito window.
+
+### Interview questions
+1. Why measure performance on the production build and not on the dev server? The dev server sends unbundled, unminified code with extra checks, so it is much slower and not what visitors get.
+2. What is Total Blocking Time and how can you lower it? The time the main thread is busy with long tasks after the first paint, so taps wait. Lower it by splitting and lazy-loading code, doing less work at start, and spreading heavy work over frames.

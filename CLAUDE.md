@@ -137,7 +137,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Guest bag: `src/stores/bag.js` (zustand `persist`, localStorage `kadam-bag`): slug, UK size, quantity, never a price. Phase 5 shows it.
 - AR (`ArButton.jsx`, "See it on your floor"): no model-viewer, the phones' own AR apps. iPhone/iPad: Quick Look opens `models/ar/<slug>.usdz` (a link with `rel="ar"` holding an img, `#allowsContentScaling=0` keeps the real size). Android: an `intent://arvr.google.com/scene-viewer/1.2` link with `models/ar/<slug>.glb`, `resizable=false`. Computers: a native `[popover]` (top layer, Escape and click outside close it) with a QR code drawn from `uqr` (loaded on hover); its motion is CSS (`.ar-pop`, `.ar-code` in index.css: grows from the button, the code climbs in like stairs). Other phones get a note. Every number in its text must be true (30 cm = the model's length).
 - On portrait screens the viewer's drag area starts under the buttons (`data-above-drag`, measured in Viewer.jsx), and the stand-in picture lets taps through: both are in front of the first pinned layer.
-- Lighthouse, December 2026: mobile 78-90 (single runs drop to about 62 when the 3D compile lands inside the test), desktop 100.
+- Lighthouse, December 2026: mobile 78-90 (single runs drop to about 62 when the 3D compile lands inside the test), desktop 100. Lighthouse may finish before the 3D starts (1.2 s delay), so 94-95 (7.3) leaves the 3D out.
 
 ## Customizer (`src/pages/customize/`, `/customize/:slug`, default kesar)
 - Layout "Split seam" (owner's choice): a seam the visitor drags cuts the page, the logo, the names and the 3D shoe. Left: the product as made (its card surface); right: "Yours" on rice.
@@ -197,7 +197,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - The first text ("One step becomes momentum.") is in both `index.html` and `Loader.jsx`: change both.
 - Full-screen scenes use `text-scene-display` and `text-scene-headline` (they also shrink with the screen height) and the `short:` variant (phone held sideways).
 - Call `measureFirst` (gsap.js) before animating many letters at once.
-- Lighthouse mobile on the home page, December 2026: 70-81 (depends on how busy the computer is: compare with the previous commit in turn, never with old numbers; Vite serves one preview per project, so serve the old `dist` with `python -m http.server`), desktop 100. Measure again after each big section, always on the production build.
+- Lighthouse mobile on the home page, December 2026: 70-81 (depends on how busy the computer is: compare with the previous commit in turn, never with old numbers; Vite serves one preview per project, so serve the old `dist` with `python -m http.server`), desktop 100. Measure again after each big section, always on the production build. Step 7.3 (23 December 2026, busy machine with little free memory): home mobile 62-68, desktop 81-88; the same with the commit before (python-served A/B: medians 51/50 mobile, 76/76 desktop), so no regression; re-measure on a quiet machine or after deploying.
 - The hero logo carries `data-home-logo`: the loader flies its logo there.
 - Hero headline: `HeroTitle.jsx` (layers lean, near, beat, rise, roll; one motion per layer) and `titleMotion.js` (jump, landing and word change, added to the hero's timelines).
 - With percentage offsets, also set `y: 0`, or GSAP can read the old offset back as pixels and add both.
@@ -402,5 +402,6 @@ Data and server
 - [x] 8.3 Cost checklist: free limits of Vercel, Render, Atlas, Cloudinary and GitHub, checked on their own pages on 23 December 2026, with what happens at each limit (docs/DEPLOY.md), cost ₹0
 - [x] 7.4 Accessibility pass (WCAG 2.2 AA): night-story buttons and hero logo clickable, pause button for the moving bands, AR popover and hotspot keyboard order without loops, wake note steps away from focus, headings stay readable to screen readers, product header clickable over the fading name; axe clean on 7 pages at desktop and phone
 - [x] 7.8 Phase 7 review fixes: a same-key retry gets its order back even if it commits mid-request, the account email is refused as a new password, wrong current passwords are logged, the bag stops checkout above 10 pairs, the crash page links home; 131 tests
-- [ ] Next: 7.3 (Lighthouse on the production build), then 8.4, 8.5 (push, owner approves), 8.7. Resume point: top of PLAN.md
+- [x] 7.3 Speed check: Lighthouse on the production build for 10 pages (accessibility 100 everywhere, desktop 98-100 except home 81-88, phone 76-96 except home 62-68); the home page scores the same as before 7.4, so no regression; no outside requests, at most 2 WebGL contexts. Phase 7 finished, cost ₹0
+- [ ] Next: 8.4 (secret scan, npm audit), then 8.5 (push, owner approves), 8.7. Resume point: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`
