@@ -156,9 +156,13 @@ The scripts that rebuild models, pictures, logo and fonts are in [`scripts/packa
 
 ## Project status
 
-**Done:** brand, 3D and motion pages, shop, backend, back office, a 404 page, a security test run, and the Vercel settings.
+**Done:** brand, 3D and motion pages, shop, customizer, lookbook, accounts, bag, demo checkout, back office with audit log, a designed 404 page, security tests (131), the OWASP Top 10 review and its fixes, an accessibility pass, a speed check, deployment files and [guide](docs/DEPLOY.md).
 
-**Still to do:** a few review fixes for designs and the wishlist, the fixes chosen from the OWASP audit, the accessibility and speed audits, and deployment. The target is WCAG 2.2 AA; it is not audited yet. The site is not yet tried on a real phone. See [PLAN.md](PLAN.md).
+**Accessibility:** the target is WCAG 2.2 AA. Checked so far: axe-core found 0 violations on 7 pages at desktop and phone size, plus keyboard checks. This is not a full conformance audit.
+
+**Speed** (Lighthouse, measured on a busy development machine): most pages score 76-96 on phone and 98-100 on desktop. The 3D home page is lower: 62-68 on phone, 81-88 on desktop.
+
+**Still to do:** deployment (the owner follows [docs/DEPLOY.md](docs/DEPLOY.md)), a test on a real phone, and the licence. See [PLAN.md](PLAN.md).
 
 [LEARNING.md](LEARNING.md) holds explanations and interview questions for the steps.
 

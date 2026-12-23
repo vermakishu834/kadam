@@ -232,7 +232,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 
 ## Server warm-up (`src/lib/wake.js`, `src/components/ui/ServerWake.jsx`)
 - Render's free server sleeps after 15 minutes. The shell knocks on `/api/health` 1.5 s after the site opens (`warmUp`), so it wakes while the visitor looks around.
-- `api()` waits for `wake()` when a call finds the server asleep (network error, 502 to 504), then repeats the call only when that is safe: GET/PUT/PATCH/DELETE, a POST with `Idempotency-Key`, or a 502/503 (never reached the server). Other POSTs say "The server has just woken up. Try again." Knocking stops after 90 s.
+- `api()` waits for `wake()` when a call finds the server asleep (network error, 502 or 504, or any answer without our JSON `error`; a 503 with our own `error`, such as uploads not set up, is shown as it is), then repeats the call only when that is safe: GET/PUT/PATCH/DELETE, a POST with `Idempotency-Key`, or a 502/503 (never reached the server). Other POSTs say "The server has just woken up. Try again." Knocking stops after 90 s.
 - The notice (indigo, three steps that climb, CSS only in index.css `.wake-note`) shows only while a visitor's call waits, after 0.7 s; then "Ready." for 1.6 s. Bottom left, top on phones (the bag bar is at the bottom). A separate `sr-only` `role="status"` says the words.
 - In development without the backend the console shows the knocks as 502s for 90 s; that is expected.
 
@@ -404,5 +404,6 @@ Data and server
 - [x] 7.8 Phase 7 review fixes: a same-key retry gets its order back even if it commits mid-request, the account email is refused as a new password, wrong current passwords are logged, the bag stops checkout above 10 pairs, the crash page links home; 131 tests
 - [x] 7.3 Speed check: Lighthouse on the production build for 10 pages (accessibility 100 everywhere, desktop 98-100 except home 81-88, phone 76-96 except home 62-68); the home page scores the same as before 7.4, so no regression; no outside requests, at most 2 WebGL contexts. Phase 7 finished, cost ₹0
 - [x] 8.4 Pre-push scan: no secrets or private files in the whole history, .env files ignored and never committed, npm audit 0 in all three folders, no file over 5 MB
+- [x] 8.7a Final review fixes: README status made true, upload "not set up" message shown instead of "waking", cancelled orders say so on their confirmation, no GSAP warning on an empty checkout, distinct saved-design names, the admin chart counts the whole oldest Indian day; 131 tests
 - [ ] Next: 8.5 push to a new public GitHub repo (WAITING for the owner: approval, noreply email, whether to rewrite old commits' email), then 8.7. Resume point: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

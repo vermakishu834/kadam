@@ -331,3 +331,17 @@ Explain simply:
 ### Interview questions
 1. If a secret was committed and then deleted in a later commit, is it safe? No. It stays in the history and anyone who clones can read it. Rotate (change) the secret at once, then rewrite history if needed.
 2. What does .gitignore do and not do? It stops untracked files from being added. It does not remove files that are already tracked or already in history.
+
+## 8.7a Final review fixes
+Explain simply:
+- A last review read every change since step 6.3 and the public docs.
+- It found no security hole, but the README still said finished work was "to do", so it was rewritten to be true (recruiters read it first).
+- A "not set up" upload error now shows its message instead of "waking the server".
+- Also fixed: a cancelled order says so on its confirmation, no GSAP warning on an empty checkout, saved design names are distinct.
+- The time-zone bug: the server counted from midnight UTC, but India is 5 h 30 min ahead, so early-morning Indian orders on the oldest day were missed.
+- How it was checked: 131 tests, and browser checks with forced 503 answers.
+- How to run: `cd backend && npm test`.
+
+### Interview questions
+1. Why are time zones a common source of bugs, and how do you avoid them? Servers store UTC, but people think in local days. Convert at the edges, compute day boundaries in the user's zone (here Asia/Kolkata), and test times near midnight.
+2. How does your site tell a sleeping server from a real error? A sleeping free server behind the proxy gives 502, 504 or a page without our JSON error. Our own errors always carry a JSON `error` message, so those are shown to the visitor instead of waiting.

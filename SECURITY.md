@@ -3,7 +3,7 @@
 KADAM is a portfolio demo: no real orders, no payments. It is still built as if it were real.
 This file lists what protects the API and the test that proves each point.
 
-Run every test: `cd backend && npm test` (130 tests, a throwaway database, nothing to set up).
+Run every test: `cd backend && npm test` (131 tests, a throwaway database, nothing to set up).
 
 ## The attacks from the brief, in plain words
 

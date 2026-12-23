@@ -45,4 +45,10 @@ test('the dashboard counts orders, days, best sellers and low stock', async () =
   assert.match(stats.recent[0].customer, /^vi\*\*\*@example\.com$/);
   assert.ok(!JSON.stringify(stats).includes(buyer.email), 'no whole email anywhere');
   assert.ok(!JSON.stringify(stats).includes('userId'));
+
+  // 01:00 in India on the oldest day is still the day before in UTC.
+  const oldest = stats.days[0].day;
+  await Order.collection.updateOne({ status: 'placed' }, { $set: { createdAt: new Date(`${oldest}T01:00:00+05:30`) } });
+  const again = (await admin.get('/api/admin/stats').expect(200)).body;
+  assert.equal(again.days[0].orders, 1);
 });

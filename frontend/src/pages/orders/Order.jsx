@@ -144,7 +144,7 @@ export default function Order() {
           <>
             {placed && (
               <section role="status" className="od-placed on-saffron stepped -mx-gutter mt-10 bg-surface px-gutter py-10 [--notch:28px] sm:mx-0 sm:px-10">
-                <p className="od-placed-line font-display text-headline leading-none font-extrabold">Order placed.</p>
+                <p className="od-placed-line font-display text-headline leading-none font-extrabold">{order.status === 'cancelled' ? 'Order cancelled.' : 'Order placed.'}</p>
                 <p className="mt-4 font-display text-title leading-none font-bold tracking-wide" aria-label={`Order number ${order.orderNo}`}>
                   {[...order.orderNo].map((char, i) => (
                     <span key={i} aria-hidden="true" className="inline-block overflow-clip align-bottom">

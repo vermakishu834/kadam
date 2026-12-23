@@ -4,7 +4,7 @@ Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 und
 
 **Resumed 23 December 2026 (owner said "continue"). Current state:**
 - **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7 9520a43, 7.7b 0b5089a, 8.3 309cdb6, 7.4 060b0c5 (after one fix round), 7.8 f7ff529 (Phase 7 review fixes: same-key checkout retry returns its order, own email refused as a new password, wrong current password logged, bag stops checkout above 10 pairs, crash page "Back home" link). Backend: 131 tests pass on main.
-- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) done: 7.3 measured; (4) Phase 7 summary sent; (5) done: 8.4 scan PASS; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7 final review and report.
+- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) done: 7.3 measured; (4) Phase 7 summary sent; (5) done: 8.4 scan PASS; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7a review fixes done; the rest of 8.7 after the owner answers 8.5.
 - No servers are running. No git worktrees are registered (two empty leftover folders under `.claude/worktrees/` are gitignored and harmless).
 
 **Where we are:** Phase 6 done. Phase 7: all done (7.1 to 7.8). Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.4, 8.6 done; **8.5 waits for the owner**; 8.7 last.
@@ -304,6 +304,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - Unverified until the owner deploys: exact menu names, Vercel's Sensitive/Secret env type with the header transform, Render passing X-Real-IP, bcrypt install on Render.
 
 ### [ ] 8.7 Final review and report
+- **8.7a done 23 Dec (before the push, does not depend on it):** the reviewer read all changes since 6.3: no security hole or data-loss bug. MUST FIX were stale public docs (README status, SECURITY.md test count). Fixed with 5 small items: upload 503 shows its message instead of "waking" (api.js), "Order cancelled." on a cancelled confirmation, no GSAP warning on an empty checkout, distinct saved-design labels, admin chart covers the whole oldest Indian day (with a test). Tester PASS, 131 tests. Open notes 3, 4, 6, 7 accepted (390 px wrap by design, CORS preflight carries no data, narrow suspension race, THREE.Clock warning comes from R3F). The new stats test guards 18.5 of 24 hours (not between 00:00 and 05:30 IST); fine for now.
+- **Still to do after the owner's 8.5 answer:** README licence and live address; optional retake of `phones.webp` (third phone mid-transition) and `admin-dashboard.webp` (tidier demo data); final report.
 - The reviewer goes over all changes since 6.3. Every MUST FIX is fixed and tested.
 - `CLAUDE.md` Progress is complete.
 - The owner gets the final summary: what was built, what was tested, what is left, and the exact commands.

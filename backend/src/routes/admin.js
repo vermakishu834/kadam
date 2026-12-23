@@ -48,7 +48,8 @@ export function adminRoutes({ sessions, cookies, pictures }) {
   router.use('/products', adminProductRoutes({ pictures }));
 
   router.get('/stats', validate(), async (_req, res) => {
-    const since = new Date(Date.now() - (DAYS - 1) * 86_400_000);
+    // One day more than the chart: an Indian day starts at 18:30 UTC the day before. Extra days are not drawn.
+    const since = new Date(Date.now() - DAYS * 86_400_000);
     since.setUTCHours(0, 0, 0, 0);
     const counted = { status: { $ne: 'cancelled' } };
     // Fixed pipelines with no visitor input in them.

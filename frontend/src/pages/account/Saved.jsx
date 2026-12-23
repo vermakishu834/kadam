@@ -25,13 +25,15 @@ const expired = (err) => {
 // Every design needs its own name, or two rows get the same "Delete ..." button: later ones with a
 // name already taken get a number, counted from the oldest.
 function labelled(designs) {
-  const seen = new Map();
+  const used = new Set();
   return [...designs]
     .reverse()
     .map((design) => {
       const base = design.title || `${design.name} design`;
-      seen.set(base, (seen.get(base) ?? 0) + 1);
-      return { design, label: seen.get(base) > 1 ? `${base} (${seen.get(base)})` : base };
+      let label = base;
+      for (let n = 2; used.has(label); n++) label = `${base} (${n})`; // a title may itself end in "(2)"
+      used.add(label);
+      return { design, label };
     })
     .reverse();
 }

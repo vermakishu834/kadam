@@ -60,8 +60,9 @@ async function read(res) {
   if (res.status === 204) return null;
   const body = await res.json().catch(() => null);
   if (res.ok) return body;
-  // 502 to 504: the proxy could not reach the server (asleep on Render, or not started).
-  if (!body?.error || res.status >= 502) throw new ApiError(res.status, ASLEEP);
+  // No JSON error, or 502/504: the proxy could not reach the server (asleep on Render, or not
+  // started). A 503 with a message is our own server speaking: show it, do not wake and retry.
+  if (!body?.error || res.status === 502 || res.status === 504) throw new ApiError(res.status, ASLEEP);
   throw new ApiError(res.status, body.error, body.details);
 }
 

@@ -72,7 +72,7 @@ export default function Checkout() {
         }
         gsap.fromTo('.co-title > * > *', { yPercent: 115, y: 0 }, { yPercent: 0, duration: 1, stagger: 0.1, delay });
         gsap.fromTo('.co-rise', { clipPath: 'inset(0 0 100% 0)', y: 24 }, { clipPath: 'inset(0 0 0% 0)', y: 0, duration: 0.7, stagger: 0.07, delay: delay + 0.2, clearProps: 'clipPath' });
-        gsap.fromTo('.co-ledger', { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 0.9, ease: 'push', delay: delay + 0.35, clearProps: 'clipPath' });
+        if (!empty) gsap.fromTo('.co-ledger', { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 0.9, ease: 'push', delay: delay + 0.35, clearProps: 'clipPath' });
         const scrub = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 };
         gsap.to('.co-title > *:first-child', { xPercent: -5, ease: 'none', scrollTrigger: scrub });
         gsap.to('.co-title > *:last-child', { xPercent: 6, ease: 'none', scrollTrigger: scrub });
