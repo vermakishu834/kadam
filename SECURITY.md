@@ -45,6 +45,12 @@ The OWASP Top 10 audit was step 7.6; its fixes are step 7.7, at the end of this 
 `frontend/` and `scripts/`. Headers, cookies and error answers checked in production mode. A secret
 scan of the full git history was clean.
 
+**Pre-push scan, 23 December 2026 (step 8.4).** Whole history and tracked files searched for keys,
+tokens, passwords and connection strings: none real. Ignored paths (`.env`, `reference/`,
+`backend/.data/`, `.playwright-mcp/`, `scripts/model/.source/`, `.claude/`) were never committed.
+`.env.example` files hold only dummies. `npm audit`: 0 in all three folders. No file over 5 MB.
+Open: the commit author email becomes public on push (K-17, the owner decides at step 8.5).
+
 ## Step 4.1: server hardening (`backend/src/app.js`)
 
 | Protection | Where | Test (`backend/test/`) |

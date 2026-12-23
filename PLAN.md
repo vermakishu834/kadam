@@ -4,10 +4,10 @@ Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 und
 
 **Resumed 23 December 2026 (owner said "continue"). Current state:**
 - **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7 9520a43, 7.7b 0b5089a, 8.3 309cdb6, 7.4 060b0c5 (after one fix round), 7.8 f7ff529 (Phase 7 review fixes: same-key checkout retry returns its order, own email refused as a new password, wrong current password logged, bag stops checkout above 10 pairs, crash page "Back home" link). Backend: 131 tests pass on main.
-- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) done: 7.3 measured; (4) Phase 7 summary to the owner with "Cost check: ₹0"; (5) 8.4 secret scan and npm audit; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7 final review and report.
+- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) done: 7.3 measured; (4) Phase 7 summary sent; (5) done: 8.4 scan PASS; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7 final review and report.
 - No servers are running. No git worktrees are registered (two empty leftover folders under `.claude/worktrees/` are gitignored and harmless).
 
-**Where we are:** Phase 6 done. Phase 7: all done (7.1 to 7.8). Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.6 done; 8.4 next; 8.5 waits for the owner; 8.7 last.
+**Where we are:** Phase 6 done. Phase 7: all done (7.1 to 7.8). Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.4, 8.6 done; **8.5 waits for the owner**; 8.7 last.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -260,7 +260,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - The rules, in bold: **never add a card** (Render bills extra bandwidth only with a card); choose Free/M0 only; Vercel Hobby is non-commercial.
 - **Agent:** coder.
 
-### [ ] 8.4 Secret scan and audit before pushing
+### [x] 8.4 Secret scan and audit before pushing
+- **Done 23 Dec, PASS:** whole history (76 commits) and tracked files searched for keys, tokens, passwords and connection strings: none real. No forbidden path ever committed; all ignored. `.env.example` files dummies only. `npm audit` 0/0/0. No file over 5 MB (largest 2.4 MB). Credits in README and footer; font OFL texts committed. `.impeccable/surfaces/` committed, its mocks/questions/review ignored (question 3 answered). gitleaks not used (not installed). Open for 8.5: every commit's author email is a personal address (K-17); no LICENSE file yet.
 - **Goal:**
   - Confirm `.env`, `reference/`, `backend/.data/`, `.playwright-mcp/` and `scripts/model/.source/` are ignored and were **never** committed (check the whole history, not just today's files).
   - Scan every committed file and the history for keys, passwords, tokens and connection strings.

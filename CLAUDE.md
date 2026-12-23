@@ -403,5 +403,6 @@ Data and server
 - [x] 7.4 Accessibility pass (WCAG 2.2 AA): night-story buttons and hero logo clickable, pause button for the moving bands, AR popover and hotspot keyboard order without loops, wake note steps away from focus, headings stay readable to screen readers, product header clickable over the fading name; axe clean on 7 pages at desktop and phone
 - [x] 7.8 Phase 7 review fixes: a same-key retry gets its order back even if it commits mid-request, the account email is refused as a new password, wrong current passwords are logged, the bag stops checkout above 10 pairs, the crash page links home; 131 tests
 - [x] 7.3 Speed check: Lighthouse on the production build for 10 pages (accessibility 100 everywhere, desktop 98-100 except home 81-88, phone 76-96 except home 62-68); the home page scores the same as before 7.4, so no regression; no outside requests, at most 2 WebGL contexts. Phase 7 finished, cost ₹0
-- [ ] Next: 8.4 (secret scan, npm audit), then 8.5 (push, owner approves), 8.7. Resume point: top of PLAN.md
+- [x] 8.4 Pre-push scan: no secrets or private files in the whole history, .env files ignored and never committed, npm audit 0 in all three folders, no file over 5 MB
+- [ ] Next: 8.5 push to a new public GitHub repo (WAITING for the owner: approval, noreply email, whether to rewrite old commits' email), then 8.7. Resume point: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

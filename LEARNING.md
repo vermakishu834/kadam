@@ -317,3 +317,17 @@ Explain simply:
 ### Interview questions
 1. Why measure performance on the production build and not on the dev server? The dev server sends unbundled, unminified code with extra checks, so it is much slower and not what visitors get.
 2. What is Total Blocking Time and how can you lower it? The time the main thread is busy with long tasks after the first paint, so taps wait. Lower it by splitting and lazy-loading code, doing less work at start, and spreading heavy work over frames.
+
+## 8.4 Pre-push safety scan
+Explain simply:
+- Before making the repo public we searched every old commit, not just today's files, for passwords, keys and connection strings. Deleting a file later does not remove it from git history.
+- We checked the ignore list and that `.env` was never committed.
+- We ran `npm audit` in all three folders.
+- We looked for big files and personal data.
+- Result: no real secret, 0 vulnerabilities, no file over 5 MB.
+- Open question for the owner: the email on every commit becomes public on push.
+- How to run the basics yourself: `git log -p --all | findstr /i "password secret mongodb+srv"` and `npm audit`.
+
+### Interview questions
+1. If a secret was committed and then deleted in a later commit, is it safe? No. It stays in the history and anyone who clones can read it. Rotate (change) the secret at once, then rewrite history if needed.
+2. What does .gitignore do and not do? It stops untracked files from being added. It does not remove files that are already tracked or already in history.
