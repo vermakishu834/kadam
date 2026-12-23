@@ -12,6 +12,11 @@ const ANGLES = [
   [56, 38.4, 110, 114], // the leg, 7 in 5
 ];
 
+// The captions change behind a mask, never with a fade: half-faded words cannot be read.
+const BELOW = 'inset(-10% 0% 110% 0%)';
+const SHOWN = 'inset(-10% 0% -10% 0%)';
+const ABOVE = 'inset(110% 0% -10% 0%)';
+
 const FACTS = [
   ['Three equal steps', 'The arm of the K climbs three times. Each step goes 24 across and 18 up.'],
   ['Two angles', 'One follows the stairs. The other is the leg pushing off the ground.'],
@@ -35,8 +40,9 @@ export default function Construction() {
         const letters = gsap.utils.toArray('.lockup path').slice(1);
         gsap.set('.stairs', { drawSVG: '0%' });
         gsap.set('.angle', { drawSVG: '50% 50%' });
-        gsap.set(letters, { y: 120, autoAlpha: 0 });
-        gsap.set(facts.slice(1), { y: 50, autoAlpha: 0 });
+        gsap.set(letters, { y: 120, opacity: 0 });
+        gsap.set(facts[0], { clipPath: SHOWN });
+        gsap.set(facts.slice(1), { y: 50, clipPath: BELOW });
 
         const tl = gsap.timeline({
           defaults: { ease: 'none', duration: 1 },
@@ -59,14 +65,14 @@ export default function Construction() {
             { scale: 1, x: 0, ease: 'push' },
             2.8,
           )
-          .to(letters, { y: 0, autoAlpha: 1, stagger: 0.12, duration: 0.5, ease: 'stride' }, 3.2)
+          .to(letters, { y: 0, opacity: 1, stagger: 0.12, duration: 0.5, ease: 'stride' }, 3.2)
           .to({}, { duration: 0.5 });
 
         // One caption at a time, in the same place.
-        tl.to(facts[0], { y: -50, autoAlpha: 0, duration: 0.2, ease: 'exit' }, 1.3)
-          .to(facts[1], { y: 0, autoAlpha: 1, duration: 0.3, ease: 'stride' }, 1.55)
-          .to(facts[1], { y: -50, autoAlpha: 0, duration: 0.2, ease: 'exit' }, 2.7)
-          .to(facts[2], { y: 0, autoAlpha: 1, duration: 0.3, ease: 'stride' }, 3);
+        tl.to(facts[0], { y: -50, clipPath: ABOVE, duration: 0.2, ease: 'exit' }, 1.3)
+          .to(facts[1], { y: 0, clipPath: SHOWN, duration: 0.3, ease: 'stride' }, 1.55)
+          .to(facts[1], { y: -50, clipPath: ABOVE, duration: 0.2, ease: 'exit' }, 2.7)
+          .to(facts[2], { y: 0, clipPath: SHOWN, duration: 0.3, ease: 'stride' }, 3);
       });
     },
     { scope: root },

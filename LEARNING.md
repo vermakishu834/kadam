@@ -275,3 +275,16 @@ A. Use free plans, give no card, and check what each provider does at its limit,
 
 **Q. What is a cold start on a free server, and how did you handle it?**
 A. The idle server sleeps, so the next request is slow. The site wakes it when a visitor arrives and shows a small notice while a call waits.
+
+## 7.4 Accessibility pass
+We made the site easier to use with a keyboard and a screen reader (WCAG 2.2 AA).
+Invisible layers that blocked clicks now let the pointer through, and the moving bands have a "Pause motion" button.
+The AR popover takes focus and gives it back, and the wake-up note moves aside from the focused control.
+Headings fade with opacity, so screen readers still read them.
+The hotspot Tab order no longer loops, and the product header stays clickable over the fading name.
+Checked with axe-core on 7 pages at desktop and phone (0 violations), by tabbing with the keyboard, and with `elementFromPoint` click tests.
+See it: `cd frontend && npm run dev`, press Tab on /product/kesar, then scroll the home page to the moving bands.
+
+### Interview questions
+1. What is the difference between `opacity: 0` and `visibility: hidden` for accessibility? With opacity 0 the element stays in the accessibility tree and can still be clicked and focused; visibility hidden removes it from screen readers and the Tab order. So text fades with opacity, and faded links also get visibility hidden.
+2. What does WCAG 2.1.2 "No Keyboard Trap" mean, and how did you meet it? Keyboard users must be able to move focus away from any part with Tab or Shift+Tab. The hotspot card used to send Tab back to an earlier marker forever; now focus goes on to the next control.

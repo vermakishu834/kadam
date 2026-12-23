@@ -4,10 +4,12 @@ import { scrollVelocity } from '../../motion/scroll.js';
 
 // An endless row. It leans and speeds up with the scroll, turns around when you scroll up,
 // and slows down under the pointer. `copies`: enough to fill a wide screen while one copy wraps
-// around. Long rows need fewer, and fewer letters are faster to paint.
-export default function Marquee({ children, speed = 110, copies = 4, className = '' }) {
+// around. Long rows need fewer, and fewer letters are faster to paint. `paused` holds the row still.
+export default function Marquee({ children, speed = 110, copies = 4, paused = false, className = '' }) {
   const root = useRef(null);
   const track = useRef(null);
+  const halted = useRef(paused); // read by the ticker, so pausing never restarts the row
+  halted.current = paused;
 
   useGSAP(() => {
     gsap.matchMedia().add(FULL_MOTION, () => {
@@ -19,6 +21,10 @@ export default function Marquee({ children, speed = 110, copies = 4, className =
       let push = 0;
 
       const tick = (_, ms) => {
+        if (halted.current) {
+          if (push) gsap.set(track.current, { skewX: (push = 0) });
+          return;
+        }
         const v = gsap.utils.clamp(-60, 60, scrollVelocity());
         if (Math.abs(v) > 1) direction = Math.sign(v);
         push += (v - push) * (1 - Math.exp(-ms / 120));

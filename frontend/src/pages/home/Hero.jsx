@@ -40,7 +40,7 @@ export default function Hero({ landing, sky }) {
         gsap.from(stage, { dust: 0, duration: 2, delay: 0.8 + enterDelay() });
         gsap.from(sky.current, { sunY: 1.3, duration: 1.6, delay: enterDelay() });
         gsap.from('.stair', { yPercent: 100, duration: 1.1, stagger: 0.1, delay: enterDelay() });
-        gsap.from('.hero-ui', { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.1, delay: 0.7 + enterDelay() });
+        gsap.from('.hero-ui', { y: 24, opacity: 0, duration: 0.9, stagger: 0.1, delay: 0.7 + enterDelay() });
       });
     },
     { scope: root },
@@ -83,7 +83,7 @@ export default function Hero({ landing, sky }) {
         <HeroTitle />
       </div>
 
-      <div className="stairs absolute inset-0" aria-hidden="true">
+      <div className="stairs pointer-events-none absolute inset-0" aria-hidden="true">
         {STAIRS.map((colour, i) => (
           // Each stair runs far below the screen, because the staircase moves down during the climb.
           <div key={colour} className={`stair absolute h-[200svh] w-[calc(var(--run)+1px)] ${colour}`} style={{ left: `calc(var(--start) + var(--run) * ${i - 1})`, top: `calc(var(--top) - var(--rise) * ${i - 1})` }} />
@@ -94,7 +94,7 @@ export default function Hero({ landing, sky }) {
       </div>
 
       {/* Paper-like film grain on the sky and the stairs. The shoe stays clean. */}
-      <div className="grain absolute inset-0" aria-hidden="true" />
+      <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {!supported && <img src="/products/kesar-side.webp" width="900" height="518" alt="" className="absolute right-[6%] bottom-[35%] w-[44%] portrait:bottom-[43%] portrait:w-[86%]" />}
 

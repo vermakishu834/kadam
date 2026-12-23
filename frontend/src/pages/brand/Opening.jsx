@@ -15,7 +15,7 @@ export default function Opening() {
     () => {
       gsap.matchMedia().add(FULL_MOTION, () => {
         gsap.from('.mark-fill', { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.9, ease: 'steps(5)', delay: enterDelay() });
-        gsap.from('.intro', { y: 30, autoAlpha: 0, duration: 0.9, delay: 0.5 + enterDelay() });
+        gsap.from('.intro', { y: 30, opacity: 0, duration: 0.9, delay: 0.5 + enterDelay() });
 
         const mark = root.current.querySelector('.mark');
         // The stem is 28 units of 100 wide, so its centre is at 14% of the symbol.
@@ -25,7 +25,10 @@ export default function Opening() {
             defaults: { ease: 'none' },
             scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
           })
-          .to('.words', { yPercent: -60, autoAlpha: 0, duration: 0.45 }, 0)
+          // The words leave behind a mask, not with a fade: they stay readable as long as they are seen,
+          // and screen readers keep the heading. The link, once gone, leaves the Tab order.
+          .fromTo('.words', { clipPath: 'inset(0% 0% 0% 0%)' }, { yPercent: -60, clipPath: 'inset(0% 0% 100% 0%)', duration: 0.45 }, 0)
+          .set('.words > a', { visibility: 'hidden' }, 0.45)
           .to(
             mark,
             {

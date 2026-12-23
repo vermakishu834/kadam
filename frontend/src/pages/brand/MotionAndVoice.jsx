@@ -10,7 +10,8 @@ export function Motion() {
   useGSAP(
     () => {
       gsap.matchMedia().add(FULL_MOTION, () => {
-        gsap.from('.ease', { x: (i) => 120 + i * 70, autoAlpha: 0, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: '.eases', start: 'top 95%', end: 'top 35%', scrub: 0.5 } });
+        // No fade: half-faded words could not be read while they were on screen.
+        gsap.from('.ease', { x: (i) => 120 + i * 70, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: '.eases', start: 'top 95%', end: 'top 35%', scrub: 0.5 } });
       });
     },
     { scope: root },

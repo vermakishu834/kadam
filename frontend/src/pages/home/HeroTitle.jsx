@@ -69,7 +69,7 @@ export default function HeroTitle() {
       });
 
       mm.add(REDUCED, () => {
-        gsap.from(root.current, { autoAlpha: 0 });
+        gsap.from(root.current, { opacity: 0 }); // opacity only: the heading stays readable
       });
     },
     { scope: root },

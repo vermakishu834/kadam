@@ -25,7 +25,11 @@ export function addStory(timeline, root, at, { layout, sky }) {
   timeline.to(columns, { yPercent: 0, duration: 0.7, stagger: 0.16, ease: 'push' }, at);
   move(stage.light, EVENING, NIGHTLIGHT, 0.9, 'push', at + 0.15);
   // Fully covered: stop drawing the day.
-  timeline.set(sky, { hidden: true }, at + 1.03).set(root.querySelector('.hero'), { autoAlpha: 0 }, at + 1.03);
+  // Opacity keeps the headline for screen readers; visibility takes its links out of the Tab order.
+  timeline
+    .set(sky, { hidden: true }, at + 1.03)
+    .set(root.querySelector('.hero'), { opacity: 0 }, at + 1.03)
+    .set(root.querySelectorAll('.hero a'), { visibility: 'hidden' }, at + 1.03);
 
   // The shoe floats to the middle of the 3D world. From here on only the camera moves.
   const start = START[layout];

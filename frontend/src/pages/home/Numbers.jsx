@@ -1,5 +1,5 @@
-// Two moving bands of words, then four true numbers about this project, set out like stairs.
-import { useRef } from 'react';
+// Two moving bands of words (with a button that stops them), then four true numbers about this project, set out like stairs.
+import { useRef, useState } from 'react';
 import { gsap, useGSAP, FULL_MOTION } from '../../motion/gsap.js';
 import Logo from '../../components/brand/Logo.jsx';
 import Marquee from '../../components/motion/Marquee.jsx';
@@ -24,6 +24,7 @@ const Band = ({ words }) =>
 
 export default function Numbers() {
   const root = useRef(null);
+  const [paused, setPaused] = useState(false);
 
   useGSAP(
     () => {
@@ -48,15 +49,30 @@ export default function Numbers() {
     <section ref={root} className="on-rice relative overflow-clip bg-surface" aria-labelledby="numbers-title">
       <div className="bands">
         <div className="band on-saffron w-full bg-surface">
-          <Marquee copies={3}>
+          <Marquee copies={3} paused={paused}>
             <Band words={['Step lighter', 'कदम बढ़ाओ', 'Step higher', 'One step becomes momentum']} />
           </Marquee>
         </div>
         <div className="band on-clay w-full bg-surface" aria-hidden="true">
-          <Marquee speed={-80} copies={3}>
+          <Marquee speed={-80} copies={3} paused={paused}>
             <Band words={['हवा', 'Breathe', 'पकड़', 'Grip', 'आराम', 'Ease']} />
           </Marquee>
         </div>
+      </div>
+
+      {/* The bands move for as long as they are on screen, so they can be stopped (WCAG 2.2.2).
+          With reduced motion they never move, and the button is not there. */}
+      <div className="relative z-10 h-0 motion-reduce:hidden">
+        <button
+          type="button"
+          onClick={() => setPaused(!paused)}
+          className="absolute top-3 right-gutter inline-flex min-h-8 cursor-pointer items-center gap-2 text-caption font-semibold underline-offset-4 transition-transform duration-150 ease-stride hover:underline active:scale-[0.97]"
+        >
+          <svg viewBox="0 0 12 12" className="size-3 fill-current" aria-hidden="true">
+            <path d={paused ? 'M2 1L11 6L2 11Z' : 'M2 1H5V11H2ZM7 1H10V11H7Z'} />
+          </svg>
+          {paused ? 'Play motion' : 'Pause motion'}
+        </button>
       </div>
 
       <div className="px-gutter py-section">

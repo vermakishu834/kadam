@@ -257,6 +257,17 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 
 - `StatusStairs` (`components/shop/`): four stairs placed > packed > shipped > delivered, clay up to the status, the logo's step mark on the current stair hops to the one under the pointer; `small` for list rows. `statusWord`, `placedDay` live there too. `DesignParts` lists a design's changed parts (bag and orders).
 
+## Accessibility (7.4)
+- Text: never hide with autoAlpha/visibility; animate opacity, or a clip-path mask where half-faded text could be read. Links and buttons that fade out also get `visibility: hidden` (a `.set` in the timeline) so they leave the Tab order.
+- A full-screen or invisible layer over controls is `pointer-events-none` and its controls opt back in; a block that fades out over a header must not take clicks (the product header is `relative z-10`). Check with `elementFromPoint`.
+- Anything that moves on its own for more than 5 s needs a pause control (`Marquee paused`, the button in `home/Numbers.jsx`; hidden with reduced motion).
+- `RevealText` does nothing with reduced motion.
+- The wake note slides away while the focused element is under it (`ServerWake.jsx`); its sr-only status stays.
+- Popovers: move focus in on open, close when focus leaves, return focus to the button (`ArButton.jsx`).
+- Hotspots: marker > Close > next marker; Close is its own Tab stop only when no visible marker follows; never send Tab back to an earlier element (no keyboard trap, WCAG 2.1.2).
+- Keyboard focus on a card that may still be moving: scroll its untransformed li into view (`ProductCard.jsx`). `BagChip` ignores a `data-bag-beside` element that is not shown.
+- Check new pages with axe-core (0 violations) and by tabbing through at desktop and phone.
+
 ## Backend (`backend/`, Phase 4)
 - Run: `cd backend && npm install && npm run dev` → http://localhost:4000 (`/health`). The site reaches it through the Vite proxy (`/api` in `frontend/vite.config.js`), like the Vercel rewrite later. Tests: `npm test` (node:test + supertest), must pass before every backend commit.
 - Settings: `backend/.env` (gitignored), dummies in `.env.example`, checked by zod in `src/config/env.js`. With `MONGODB_URI` empty, development starts a private one-member replica set on port 27027 with the installed MongoDB (`src/config/localDb.js`, data in `backend/.data/`, gitignored). Do not touch the owner's MongoDB Windows service (27017).
@@ -386,5 +397,6 @@ Data and server
 - [x] 8.1 README: pitch, demo notice, 8 screenshots in docs/screenshots, features, stack, security summary, ₹0 checklist, how to run, credits, status. Live address and licence still to fill
 - [x] 8.6 Deployment guide: docs/DEPLOY.md, the owner's own steps (Atlas M0, optional Cloudinary, Render free, Vercel Hobby, no card anywhere) with checks after deploying and troubleshooting; nothing deployed
 - [x] 8.3 Cost checklist: free limits of Vercel, Render, Atlas, Cloudinary and GitHub, checked on their own pages on 23 December 2026, with what happens at each limit (docs/DEPLOY.md), cost ₹0
-- [ ] PAUSED 23 December 2026: 7.4 (accessibility fixes) on `wip/7.4` and 7.8 (Phase 7 review fixes) on `wip/7.8`, both built and waiting for tests; then 7.3, 8.4, 8.5 (push, owner approves), 8.7. Resume point: top of PLAN.md
+- [x] 7.4 Accessibility pass (WCAG 2.2 AA): night-story buttons and hero logo clickable, pause button for the moving bands, AR popover and hotspot keyboard order without loops, wake note steps away from focus, headings stay readable to screen readers, product header clickable over the fading name; axe clean on 7 pages at desktop and phone
+- [ ] Next: 7.8 (Phase 7 review fixes, on `wip/7.8`, waiting for its browser test), then 7.3, 8.4, 8.5 (push, owner approves), 8.7. Resume point: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

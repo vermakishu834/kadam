@@ -61,10 +61,10 @@ export default function Colours() {
             <button
               type="button"
               onClick={() => copy(id)}
-              aria-label={`Copy ${name}, ${hex(id)}`}
               className={`${surface} group flex size-full cursor-pointer items-start px-gutter py-5 text-left focus-visible:-outline-offset-8 md:px-5 md:pt-6`}
             >
               <span className="block transition-transform duration-300 ease-spring group-hover:translate-x-2 motion-reduce:transition-none md:group-hover:translate-x-0 md:group-hover:translate-y-2">
+                <span className="sr-only">Copy </span>
                 <span className="block font-display text-title font-bold">{name}</span>
                 <span className="relative block overflow-hidden tabular-nums">
                   <span className={`block transition-transform duration-300 ease-stride ${copied === id ? '-translate-y-full' : ''}`}>{hex(id)}</span>

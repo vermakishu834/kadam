@@ -12,7 +12,8 @@ export default function Type() {
         const scrollTrigger = { trigger: '.rows', start: 'top bottom', end: 'bottom top', scrub: 0.5 };
         gsap.fromTo('.row-left', { xPercent: 4 }, { xPercent: -26, ease: 'none', scrollTrigger });
         gsap.fromTo('.row-right', { xPercent: -34 }, { xPercent: -4, ease: 'none', scrollTrigger });
-        gsap.from('.fonts > div', { y: (i) => 70 + i * 60, autoAlpha: 0, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.fonts', start: 'top 92%', end: 'top 50%', scrub: 0.5 } });
+        // No fade: half-faded words could not be read while they were on screen.
+        gsap.from('.fonts > div', { y: (i) => 70 + i * 60, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.fonts', start: 'top 92%', end: 'top 50%', scrub: 0.5 } });
         gsap.from('.baseline', { scaleX: 0, duration: 1, ease: 'push', scrollTrigger: { trigger: '.tester', start: 'top 80%', once: true } });
       });
     },

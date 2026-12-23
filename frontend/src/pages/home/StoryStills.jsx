@@ -9,7 +9,7 @@ export default function StoryStills() {
   // Only a soft fade, so it also suits visitors who asked for less motion.
   useGSAP(
     () => {
-      gsap.utils.toArray('.still').forEach((still) => gsap.from(still, { autoAlpha: 0, duration: 0.6, scrollTrigger: { trigger: still, start: 'top 85%', once: true } }));
+      gsap.utils.toArray('.still').forEach((still) => gsap.from(still, { opacity: 0, duration: 0.6, scrollTrigger: { trigger: still, start: 'top 85%', once: true } }));
     },
     { scope: root },
   );

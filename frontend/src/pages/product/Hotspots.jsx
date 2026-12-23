@@ -96,6 +96,10 @@ export default function Hotspots({ type, open, onOpen, colours }) {
         const y = clamp(16, box.height - box.cardHeight - 16, spot.y - box.cardHeight / 2);
         card.current.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       });
+      // Close is after all the markers in the page. It is a Tab stop of its own only when no marker follows
+      // the open one; otherwise Tab from the last marker would land on it and go round for ever.
+      const close = card.current.querySelector('button');
+      if (close) close.tabIndex = seen.slice(current.current + 1).some(Boolean) ? -1 : 0;
     };
     return () => {
       stage.onPins = null;
@@ -127,6 +131,24 @@ export default function Hotspots({ type, open, onOpen, colours }) {
 
   const spot = spots[open];
 
+  // The card is after all the markers in the page, so Tab is led by hand: marker > Close > next marker.
+  const marker = (i) => root.current.querySelectorAll('.spot')[i];
+  const nextMarker = () => [...root.current.querySelectorAll('.spot')].slice(open + 1).find((pin) => pin.style.visibility !== 'hidden');
+  const toCard = (event, i) => {
+    // Into the card: Tab from its own marker, or Shift+Tab from the marker after it.
+    if (event.key !== 'Tab' || open === null) return;
+    if (event.shiftKey ? nextMarker() !== marker(i) : open !== i) return;
+    event.preventDefault();
+    card.current.querySelector('button').focus();
+  };
+  const fromCard = (event) => {
+    if (event.key !== 'Tab') return;
+    const next = event.shiftKey ? marker(open) : nextMarker();
+    if (!next) return; // past the last marker: on to the viewer's buttons
+    event.preventDefault();
+    next.focus();
+  };
+
   return (
     <div ref={root} className="spot-layer pointer-events-none absolute inset-0 z-40">
       {spots.map(({ name }, i) => (
@@ -137,6 +159,7 @@ export default function Hotspots({ type, open, onOpen, colours }) {
           aria-expanded={open === i}
           aria-controls="spot-card"
           onClick={() => onOpen(open === i ? null : i)}
+          onKeyDown={(event) => toCard(event, i)}
           className="spot group pointer-events-auto invisible absolute top-0 left-0 -mt-5 -ml-5 grid size-10 place-items-center"
         >
           {/* Entrance on the outer span, breathing on the ring, hover on the dot: one motion each. */}
@@ -160,7 +183,7 @@ export default function Hotspots({ type, open, onOpen, colours }) {
               <span className="block size-5 outline-2 outline-midnight/20" style={{ background: colours[spot.region] }} aria-hidden="true" />
               The colour on this pair
             </p>
-            <button type="button" onClick={() => onOpen(null)} className="spot-line mt-3 text-caption font-semibold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={() => (marker(open).focus(), onOpen(null))} onKeyDown={fromCard} className="spot-line mt-3 text-caption font-semibold underline decoration-2 underline-offset-4">
               Close
             </button>
           </div>

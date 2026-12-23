@@ -34,7 +34,9 @@ export function addClimb(timeline, root, { layout, sky }) {
   // fromTo everywhere: the start of each move is fixed, whatever the shoe was doing before.
   const move = (from, to, duration, ease, at) => timeline.fromTo(stage.shoe, from, { ...to, duration, ease, immediateRender: false }, at);
 
-  timeline.to(foot, layout === 'phone' ? { yPercent: 100, duration: 0.3 } : { autoAlpha: 0, y: -30, duration: 0.2 }, 0);
+  timeline.to(foot, layout === 'phone' ? { yPercent: 100, duration: 0.3 } : { opacity: 0, y: -30, duration: 0.2 }, 0);
+  // Faded text stays readable for screen readers; the buttons must also leave the keyboard's path.
+  if (layout !== 'phone') timeline.set(foot.querySelectorAll('a'), { visibility: 'hidden' }, 0.2);
   TURNS.slice(1).forEach((turn, i) => {
     const at = 0.12 + i * 1.1;
     // The staircase slides past while the shoe hops, so it looks like the shoe travels.

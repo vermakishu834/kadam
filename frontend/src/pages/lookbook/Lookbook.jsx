@@ -306,7 +306,7 @@ export default function Lookbook() {
           </div>
 
           {/* The hours of the day: where you are, and a way to jump. Only where the day travels sideways. */}
-          <nav ref={rail} aria-label="Hours of the day" className="on-rice absolute top-8 right-gutter z-30 hidden bg-surface px-5 pt-3 pb-2 drop-shadow-lift travel:block md:top-10">
+          <nav ref={rail} data-bag-beside aria-label="Hours of the day" className="on-rice absolute top-8 right-gutter z-30 hidden bg-surface px-5 pt-3 pb-2 drop-shadow-lift travel:block md:top-10">
             <ul className="flex gap-5">
               {LOOKS.map(({ id, name, time }) => (
                 <li key={id}>

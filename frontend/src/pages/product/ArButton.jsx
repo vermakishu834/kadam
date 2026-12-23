@@ -5,6 +5,8 @@
 // Computers have no camera to place things with, so they show a QR code that opens this page on a phone.
 // The popover is a native [popover]: the browser puts it in the top layer (above the 3D canvas) and
 // closes it with Escape or a click outside. Its motion is plain CSS (.ar-pop in index.css).
+// The keyboard goes into it when it opens; when the focus leaves it, it closes, so it never stays over
+// the buttons it covers.
 import { useEffect, useId, useRef, useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
 
@@ -101,8 +103,31 @@ export default function ArButton({ slug, name }) {
       });
       el.toggleAttribute('data-above', !below);
     };
+    const moveFocus = (event) => {
+      if (event.newState === 'open') el.focus({ preventScroll: true });
+      else if (document.activeElement === document.body) anchor.current?.querySelector('button').focus({ preventScroll: true });
+    };
+    // Its button is inside `anchor` too: a click there is left to the browser, which closes it.
+    const leave = ({ relatedTarget }) => {
+      if (relatedTarget && !anchor.current.contains(relatedTarget) && el.matches(':popover-open')) el.hidePopover();
+    };
+    // Shift+Tab would go back to the button and leave the popover open over the page: close it instead.
+    const back = (event) => {
+      if (event.key !== 'Tab' || !event.shiftKey || event.target !== el) return;
+      event.preventDefault();
+      el.hidePopover();
+      anchor.current.querySelector('button').focus({ preventScroll: true });
+    };
+    el.addEventListener('keydown', back);
     el.addEventListener('beforetoggle', place);
-    return () => el.removeEventListener('beforetoggle', place);
+    el.addEventListener('toggle', moveFocus);
+    el.addEventListener('focusout', leave);
+    return () => {
+      el.removeEventListener('keydown', back);
+      el.removeEventListener('beforetoggle', place);
+      el.removeEventListener('toggle', moveFocus);
+      el.removeEventListener('focusout', leave);
+    };
   }, []);
 
   const phone = kind === 'quicklook' || kind === 'sceneviewer';
@@ -118,7 +143,7 @@ export default function ArButton({ slug, name }) {
         See it on your floor
       </Button>
       {!phone && (
-        <div ref={pop} id={id} popover="auto" role="dialog" className="ar-pop fixed w-88 max-w-[calc(100vw-2rem)] overflow-visible border-0 bg-transparent p-0 drop-shadow-lift" aria-labelledby={`${id}-title`}>
+        <div ref={pop} id={id} popover="auto" role="dialog" tabIndex={-1} className="ar-pop fixed w-88 max-w-[calc(100vw-2rem)] overflow-visible border-0 bg-transparent p-0 drop-shadow-lift" aria-labelledby={`${id}-title`}>
           <div className="stepped on-rice bg-surface p-5 text-fg [--notch:12px]">
             {kind === 'qr' ? (
               <>

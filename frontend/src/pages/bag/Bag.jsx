@@ -166,7 +166,7 @@ export default function Bag() {
           )}
 
           {!loaded && (
-            <div aria-busy="true" aria-label="Loading your bag" className="mt-12 grid gap-6 lg:w-2/3">
+            <div role="status" aria-busy="true" aria-label="Loading your bag" className="mt-12 grid gap-6 lg:w-2/3">
               {[0, 1].map((i) => (
                 <div key={i} className="grid grid-cols-[6rem_1fr] gap-5 border-t-2 border-fg/20 pt-6 sm:grid-cols-[9rem_1fr]">
                   <div className="aspect-square bg-fg/8" />

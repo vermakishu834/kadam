@@ -58,7 +58,7 @@ export default function BagChip({ path, hidden }) {
       const el = chip.current;
       const beside = document.querySelector('[data-bag-beside]')?.getBoundingClientRect();
       el.style.right = el.style.top = '';
-      if (!beside) return;
+      if (!beside?.width) return; // a marked element that is not shown at this size
       const right = document.documentElement.clientWidth - beside.left + 20;
       const logo = document.querySelector('[aria-label="KADAM, home"]')?.getBoundingClientRect();
       // No room between the logo and the link (a phone): sit under the link instead.

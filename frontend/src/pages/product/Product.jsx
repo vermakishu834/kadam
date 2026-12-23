@@ -137,12 +137,14 @@ function ProductPage({ product }) {
 
         const { words } = SplitText.create('.closer-words', { type: 'words', aria: 'none' });
         gsap.set(words, { opacity: 0.18 });
-        gsap.set('.closer-text', { autoAlpha: 0, y: 60 });
+        gsap.set('.closer-text', { opacity: 0, y: 60 });
         const stand = { x: STAND[layout].x, ground: STAND[layout].ground, scale: STAND[layout].scale };
         const move = { ease: 'push', duration: 1, immediateRender: false };
         gsap
           .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-          .to('.show-words', { y: -90, autoAlpha: 0, duration: 0.35 }, 0)
+          // Opacity keeps the name for screen readers; visibility takes the buttons out of the Tab order.
+          .to('.show-words', { y: -90, opacity: 0, duration: 0.35 }, 0)
+          .set('.show-price, [data-above-drag]', { visibility: 'hidden' }, 0.35)
           .to('.show-slide', { yPercent: 101, duration: 0.6, ease: 'push' }, 0.05)
           .to('.show-drift', { xPercent: -22, duration: 2.3 }, 0)
           // The shoe goes to the middle of the 3D world, and the camera flies up to it.
@@ -151,7 +153,7 @@ function ProductPage({ product }) {
           .to(photo.current.firstElementChild, { scale: supported ? 1 : 1.2, duration: 1, ease: 'push' }, 0.05)
           .fromTo(stage.camera, { ...CAMERA }, { ...CLOSE[layout], ...move }, 0.05)
           .fromTo(stage.camera, { turn: CLOSE[layout].turn }, { turn: CLOSE[layout].turn + 0.35, duration: 1.25, immediateRender: false }, 1.05)
-          .to('.closer-text', { autoAlpha: 1, y: 0, duration: 0.3, ease: 'stride' }, 0.75)
+          .to('.closer-text', { opacity: 1, y: 0, duration: 0.3, ease: 'stride' }, 0.75)
           .to(words, { opacity: 1, stagger: 0.05, duration: 0.1 }, 0.95)
           .set({}, {}, 2.3);
       });
@@ -204,7 +206,8 @@ function ProductPage({ product }) {
               <img data-shoe-picture src={picture(slug)} width="900" height={sideHeight(type)} alt={`${name} shoe, side view`} className="size-full object-contain" />
             </div>
 
-            <header className="relative flex items-center justify-between px-gutter pt-8 md:pt-10 short:pt-4">
+            {/* z-10: the name block fades out while moving up over the header, and must not take its clicks. */}
+            <header className="relative z-10 flex items-center justify-between px-gutter pt-8 md:pt-10 short:pt-4">
               <Link to="/" aria-label="KADAM, home" className="inline-block">
                 <Logo drawing={logo.horizontal} className="w-36 md:w-44" />
               </Link>
@@ -221,7 +224,7 @@ function ProductPage({ product }) {
                 ))}
               </h1>
               <p className="show-text max-w-[19rem] text-lead text-balance font-medium short:text-caption">{line}</p>
-              <div className="show-text mt-4 flex flex-wrap items-center gap-x-6 short:mt-1">
+              <div className="show-text show-price mt-4 flex flex-wrap items-center gap-x-6 short:mt-1">
                 <p className="font-display text-title font-extrabold">{rupees(price)}</p>
                 <Heart slug={slug} />
               </div>
@@ -236,7 +239,7 @@ function ProductPage({ product }) {
               </div>
             </div>
 
-            <div className="closer-text absolute inset-x-0 bottom-[7svh] px-gutter landscape:top-0 landscape:right-auto landscape:bottom-0 motion-safe:landscape:flex landscape:w-[46vw] landscape:items-center motion-reduce:hidden">
+            <div className="closer-text pointer-events-none absolute inset-x-0 bottom-[7svh] px-gutter landscape:top-0 landscape:right-auto landscape:bottom-0 motion-safe:landscape:flex landscape:w-[46vw] landscape:items-center motion-reduce:hidden">
               <p className="closer-words font-display text-title leading-snug font-bold text-balance landscape:text-[min(3vw,7.5svh)]">{description}</p>
             </div>
           </div>

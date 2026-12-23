@@ -14,6 +14,12 @@ const PICTURE = 'absolute inset-0 size-full object-contain transition-opacity du
 // Three letters fill the card; longer words get smaller. Vowel signs do not count.
 const fit = (word) => 3 / Math.max(3, word.match(/[\u0904-\u0939]/g).length);
 
+// The browser judges by where the card is at this moment, but it may still be rising into place (or
+// drifting with the scroll). For the keyboard, bring its real place (the li, never moved) into view.
+const showLink = (event) => {
+  if (event.target.matches(':focus-visible')) event.target.closest('li').scrollIntoView({ block: 'nearest' });
+};
+
 export default function ProductCard({ product, hidden, ripple }) {
   // Today's price, line and stock from the server once they arrive (stores/live.js).
   const { slug, name, hindi, line, price, pose, surface, sizes } = useLiveProduct(product);
@@ -48,7 +54,7 @@ export default function ProductCard({ product, hidden, ripple }) {
           <header className="flex items-baseline justify-between gap-4">
             <h2 className="font-display text-title leading-none font-extrabold text-mark">
               {/* The link covers the whole card. */}
-              <Link to={`/product/${slug}`} onClick={() => takeOff(slug, card.current, box.current)} className="outline-none focus-visible:outline-none! after:absolute after:inset-0 after:z-10 focus-visible:after:outline-4 focus-visible:after:-outline-offset-8">
+              <Link to={`/product/${slug}`} onClick={() => takeOff(slug, card.current, box.current)} onFocus={showLink} className="outline-none focus-visible:outline-none! after:absolute after:inset-0 after:z-10 focus-visible:after:outline-4 focus-visible:after:-outline-offset-8">
                 {name}
               </Link>
             </h2>

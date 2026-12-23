@@ -2,6 +2,8 @@
 // like stairs; the shoe hops, turns around, changes colour and lands on a new block.
 // Every part has two wrappers: the class `colour-*` is moved by the scroll timeline (colours.js),
 // the class `pick-*` by a click. So the two can never fight over the same element.
+// On the pinned screen this section lies over the hero and the night story, so only the buttons take
+// the pointer: everything else lets clicks through.
 import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP, REDUCED } from '../../motion/gsap.js';
 import { stage, useStage } from '../../three/canvas/stage.js';
@@ -63,7 +65,7 @@ export default function Colours({ still = false }) {
   });
 
   return (
-    <section ref={root} className={`colours ${still ? 'relative h-svh overflow-hidden' : 'absolute inset-0'}`} aria-labelledby="colours-title">
+    <section ref={root} className={`colours ${still ? 'relative h-svh overflow-hidden' : 'pointer-events-none absolute inset-0'}`} aria-labelledby="colours-title">
       <h2 id="colours-title" className="sr-only">
         Choose a colour
       </h2>
@@ -97,7 +99,7 @@ export default function Colours({ still = false }) {
         </div>
       ))}
 
-      <fieldset className="colour-bar absolute inset-x-0 bottom-[5svh] z-10 mx-gutter landscape:right-auto landscape:bottom-[8svh] short:bottom-[4svh]">
+      <fieldset className="colour-bar pointer-events-auto absolute inset-x-0 bottom-[5svh] z-10 mx-gutter landscape:right-auto landscape:bottom-[8svh] short:bottom-[4svh]">
         <legend className="sr-only">Colour of the shoe</legend>
         <div className="on-night stepped relative flex bg-surface px-3 pt-4 pb-3">
           {COLOURS.map(({ id, name }, i) => (
