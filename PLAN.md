@@ -305,7 +305,8 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 
 ### [ ] 8.7 Final review and report
 - **8.7a done 23 Dec (before the push, does not depend on it):** the reviewer read all changes since 6.3: no security hole or data-loss bug. MUST FIX were stale public docs (README status, SECURITY.md test count). Fixed with 5 small items: upload 503 shows its message instead of "waking" (api.js), "Order cancelled." on a cancelled confirmation, no GSAP warning on an empty checkout, distinct saved-design labels, admin chart covers the whole oldest Indian day (with a test). Tester PASS, 131 tests. Open notes 3, 4, 6, 7 accepted (390 px wrap by design, CORS preflight carries no data, narrow suspension race, THREE.Clock warning comes from R3F). The new stats test guards 18.5 of 24 hours (not between 00:00 and 05:30 IST); fine for now.
-- **Still to do after the owner's 8.5 answer:** README licence and live address; optional retake of `phones.webp` (third phone mid-transition) and `admin-dashboard.webp` (tidier demo data); final report.
+- **8.7b done:** `phones.webp` and `admin-dashboard.webp` retaken (8853434); the dashboard revenue figure overflowed its column from ₹1 lakh, fixed with container units (checked 320 to 1920 px up to ₹99,99,999). LEARNING entry for 8.7b goes in with the final 8.7 docs.
+- **Still to do after the owner's 8.5 answer:** README licence and live address; final report.
 - The reviewer goes over all changes since 6.3. Every MUST FIX is fixed and tested.
 - `CLAUDE.md` Progress is complete.
 - The owner gets the final summary: what was built, what was tested, what is left, and the exact commands.

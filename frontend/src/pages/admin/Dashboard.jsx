@@ -83,9 +83,15 @@ export default function Dashboard() {
                 ['Customers', stats.customers.toLocaleString('en-IN')],
                 ['Shoes on sale', stats.products.toLocaleString('en-IN')],
               ].map(([term, value], i) => (
-                <div key={term} className={`flex flex-col-reverse gap-1 px-4 py-5 ${i % 2 ? 'border-l border-fg/15' : ''} ${i === 2 ? 'max-lg:border-t max-lg:pl-0 lg:border-l' : ''} ${i === 3 ? 'max-lg:border-t' : ''} ${i === 0 ? 'pl-0' : ''}`}>
+                <div key={term} className={`@container flex min-w-0 flex-col-reverse gap-1 px-4 py-5 ${i % 2 ? 'border-l border-fg/15' : ''} ${i === 2 ? 'max-lg:border-t max-lg:pl-0 lg:border-l' : ''} ${i === 3 ? 'max-lg:border-t' : ''} ${i === 0 ? 'pl-0' : ''}`}>
                   <dt className="text-caption font-semibold text-soft">{term}</dt>
-                  <dd className="font-display text-headline leading-none font-bold tabular-nums">{value}</dd>
+                  {/* One line in its column: a long figure shrinks, a short one stays headline size. The dd keeps
+                      the headline size, so all four still sit on one baseline. */}
+                  <dd className="font-display text-headline leading-none font-bold whitespace-nowrap tabular-nums">
+                    <span className="text-[length:min(1em,190cqi/var(--chars))]" style={{ '--chars': value.length }}>
+                      {value}
+                    </span>
+                  </dd>
                 </div>
               ))}
             </dl>
