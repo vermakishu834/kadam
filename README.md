@@ -162,10 +162,10 @@ The scripts that rebuild models, pictures, logo and fonts are in [`scripts/packa
 
 **Speed** (Lighthouse, measured on a busy development machine): most pages score 76-96 on phone and 98-100 on desktop. The 3D home page is lower: 62-68 on phone, 81-88 on desktop.
 
-**Still to do:** deployment (the owner follows [docs/DEPLOY.md](docs/DEPLOY.md)), a test on a real phone, and the licence. See [PLAN.md](PLAN.md).
+**Still to do:** deployment (see [docs/DEPLOY.md](docs/DEPLOY.md)) and a test on a real phone. See [PLAN.md](PLAN.md).
 
 [LEARNING.md](LEARNING.md) holds explanations and interview questions for the steps.
 
 ## Licence
 
-To be chosen by the owner. There is no licence file yet.
+[MIT](LICENSE) for the project's own code. The 3D models (CC BY 4.0) and the fonts (SIL Open Font License) keep their own licences; see Credits.
