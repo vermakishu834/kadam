@@ -150,6 +150,11 @@ test('K-07: failed logins, rate limits, admin refusals and token reuse are logge
   assert.equal(failed.route, '/api/auth/login');
   assert.doesNotMatch(lines.join('\n'), /not-the-password-77|log-test-person/);
 
+  await post('/api/auth/change-password', { currentPassword: 'not-the-password-77', newPassword: 'another good long one' }).expect(403);
+  assert.equal(last('password-check-failed').route, '/api/auth/change-password');
+  assert.equal(last('password-check-failed').email, 'lo***@example.com');
+  assert.doesNotMatch(lines.join('\n'), /not-the-password-77|another good long one|log-test-person/);
+
   await agent.get('/api/admin/stats').expect(404);
   assert.equal(last('admin-refused').status, 404);
   await agent.get('/api/admin/users').expect(403);
@@ -176,7 +181,12 @@ test('K-09: repeated characters, straight runs and listed passwords are refused'
   for (const password of refused) assert.equal(newPassword.safeParse(password).error?.issues.at(-1).message, 'This password is too easy to guess.', password);
   for (const password of [PASSWORD, 'kadam2026', 'aaaaaaab', '13572468x']) assert.ok(newPassword.safeParse(password).success, password);
 
+  // Too short gets only the length message, also when it is a run or one character.
+  for (const password of ['abc', '1111111']) assert.deepEqual(newPassword.safeParse(password).error.issues.map(({ message }) => message), ['Use at least 8 characters.'], password);
+
   const me = await visitor();
   const res = await me.post('/api/auth/change-password', { currentPassword: PASSWORD, newPassword: 'abcdefgh' }).expect(400);
   assert.deepEqual(res.body.details, [{ field: 'body.newPassword', message: 'This password is too easy to guess.' }]);
+  const own = await me.post('/api/auth/change-password', { currentPassword: PASSWORD, newPassword: me.email.toUpperCase() }).expect(400);
+  assert.deepEqual(own.body.details, [{ field: 'body.newPassword', message: 'Do not use your email as the password.' }]);
 });

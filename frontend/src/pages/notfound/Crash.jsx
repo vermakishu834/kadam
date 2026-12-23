@@ -11,6 +11,10 @@ export default function Crash() {
       <button type="button" onClick={() => window.location.reload()} className="stepped mt-8 cursor-pointer bg-accent px-8 pt-4.5 pb-3.5 text-body font-bold text-on-accent active:translate-y-0.5">
         Reload
       </button>
+      {/* A plain link on purpose: the router may be what broke. */}
+      <a href="/" className="mt-4 py-3 text-body font-bold underline underline-offset-4 hover:text-mark">
+        Back home
+      </a>
     </main>
   );
 }

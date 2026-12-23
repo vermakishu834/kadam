@@ -19,6 +19,7 @@ import logo from '../../data/logo.json';
 import BagLine from './BagLine.jsx';
 import Amount from './Amount.jsx';
 
+const MOST_PAIRS = 10; // per order; the server's rule (schemas/cart.js)
 const pairsText = (n) => `${n} ${n === 1 ? 'pair' : 'pairs'}`;
 const isReduced = () => window.matchMedia(REDUCED).matches;
 
@@ -242,13 +243,14 @@ export default function Bag() {
                   </div>
                 </dl>
                 {trouble && <p className="mt-5 text-caption font-bold">Pairs marked in red are not counted. Change or remove them to go on.</p>}
+                {view.pairs > MOST_PAIRS && <p id="bag-limit" className="mt-5 text-caption font-bold">An order can hold at most {MOST_PAIRS} pairs.</p>}
                 <div className="mt-8">
                   {member ? (
                     trouble ? (
                       <p className="text-caption">Your bag is saved in your account.</p>
                     ) : (
                       <>
-                        <Button to="/checkout" className="w-full [&>span]:text-center">
+                        <Button key={view.pairs > MOST_PAIRS ? 'over' : 'ok'} to={view.pairs > MOST_PAIRS ? undefined : '/checkout'} aria-describedby={view.pairs > MOST_PAIRS ? 'bag-limit' : undefined} disabled={view.pairs > MOST_PAIRS} className="w-full [&>span]:text-center">
                           Go to checkout
                         </Button>
                         <p className="mt-3 text-caption text-soft">Your bag is saved in your account.</p>

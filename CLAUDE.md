@@ -218,6 +218,7 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `Amount.jsx`: only the changed digits slide (Motion), up when the number grows. Use it for prices that change on click; `RollingNumber` is for numbers that roll in on scroll.
 - Phones: `.bag-bar` floats at the bottom with the subtotal until the summary comes into view (ScrollTrigger), `aria-hidden` because the summary says the same.
 - Members get "Go to checkout" when no line has a problem; guests "Log in to check out" (`?next=/bag`).
+- Above 10 pairs (the server's per-order cap) the bag shows a note and members get a disabled "Go to checkout" (`aria-describedby` on the note, a `key` so it remounts and `useMagnetic` binds again).
 
 ## Checkout and orders (`src/pages/checkout/`, `src/pages/orders/`)
 - Members only: `useMember()` (`pages/account/useMember.js`) sends guests to `/login?next=<this page>`, once, with the path it started on (the shell keeps the old page while /login slides in). The server checks again anyway.
@@ -300,6 +301,8 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - Models and pictures are cached for 7 days under fixed names.
 - `backend/test/vercelConfig.test.js` guards vercel.json (secret only as `$ORIGIN_SECRET`, header name matches the backend, SPA fallback skips asset folders, CSP essentials). Vercel allows `routes` next to `rewrites`/`headers` (docs, October 2026); with both, `src` matching is case-sensitive.
 - Orders: at most 3 open (placed or packed) per account and 10 pairs per order (`schemas/cart.js`); a test that places more must ship or cancel some first.
+- The idempotency fallback covers everything after the first key lookup, the cart read included: any error there first looks for the order by key (same user and key only); real 409s still reach the visitor.
+- Change-password refuses the account's own email (checked in the route, message OWN_EMAIL) and logs a wrong current password as `password-check-failed` (masked email).
 - `rejectOperators` also refuses bodies nested deeper than 20 levels (400).
 - Security events go through `securityEvent(req, event, more)` (`lib/securityLog.js`): never a password, token, cookie, body or whole email. It writes with `log.info`; tests pass a log without it.
 - A login ends 30 days after it began (`FAMILY_DAYS`). End logins only with `endFamily`/`endAllFor`: they mark used-up rows too, which a refresh under way checks.
@@ -398,5 +401,6 @@ Data and server
 - [x] 8.6 Deployment guide: docs/DEPLOY.md, the owner's own steps (Atlas M0, optional Cloudinary, Render free, Vercel Hobby, no card anywhere) with checks after deploying and troubleshooting; nothing deployed
 - [x] 8.3 Cost checklist: free limits of Vercel, Render, Atlas, Cloudinary and GitHub, checked on their own pages on 23 December 2026, with what happens at each limit (docs/DEPLOY.md), cost ₹0
 - [x] 7.4 Accessibility pass (WCAG 2.2 AA): night-story buttons and hero logo clickable, pause button for the moving bands, AR popover and hotspot keyboard order without loops, wake note steps away from focus, headings stay readable to screen readers, product header clickable over the fading name; axe clean on 7 pages at desktop and phone
-- [ ] Next: 7.8 (Phase 7 review fixes, on `wip/7.8`, waiting for its browser test), then 7.3, 8.4, 8.5 (push, owner approves), 8.7. Resume point: top of PLAN.md
+- [x] 7.8 Phase 7 review fixes: a same-key retry gets its order back even if it commits mid-request, the account email is refused as a new password, wrong current passwords are logged, the bag stops checkout above 10 pairs, the crash page links home; 131 tests
+- [ ] Next: 7.3 (Lighthouse on the production build), then 8.4, 8.5 (push, owner approves), 8.7. Resume point: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

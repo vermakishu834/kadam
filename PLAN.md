@@ -3,12 +3,11 @@
 Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 under way.**
 
 **Resumed 23 December 2026 (owner said "continue"). Current state:**
-- **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7 9520a43, 7.7b 0b5089a, 8.3 309cdb6, 7.4 (merged from `wip/7.4` after its test and one fix round). Backend: 130 tests pass on main.
-- **`wip/7.8`** (95ae0cb, on top of 309cdb6): the Phase 7 review fixes (same-key checkout retry returns its order even if it commits mid-request, account email refused as a new password, wrong current password logged, bag stops checkout above 10 pairs, crash page "Back home" link, short passwords get the length message). Builder checks: 131 tests pass, build passes. Not browser-tested yet (bag with 11+ pairs logged in and as guest; crash page link).
-- **Resume order:** (1) done: 7.4 tested and merged; (2) test `wip/7.8` in the browser and merge with its docs (Bag.jsx touches both: 7.4 changed the loading div ~169, 7.8 the checkout button ~252); (3) 7.3 Lighthouse on the production build when the machine is quiet (memory was very low); (4) Phase 7 summary to the owner with "Cost check: ₹0"; (5) 8.4 secret scan and npm audit; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7 final review and report.
+- **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7 9520a43, 7.7b 0b5089a, 8.3 309cdb6, 7.4 060b0c5 (after one fix round), 7.8 (Phase 7 review fixes: same-key checkout retry returns its order, own email refused as a new password, wrong current password logged, bag stops checkout above 10 pairs, crash page "Back home" link). Backend: 131 tests pass on main.
+- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) 7.3 Lighthouse on the production build when the machine is quiet (memory was very low); (4) Phase 7 summary to the owner with "Cost check: ₹0"; (5) 8.4 secret scan and npm audit; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7 final review and report.
 - No servers are running. No git worktrees are registered (two empty leftover folders under `.claude/worktrees/` are gitignored and harmless).
 
-**Where we are:** Phase 6 done. Phase 7: 7.1, 7.2, 7.4, 7.5, 7.6, 7.7, 7.7b done; 7.8 built on `wip/7.8`, waiting for its browser test; 7.3 not started. Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.6 done; 8.4 next; 8.5 waits for the owner; 8.7 last.
+**Where we are:** Phase 6 done. Phase 7: 7.1, 7.2, 7.4, 7.5, 7.6, 7.7, 7.7b, 7.8 done; 7.3 next. Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.6 done; 8.4 next; 8.5 waits for the owner; 8.7 last.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
@@ -210,6 +209,13 @@ Agents: **researcher** (reads only), **coder** (backend, logic, config), **ui-de
 - **Goal:** each approved fix gets a test and a `SECURITY.md` row. One commit, or one per group if there are many.
 - **Agent:** coder, then tester. Phase 7 ends with the reviewer over all Phase 7 changes and "Cost check: ₹0".
 - Optional, owner's choice: a 5-minute real-phone check with `npm run phone` (AR, touch, smoothness). Steps 1.7, 2.6 and 3.7 were never tried on a real phone, and Playwright cannot test AR or real smoothness.
+
+### [x] 7.7b Crafted cookies (found by the 7.7 tester)
+- Done: a `j:` cookie no longer causes a 500; non-string cookies count as missing. 130 tests.
+
+### [x] 7.8 Phase 7 review fixes
+- The reviewer found no MUST FIX; its 2 SHOULD FIX and 4 NICE items were all fixed: same-key checkout retry returns its order even if the first request commits mid-way (race test), the account email refused as a new password, a wrong current password logged with a masked email, short passwords get the length message, the bag explains the 10-pair cap and stops checkout above it, the crash page links home.
+- Tester PASS: 131 tests, build, bag at 11 and 10 pairs (guest and member), crash page triggered and its link works, axe on /bag clean. One small follow-up from the test was fixed before the commit: the checkout button remounts when it crosses the cap (its magnetic effect bound to the old element) and the disabled button points to the note with `aria-describedby`.
 
 ---
 

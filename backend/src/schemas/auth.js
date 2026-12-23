@@ -12,6 +12,7 @@ const RUNS = ['0123456789'.repeat(8), 'abcdefghijklmnopqrstuvwxyz', 'qwertyuiopa
 const BACKWARDS = RUNS.map((run) => [...run].reverse().join(''));
 
 function guessable(password) {
+  if (password.length < 8) return false; // the length message says it better
   const value = password.toLowerCase();
   return COMMON.has(value) || /^(.)\1*$/su.test(value) || [...RUNS, ...BACKWARDS].some((run) => run.includes(value));
 }
@@ -24,11 +25,13 @@ export const newPassword = z
   .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Use at most 72 bytes (72 English letters, fewer in Hindi).')
   .refine((value) => !guessable(value), 'This password is too easy to guess.');
 
+export const OWN_EMAIL = 'Do not use your email as the password.';
+
 const name = z.string().trim().min(1, 'Enter your name.').max(60);
 
 export const signupBody = z
   .strictObject({ name, email, password: newPassword })
-  .refine(({ email: address, password }) => password.toLowerCase() !== address, { path: ['password'], message: 'Do not use your email as the password.' });
+  .refine(({ email: address, password }) => password.toLowerCase() !== address, { path: ['password'], message: OWN_EMAIL });
 
 // Login checks no rules: an old password must still work.
 export const loginBody = z.strictObject({ email, password: z.string().min(1).max(200) });

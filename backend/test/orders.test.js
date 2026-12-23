@@ -1,6 +1,6 @@
 // Addresses and the demo checkout (step 4.5). Catalogue stock at the start: Raat UK 7 has 8 pairs,
 // Badal UK 5 has 1, Lehar is ₹4,799.
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { visitor } from './helpers.js';
@@ -68,6 +68,21 @@ test('a double click makes one order, sent one after the other or at the same mo
   assert.deepEqual(both.map(({ status }) => status).sort(), [200, 201]);
   assert.equal(both[0].body.order.orderNo, both[1].body.order.orderNo);
   assert.equal(await stockOf('lehar', 9), before - 2);
+});
+
+test('a retry whose first request commits just after the key lookup gets that order, not "Your bag is empty."', async () => {
+  const me = await visitor();
+  await add(me, 'aero', 8);
+  const key = randomUUID();
+  let first;
+  // The second request has looked up the key and is about to read the cart: the first one runs now.
+  const hook = mock.method(Cart, 'findOne', async (filter) => {
+    hook.mock.restore();
+    first = (await checkout(me, undefined, key).expect(201)).body.order;
+    return Cart.findOne(filter);
+  });
+  const second = await checkout(me, undefined, key).expect(200);
+  assert.equal(second.body.order.orderNo, first.orderNo);
 });
 
 test('two buyers, one last pair: exactly one gets it, stock never goes below zero', async () => {

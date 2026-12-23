@@ -279,6 +279,8 @@ Known limits:
 | K-11: a login ends 30 days after it began, however often it is refreshed (`services/sessions.js`) | A copied cookie renewed for ever | ends 30 days after it began |
 | K-12: the site sends `Cross-Origin-Opener-Policy: same-origin` (`frontend/vercel.json`) | Another window keeping a handle on the site | `vercelConfig.test.js` |
 | Crafted JSON-style cookies (`j:` values) are treated as missing: auth cookies must be plain strings (`middleware/security.js`) | A 500 from an object where the token code expects text | `security/attacks.test.js`: 11. a crafted "j:" cookie |
+| Step 7.8: changing the password refuses the account's own email, as signup does (`routes/auth.js`) | A password anyone who knows the email would try first | repeated characters, straight runs |
+| Step 7.8: a wrong current password on a password change is logged as `password-check-failed`, email masked (`routes/auth.js`) | Someone at an open session guessing the password unnoticed | are logged, without secrets |
 
 Accepted risks, no code change:
 - **K-08, scripted signups.** A script can make accounts up to the per-address limit (10 per hour).

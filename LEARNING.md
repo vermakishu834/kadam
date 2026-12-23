@@ -288,3 +288,17 @@ See it: `cd frontend && npm run dev`, press Tab on /product/kesar, then scroll t
 ### Interview questions
 1. What is the difference between `opacity: 0` and `visibility: hidden` for accessibility? With opacity 0 the element stays in the accessibility tree and can still be clicked and focused; visibility hidden removes it from screen readers and the Tab order. So text fades with opacity, and faded links also get visibility hidden.
 2. What does WCAG 2.1.2 "No Keyboard Trap" mean, and how did you meet it? Keyboard users must be able to move focus away from any part with Tab or Shift+Tab. The hotspot card used to send Tab back to an earlier marker forever; now focus goes on to the next control.
+
+## 7.8 Phase 7 review fixes
+Explain simply:
+- If the browser repeats a checkout with the same Idempotency-Key while the first request is still finishing, the server now looks for the order by that key before reporting an error, so the visitor gets the order once, never twice.
+- A new password may not be the account's own email.
+- A wrong current password is written to the security log with a masked email.
+- The bag explains the 10-pair limit and stops checkout above it.
+- The crash page has a "Back home" link.
+- How it was checked: 131 backend tests, including a race test that pauses the first request in the gap. Browser checks of the bag at 11 and 10 pairs and of the crash page.
+- How to run: `cd backend && npm test`.
+
+### Interview questions
+1. What is an idempotency key and why does checkout need one? A unique id per checkout attempt. Repeating the request with the same key returns the same order, so a retry after a network drop never creates two orders.
+2. How do you test a race condition? Make the gap happen on purpose with a hook that runs the second request at the exact moment between two steps, then check there is only one result.

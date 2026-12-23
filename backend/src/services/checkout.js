@@ -23,20 +23,23 @@ export async function placeOrder(user, address, key) {
   const earlier = await Order.findOne({ userId: user._id, idempotencyKey: key });
   if (earlier) return { order: earlier, created: false };
 
-  const cart = await Cart.findOne({ userId: user._id });
-  const view = cart ? await viewCart(cart) : { items: [] };
-  if (!view.items.length) throw new HttpError(409, 'Your bag is empty.');
-  const problems = view.items.filter(({ available }) => !available);
-  if (problems.length) throw new HttpError(409, 'Some of your bag cannot be bought. Change it and try again.', problems.map(({ slug, uk, problem }) => ({ slug, uk, problem })));
-
-  // The order is made from exactly these lines (the __v check below), so counting them here is enough.
-  if (cart.items.reduce((sum, { qty }) => sum + qty, 0) > MOST_PAIRS_PER_ORDER) throw new HttpError(409, `An order can hold at most ${MOST_PAIRS_PER_ORDER} pairs.`);
-
-  // withTransaction runs the callback again by itself if it meets another buyer's transaction (a write
-  // conflict). Mongoose's connection.transaction() would also reset created documents before a retry,
-  // which fails on strict schemas; nothing here needs it, because every retry builds the order anew.
-  const session = await mongoose.startSession();
+  // From the cart read on: a same-key request that commits now leaves an empty bag or too little stock,
+  // and the catch below must answer with its order, not with that error.
+  let session;
   try {
+    const cart = await Cart.findOne({ userId: user._id });
+    const view = cart ? await viewCart(cart) : { items: [] };
+    if (!view.items.length) throw new HttpError(409, 'Your bag is empty.');
+    const problems = view.items.filter(({ available }) => !available);
+    if (problems.length) throw new HttpError(409, 'Some of your bag cannot be bought. Change it and try again.', problems.map(({ slug, uk, problem }) => ({ slug, uk, problem })));
+
+    // The order is made from exactly these lines (the __v check below), so counting them here is enough.
+    if (cart.items.reduce((sum, { qty }) => sum + qty, 0) > MOST_PAIRS_PER_ORDER) throw new HttpError(409, `An order can hold at most ${MOST_PAIRS_PER_ORDER} pairs.`);
+
+    // withTransaction runs the callback again by itself if it meets another buyer's transaction (a write
+    // conflict). Mongoose's connection.transaction() would also reset created documents before a retry,
+    // which fails on strict schemas; nothing here needs it, because every retry builds the order anew.
+    session = await mongoose.startSession();
     let order;
     await session.withTransaction(async () => {
       // The account may have been suspended since the request was let in.
@@ -75,12 +78,12 @@ export async function placeOrder(user, address, key) {
     return { order, created: true };
   } catch (err) {
     // The same key at the same moment (a double click): the other request made the order, and this one
-    // then meets a duplicate key, the last pair gone or the open-orders limit.
+    // then meets an emptied bag, a duplicate key, the last pair gone or the open-orders limit.
     const made = await Order.findOne({ userId: user._id, idempotencyKey: key });
     if (made) return { order: made, created: false };
     if (err.code === 11000 && err.keyPattern?.idempotencyKey) throw new HttpError(409, 'This order is being placed. Wait a moment.');
     throw err;
   } finally {
-    await session.endSession();
+    await session?.endSession();
   }
 }

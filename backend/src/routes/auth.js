@@ -9,7 +9,7 @@ import { validate } from '../middleware/validate.js';
 import { authenticate, currentLogin } from '../middleware/auth.js';
 import { issueCsrf } from '../middleware/csrf.js';
 import { limit, byEmail, byUser } from '../middleware/rateLimits.js';
-import { changePasswordBody, loginBody, signupBody } from '../schemas/auth.js';
+import { OWN_EMAIL, changePasswordBody, loginBody, signupBody } from '../schemas/auth.js';
 
 // One message for an unknown email and a wrong password: the answer must not tell which emails have accounts.
 const WRONG = () => new HttpError(401, 'The email or password is wrong.');
@@ -88,7 +88,12 @@ export function authRoutes({ sessions, cookies }) {
   router.post('/change-password', authenticate({ sessions, cookies }), byUser({ minutes: 15, max: 6 }), validate({ body: changePasswordBody }), async (req, res) => {
     const { currentPassword, newPassword } = req.valid.body;
     const user = await User.findById(req.user.id).select('+passwordHash');
-    if (!(await checkPassword(currentPassword, user.passwordHash))) throw new HttpError(403, 'Your current password is wrong.');
+    if (!(await checkPassword(currentPassword, user.passwordHash))) {
+      securityEvent(req, 'password-check-failed', { email: maskEmail(user.email) });
+      throw new HttpError(403, 'Your current password is wrong.');
+    }
+    // Signup's rule; here the email is the account's, not part of the body, so the schema cannot check it.
+    if (newPassword.toLowerCase() === user.email) throw new HttpError(400, 'Some of the request is not valid.', [{ field: 'body.newPassword', message: OWN_EMAIL }]);
     user.passwordHash = await hashPassword(newPassword);
     user.passwordChangedAt = new Date();
     await user.save();
