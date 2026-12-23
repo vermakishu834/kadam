@@ -407,5 +407,6 @@ Data and server
 - [x] 8.4 Pre-push scan: no secrets or private files in the whole history, .env files ignored and never committed, npm audit 0 in all three folders, no file over 5 MB
 - [x] 8.7a Final review fixes: README status made true, upload "not set up" message shown instead of "waking", cancelled orders say so on their confirmation, no GSAP warning on an empty checkout, distinct saved-design names, the admin chart counts the whole oldest Indian day; 131 tests
 - [x] 8.7b README screenshots retaken (three settled phones, tidy dashboard); dashboard figures shrink to fit their column, so ₹1 lakh and more stays on one line
-- [ ] Next: 8.5 push to a new public GitHub repo (WAITING for the owner: approval, noreply email, whether to rewrite old commits' email), then 8.7. Resume point: top of PLAN.md
+- [x] 8.5 Pushed to https://github.com/vermakishu834/kadam: every commit uses the GitHub noreply address (old history rewritten before the first push, backup bundle kept outside the repo), MIT licence. Phase 8 finished, cost ₹0
+- [ ] Deploy (owner asked for it, 23 December 2026): Vercel Hobby + Render free + Atlas M0, no card; waiting for the owner's logins. Resume point: top of PLAN.md
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`
