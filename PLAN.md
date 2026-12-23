@@ -2,12 +2,11 @@
 
 Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 under way.**
 
-**Resumed 23 December 2026 (owner said "continue"). Current state:**
-- **On main (all tested, not pushed):** 6.4a 805a4e7, 6.3b 81c2e17, 6.4b 49180b2, 6.4c 9960a02, 6.5 f7ed632, 7.2 0b36d6d, 7.1 ba67589, 6.7 24f4a96, 6.6 33b3717, 8.2 e8bbe45, 8.2b c47d226, 7.5 33e2aa3, 7.6 report 0339415, 8.1 6f9cf1d, 6.8 743aed6, 8.6 131e324, 7.7 9520a43, 7.7b 0b5089a, 8.3 309cdb6, 7.4 060b0c5 (after one fix round), 7.8 f7ff529 (Phase 7 review fixes: same-key checkout retry returns its order, own email refused as a new password, wrong current password logged, bag stops checkout above 10 pairs, crash page "Back home" link). Backend: 131 tests pass on main.
-- **Resume order:** (1) and (2) done: 7.4 and 7.8 tested and merged, wip branches deleted; (3) done: 7.3 measured; (4) Phase 7 summary sent; (5) done: 8.4 scan PASS; (6) STOP at 8.5 for the owner: push approval, noreply email for new commits, and whether to rewrite old commits' email (K-17); (7) 8.7a review fixes done; the rest of 8.7 after the owner answers 8.5.
-- No servers are running. No git worktrees are registered (two empty leftover folders under `.claude/worktrees/` are gitignored and harmless).
-
-**Where we are:** Phase 6 done. Phase 7: all done (7.1 to 7.8). Phase 8: 8.1, 8.2, 8.2b, 8.3, 8.4, 8.6 done; **8.5 waits for the owner**; 8.7 last.
+**Paused 23 December 2026, after the push. Current state:**
+- **8.5 done:** owner chose noreply for all commits (old history rewritten before the first push; backup bundle at `../kadam-backup-2026-12-23.bundle`) and the MIT licence (f960d84). Pushed to the new public repo https://github.com/vermakishu834/kadam. GitHub shows only the noreply address.
+- **8.7 done:** 8.7a 91254f0, 8.7b 8853434 + f405511. Backend: 131 tests pass.
+- **Deploy (owner's request, 23 December 2026: "website ko free plan par deploy karo"):** platforms Vercel Hobby (site), Render free (backend), Atlas M0 (database), no card anywhere. Atlas CLI 1.60.3 installed (Apache-2.0). Waiting for the owner's three logins: `atlas auth login`, `npx vercel login`, Render sign-in with GitHub + an API key saved to `../render-api-key.txt` (outside the repo).
+- **Resume order:** create the M0 cluster, a `readWrite@kadam` user and `0.0.0.0/0` access with the Atlas CLI; seed and create the admin; create the Render free web service through its API; put the Render name into `frontend/vercel.json`; deploy with the Vercel CLI; fix FRONTEND_ORIGIN and VITE_SITE_URL to the real address; run the checks in docs/DEPLOY.md section 7 and a 3D load check at phone and laptop size; put the live link in the README; push.
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
