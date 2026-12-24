@@ -32,3 +32,6 @@ scripts/model/.source/
 
 # agent worktrees, local only
 .claude/worktrees/
+
+# Vercel CLI link
+.vercel
