@@ -345,3 +345,26 @@ Explain simply:
 ### Interview questions
 1. Why are time zones a common source of bugs, and how do you avoid them? Servers store UTC, but people think in local days. Convert at the edges, compute day boundaries in the user's zone (here Asia/Kolkata), and test times near midnight.
 2. How does your site tell a sleeping server from a real error? A sleeping free server behind the proxy gives 502, 504 or a page without our JSON error. Our own errors always carry a JSON `error` message, so those are shown to the visitor instead of waiting.
+
+## 8.5 Push to GitHub
+Explain simply:
+- The code went to a new public repo: https://github.com/vermakishu834/kadam, with the MIT licence for our own code.
+- Before the first push, every old commit's email was changed to GitHub's private "noreply" address, so the personal Gmail address is not public. A full backup bundle was made first.
+- This is a history rewrite: every commit got a new id (hash), but the code inside is the same.
+- How to check: open any commit on GitHub and add `.patch` to its address; the author line shows the noreply address.
+
+### Interview questions
+1. Why rewrite history before the first push and not after? Once something is public it can be copied or cached. Before the first push nobody has the old history, so rewriting is safe and complete.
+2. What does a licence file change? Without one, all rights are reserved: people may read the code but not reuse it. MIT lets anyone reuse it as long as they keep the copyright notice.
+
+## Deploy at ₹0
+Explain simply:
+- Three free services, none with a card: Vercel Hobby serves the website, Render free runs the Express server, MongoDB Atlas M0 holds the data.
+- The browser only talks to Vercel. Vercel forwards `/api` calls to Render with a secret header, so cookies stay "same site" and nobody can call the server directly (it answers 403 without the secret).
+- The database user can only read and write the `kadam` database. Atlas allows connections from anywhere because Render's free plan has no fixed address, so the long random password is what keeps others out.
+- A push to `main` now redeploys both the site and the server.
+- How it was checked: `/health` says the database is up, the API answers through Vercel, security headers are present, and a headless browser saw the 3D shoe load on laptop and phone sizes.
+
+### Interview questions
+1. Why put the API behind the same domain as the site (a rewrite) instead of calling Render directly? Login cookies are `sameSite=strict`; they are only sent to the same site. Same domain also means no CORS setup for the browser and one place for security headers.
+2. The free server sleeps after 15 minutes. How does the site handle that? It knocks on `/api/health` when it opens, waits and retries safe calls while the server wakes, and shows a small notice so the visitor knows why it takes a moment.

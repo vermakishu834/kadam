@@ -294,8 +294,10 @@ Demo only: not a real store, no real orders or payments. Full plan: `docs/PLAN.m
 - `JWT_SECRET` is required in production; empty in development means a new random one at each start (logins end on restart).
 - mongodb-memory-server's install script is not needed: use `npm ci --ignore-scripts` if it hangs.
 
-## Deployment (step 8.2, nothing deployed)
-- `frontend/vercel.json`: `/api` goes to Render with the secret header (`routes` transform, `ORIGIN_SECRET`; `routes` may sit next to `rewrites` and `headers`), SPA fallback (not for assets, models, products, looks, story), security and cache headers. `<your-render-service>` is still a placeholder.
+## Deployment (live since 24 December 2026)
+- Live: https://kadam-black.vercel.app (Vercel Hobby, project `kadam`, root folder `frontend`, Node 24, connected to GitHub: a push to main deploys). Backend: Render free web service `kadam-api` (https://kadam-api-7h5a.onrender.com, Singapore, root `backend`, auto-deploy on push). Database: Atlas M0 `Cluster0` (Mumbai), user `kadam-app` with readWrite on `kadam` only, network 0.0.0.0/0.
+- Secrets live only on Render/Vercel and in the owner's private file outside the repo. Atlas SRV lookups fail from this Windows machine (`querySrv ECONNREFUSED`): run seed and create-admin locally with the standard `mongodb://` address from `atlas clusters describe`.
+- `frontend/vercel.json`: `/api` goes to Render with the secret header (`routes` transform, `ORIGIN_SECRET`; `routes` may sit next to `rewrites` and `headers`), SPA fallback (not for assets, models, products, looks, story), security and cache headers.
 - Site CSP has no `unsafe-inline`: `blob:` in connect-src is for model textures, the style hash is Motion's empty `<style>`. A new outside source or a library that injects styles needs a check against the built site with these headers.
 - In production the API needs `ORIGIN_SECRET` (403 without it, except `/health`); per-IP limits count `X-Real-IP` only after the secret matches. `TRUST_PROXY=1`.
 - `VITE_SITE_URL` (public) makes og:image absolute at build time; a value that is not an http(s) address stops the build. No og:url or canonical: one index.html serves every route. Node 24.x in both `engines`.
@@ -408,5 +410,5 @@ Data and server
 - [x] 8.7a Final review fixes: README status made true, upload "not set up" message shown instead of "waking", cancelled orders say so on their confirmation, no GSAP warning on an empty checkout, distinct saved-design names, the admin chart counts the whole oldest Indian day; 131 tests
 - [x] 8.7b README screenshots retaken (three settled phones, tidy dashboard); dashboard figures shrink to fit their column, so ₹1 lakh and more stays on one line
 - [x] 8.5 Pushed to https://github.com/vermakishu834/kadam: every commit uses the GitHub noreply address (old history rewritten before the first push, backup bundle kept outside the repo), MIT licence. Phase 8 finished, cost ₹0
-- [ ] Deploy (owner asked for it, 23 December 2026): Vercel Hobby + Render free + Atlas M0, no card; waiting for the owner's logins. Resume point: top of PLAN.md
+- [x] Deploy (owner asked for it): live at https://kadam-black.vercel.app on Vercel Hobby + Render free + Atlas M0, no card; 3D models load on laptop and phone sizes; cost ₹0
 - [ ] Phases 1–8: see docs/PLAN.md section 10 and `PLAN.md`

@@ -6,7 +6,9 @@ A motion-graphics 3D shoe store for an invented Indian footwear brand. A B.Sc. I
 
 > Demo project for portfolio purposes. Not a real store. No real orders or payments.
 
-**Live site:** _to be added after deployment_
+**Live site:** https://kadam-black.vercel.app
+
+The free backend sleeps after 15 minutes without visitors; the first call can take about a minute while it wakes (the site shows a small notice).
 
 ## Screenshots
 
@@ -145,7 +147,7 @@ The scripts that rebuild models, pictures, logo and fonts are in [`scripts/packa
 
 ## Deployment
 
-₹0. Only free packages and free tiers that need no card. To put it online yourself, follow the [deployment guide](docs/DEPLOY.md).
+Live at https://kadam-black.vercel.app. ₹0: only free packages and free tiers that need no card. To put your own copy online, follow the [deployment guide](docs/DEPLOY.md).
 
 ## Credits
 
@@ -162,7 +164,9 @@ The scripts that rebuild models, pictures, logo and fonts are in [`scripts/packa
 
 **Speed** (Lighthouse, measured on a busy development machine): most pages score 76-96 on phone and 98-100 on desktop. The 3D home page is lower: 62-68 on phone, 81-88 on desktop.
 
-**Still to do:** deployment (see [docs/DEPLOY.md](docs/DEPLOY.md)) and a test on a real phone. See [PLAN.md](PLAN.md).
+**Deployed** (December 2026) at ₹0: Vercel Hobby (site), Render free (backend, Singapore), MongoDB Atlas M0 (database). The 3D models were checked loading on laptop and phone sizes.
+
+**Still to do:** a test on a real phone. See [PLAN.md](PLAN.md).
 
 [LEARNING.md](LEARNING.md) holds explanations and interview questions for the steps.
 

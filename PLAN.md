@@ -2,11 +2,10 @@
 
 Status: **approved by the owner (December 2026). Phase 6 done; Phase 7 and 8 under way.**
 
-**Paused 23 December 2026, after the push. Current state:**
-- **8.5 done:** owner chose noreply for all commits (old history rewritten before the first push; backup bundle at `../kadam-backup-2026-12-23.bundle`) and the MIT licence (f960d84). Pushed to the new public repo https://github.com/vermakishu834/kadam. GitHub shows only the noreply address.
-- **8.7 done:** 8.7a 91254f0, 8.7b 8853434 + f405511. Backend: 131 tests pass.
-- **Deploy (owner's request, 23 December 2026: "website ko free plan par deploy karo"):** platforms Vercel Hobby (site), Render free (backend), Atlas M0 (database), no card anywhere. Atlas CLI 1.60.3 installed (Apache-2.0). Waiting for the owner's three logins: `atlas auth login`, `npx vercel login`, Render sign-in with GitHub + an API key saved to `../render-api-key.txt` (outside the repo).
-- **Resume order:** create the M0 cluster, a `readWrite@kadam` user and `0.0.0.0/0` access with the Atlas CLI; seed and create the admin; create the Render free web service through its API; put the Render name into `frontend/vercel.json`; deploy with the Vercel CLI; fix FRONTEND_ORIGIN and VITE_SITE_URL to the real address; run the checks in docs/DEPLOY.md section 7 and a 3D load check at phone and laptop size; put the live link in the README; push.
+**Deployed 24 December 2026. Current state:**
+- **Live:** https://kadam-black.vercel.app (Vercel Hobby, project `kadam`, root `frontend`). Backend: Render free `kadam-api` (Singapore). Database: Atlas M0 `Cluster0` (Mumbai), seeded with 16 shoes, live admin created from the owner's private secrets file outside the repo.
+- **Checked:** Render `/health` 200 with the database up, `/api/health` 403 without the secret and 200 through Vercel; CSP, HSTS and COOP headers; 3D models (2k on laptop, 1k on phone) load and draw on home, product, boot and customizer pages at laptop and phone size; no console errors.
+- **Left for the owner:** a test on a real phone; delete the Render API key when no longer needed (Render dashboard > Account Settings > API Keys).
 
 **CLAUDE.md:** each step's build task includes its `CLAUDE.md` Progress line, `SECURITY.md` rows and `LEARNING.md` entry, as CLAUDE.md's own Rule 3 asks.
 
